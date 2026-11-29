@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { httpLogger } from "../infrastructure/logging/http-logger"; 
 import { errorHandler } from "./middlewares/error-handler.middleware"; 
 import { globalRateLimiter } from "./middlewares/rate-limiter.middleware"; 
+import { maintenanceMiddleware } from "./middlewares/maintenance.middleware";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware";
 import { authRouter } from "../modules/auth/presentation/http/routes/auth.routes"; 
 import userManagementRoutes from "../modules/user-management/presentation/routes/user-management.routes";
@@ -16,6 +17,7 @@ import notificationRoutes from "../modules/notification/presentation/routes/noti
 import customerQuotationRoutes from "../modules/quotation-management/presentation/routes/customer/quotation-request.routes";
 import enterpriseQuotationRoutes from "../modules/quotation-management/presentation/routes/enterprise/enterprise-quotation.routes";
 import chatRoutes from "../modules/chat/presentation/routes/chat.routes";
+import platformSettingsRoutes from "../modules/platform-settings/presentation/routes/platform-settings.routes";
 import cookieParser from "cookie-parser";
 import { env } from "../config/env";
 const app = express();
@@ -36,6 +38,7 @@ app.use(cookieParser());
 app.use(httpLogger)
 
 app.use("/api", globalRateLimiter);
+app.use(maintenanceMiddleware);
 
 app.use("/api/auth", authRouter);
 app.use("/api/admin", userManagementRoutes);
@@ -48,6 +51,7 @@ app.use("/api/enterprise/quotations", enterpriseQuotationRoutes);
 app.use("/api/profile", profilePictureRouter);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api", platformSettingsRoutes);
 app.use("/api", categoryRoutes);
 
 
