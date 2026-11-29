@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   isTrackReference,
-  LiveKitRoom,
-  RoomAudioRenderer,
   useLocalParticipant,
   useMediaDeviceSelect,
   useTracks,
@@ -10,14 +8,8 @@ import {
 } from "@livekit/components-react";
 import { Track } from "livekit-client";
 import { ChevronUp, Mic, MicOff, PhoneOff, Video, VideoOff } from "lucide-react";
-import { toast } from "react-toastify";
 import { useClickOutside } from "../../../hook/useClickOutside";
-import type { VideoCallState } from "../hooks/useVideoCall";
-
-interface VideoCallModalProps {
-  callState: VideoCallState;
-  onEndCall: () => void;
-}
+import { formatElapsedTime } from "../../../utils/dateFormatter";
 
 interface VideoStageProps {
   participantName: string;
@@ -25,17 +17,7 @@ interface VideoStageProps {
   onEndCall: () => void;
 }
 
-const formatElapsedTime = (totalSeconds: number): string => {
-  const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-  const secs = String(totalSeconds % 60).padStart(2, "0");
-  return `${mins}:${secs}`;
-};
-
-function VideoStage({
-  participantName,
-  participantAvatarUrl,
-  onEndCall,
-}: VideoStageProps) {
+export function VideoStage({participantName,participantAvatarUrl,onEndCall}: VideoStageProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [openMenu, setOpenMenu] = useState<"mic" | "camera" | null>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
@@ -259,38 +241,4 @@ function VideoStage({
   );
 }
 
-export function VideoCallModal({ callState, onEndCall }: VideoCallModalProps) {
-  if (callState.status !== "active") {
-    return null;
-  }
-
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-950 flex flex-col animate-in fade-in duration-150"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Video call with ${callState.participantName}`}
-    >
-      <LiveKitRoom
-        serverUrl={callState.serverUrl}
-        token={callState.token}
-        connect={true}
-        video={true}
-        audio={true}
-        onError={(error) => {
-          toast.error(error.message || "Video call connection failed.");
-        }}
-        className="flex-1 min-h-0 flex flex-col"
-      >
-        <VideoStage
-          participantName={callState.participantName}
-          participantAvatarUrl={callState.participantAvatarUrl}
-          onEndCall={onEndCall}
-        />
-        <RoomAudioRenderer />
-      </LiveKitRoom>
-    </div>
-  );
-}
-
-export default VideoCallModal;
+export default VideoStage;

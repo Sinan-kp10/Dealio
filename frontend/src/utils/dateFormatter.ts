@@ -61,3 +61,9 @@ export const formatChatDateLabel = (dateString?: string | Date | null): string =
 
     return formatDate(date);
 };
+
+export const formatElapsedTime = (totalSeconds: number): string => {
+    const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+    const secs = String(totalSeconds % 60).padStart(2, "0");
+    return `${mins}:${secs}`;
+};
