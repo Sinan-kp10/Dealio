@@ -421,3 +421,14 @@ model messages {
   @@index([chat_id, sender_role, is_read])
   @@map("messages")
 }
+
+model platform_settings {
+  id                  String   @id @default(uuid()) @db.Uuid
+  maintenance_enabled Boolean  @default(false)
+  maintenance_message String   @db.Text
+  updated_by          String?  @db.Uuid
+  created_at          DateTime @default(now()) @db.Timestamptz
+  updated_at          DateTime @updatedAt @db.Timestamptz
+
+  @@map("platform_settings")
+}
