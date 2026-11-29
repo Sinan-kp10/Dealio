@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { PhoneOff, Video } from "lucide-react";
 import type { VideoCallState } from "../../../types/videoCall.types";
+import { startIncomingCallRingtone } from "../../../utils/soundUtils";
 
 interface IncomingCallModalProps {
   callState: VideoCallState;
@@ -8,7 +10,12 @@ interface IncomingCallModalProps {
   onCancel: () => void;
 }
 
-export function IncomingCallModal({ callState,onAccept,onDecline,onCancel}: IncomingCallModalProps) {
+export function IncomingCallModal({ callState, onAccept, onDecline, onCancel }: IncomingCallModalProps) {
+  useEffect(() => {
+    if (callState.status !== "incoming") return;
+    return startIncomingCallRingtone();
+  }, [callState.status]);
+
   if (callState.status !== "incoming" && callState.status !== "calling") {
     return null;
   }

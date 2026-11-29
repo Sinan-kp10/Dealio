@@ -99,3 +99,34 @@ export async function playChatMessageSound(): Promise<void> {
     // Silently ignore if audio is blocked
   }
 }
+
+export function startIncomingCallRingtone(): () => void {
+  let isStopped = false;
+
+  const playRingBurst = async () => {
+    try {
+      const ctx = await getReadyAudioContext();
+      if (!ctx || isStopped) return;
+
+      const now = ctx.currentTime;
+      playTone(ctx, 659.25, now, 0.14, 0.24, "sine");
+      playTone(ctx, 783.99, now + 0.14, 0.14, 0.26, "sine");
+      playTone(ctx, 987.77, now + 0.28, 0.28, 0.28, "sine");
+      playTone(ctx, 659.25, now + 0.62, 0.14, 0.24, "sine");
+      playTone(ctx, 783.99, now + 0.76, 0.14, 0.26, "sine");
+      playTone(ctx, 987.77, now + 0.90, 0.28, 0.28, "sine");
+    } catch {
+      // Silently ignore if audio is blocked
+    }
+  };
+
+  void playRingBurst();
+  const intervalId = window.setInterval(() => {
+    void playRingBurst();
+  }, 2200);
+
+  return () => {
+    isStopped = true;
+    window.clearInterval(intervalId);
+  };
+}
