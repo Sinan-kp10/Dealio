@@ -30,7 +30,7 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
             where: { id: settings.id },
             data: {
                 maintenance_enabled: input.enabled,
-                maintenance_message: input.message,
+                maintenance_message: input.enabled ? input.message : null,
                 updated_by: input.updatedBy ?? null,
             },
             select: {

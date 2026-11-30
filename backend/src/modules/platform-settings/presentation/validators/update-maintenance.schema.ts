@@ -10,9 +10,11 @@ export const updateMaintenanceSchema = z
                 message: "Maintenance message must be a string",
             })
             .trim()
-            .max(500, "Maintenance message cannot exceed 500 characters"),
+            .max(500, "Maintenance message cannot exceed 500 characters")
+            .nullable()
+            .optional(),
     })
-    .refine((data) => !data.enabled || data.message.length > 0, {
+    .refine((data) => !data.enabled || Boolean(data.message && data.message.length > 0), {
         message: "Maintenance message is required when maintenance mode is enabled",
         path: ["message"],
     });

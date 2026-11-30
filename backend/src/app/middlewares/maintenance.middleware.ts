@@ -40,7 +40,7 @@ export const maintenanceMiddleware = async (req: Request,_res: Response,next: Ne
             }
         }
 
-        next(new AppError(status.message, 503, "MAINTENANCE_MODE"));
+        next(new AppError(status.message || "Platform is under maintenance.", 503, "MAINTENANCE_MODE"));
     } catch (error) {
         next(error);
     }
