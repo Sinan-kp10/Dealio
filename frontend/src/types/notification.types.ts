@@ -2,7 +2,9 @@ export type NotificationType =
   | "KYC_VERIFIED"
   | "KYC_REJECTED"
   | "BANK_DETAILS_VERIFIED"
-  | "BANK_DETAILS_REJECTED";
+  | "BANK_DETAILS_REJECTED"
+  | "QUOTATION_RECEIVED"
+  | "NEW_PROPOSAL_RECEIVED";
 
 export interface NotificationItem {
   id: string;

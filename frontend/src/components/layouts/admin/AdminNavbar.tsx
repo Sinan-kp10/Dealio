@@ -1,10 +1,12 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Menu, X, LogOut, Settings } from "lucide-react";
-import { toast } from "react-toastify";
-import { logout } from "../../../features/auth/services/auth.service";
 import useAuthStore from "../../../stores/auth.store";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
+import { NotificationDropdown } from "../../common/notification/NotificationDropdown";
+import { useUnreadNotificationCount } from "../../../hook/useUnreadNotificationCount";
+import { useClickOutside } from "../../../hook/useClickOutside";
+import { useLogout } from "../../../hook/useLogout";
 
 interface AdminNavbarProps {
   onToggleSidebar: () => void;
@@ -14,38 +16,16 @@ interface AdminNavbarProps {
 export function AdminNavbar({ onToggleSidebar, isSidebarOpen }: AdminNavbarProps) {
     const navigate = useNavigate();
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isNotificationOpen, setIsNotificationOpen] = useState(false);
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-    const [isLoggingOut, setIsLoggingOut] = useState(false);
     const profileRef = useRef<HTMLDivElement>(null);
+    const notificationRef = useRef<HTMLDivElement>(null);
     const user = useAuthStore((state) => state.user);
-    const clearAuth = useAuthStore((state) => state.clearAuth)
+    const unreadCount = useUnreadNotificationCount();
+    const { isLoggingOut, handleLogout } = useLogout();
 
-
-    useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if ( profileRef.current &&!profileRef.current.contains(event.target as Node)) {
-                setIsProfileOpen(false);
-            }
-        }
-
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
-    const handleLogout = async () => {
-        setIsLoggingOut(true);
-        try {
-            await logout();
-            clearAuth();
-            toast.success("Successfully logged out");
-            navigate("/login", { replace: true });
-        } catch {
-            toast.error("Failed to log out");
-        } finally {
-            setIsLoggingOut(false);
-            setIsLogoutModalOpen(false);
-        }
-    };
+    useClickOutside(profileRef, () => setIsProfileOpen(false));
+    useClickOutside(notificationRef, () => setIsNotificationOpen(false));
 
     return (
         <header className="sticky top-0 z-30 w-full bg-white border-b border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
@@ -74,23 +54,35 @@ export function AdminNavbar({ onToggleSidebar, isSidebarOpen }: AdminNavbarProps
                 </div>
 
                 <div className="flex items-center gap-3 sm:gap-4">
-                    <div className="relative">
+                    <div className="relative" ref={notificationRef}>
                         <button
                             type="button"
+                            onClick={() => {
+                                setIsNotificationOpen((prev) => !prev);
+                                setIsProfileOpen(false);
+                            }}
                             className="relative p-2 text-[#244673] hover:text-[#183252] hover:bg-[#f0f6fc] rounded-full transition-colors cursor-pointer"
                             aria-label="Notifications"
+                            aria-expanded={isNotificationOpen}
                         >
                             <Bell size={21} strokeWidth={2.2} className="text-[#244673]" />
-                            <span className="notification-badge absolute top-[1px] right-[1px] flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-bold leading-none text-white bg-[#ea3838] rounded-full shadow-[0_0_0_1.5px_#ffffff,0_2px_5px_rgba(234,56,56,0.35)]">
-                                2
-                            </span>
+                            {unreadCount > 0 && (
+                                <span className="notification-badge absolute top-[1px] right-[1px] flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-bold leading-none text-white bg-[#ea3838] rounded-full shadow-[0_0_0_1.5px_#ffffff,0_2px_5px_rgba(234,56,56,0.35)]">
+                                    {unreadCount > 99 ? "99+" : unreadCount}
+                                </span>
+                            )}
                         </button>
+
+                        {isNotificationOpen && <NotificationDropdown />}
                     </div>
 
                     <div className="relative" ref={profileRef}>
                         <button
                             type="button"
-                            onClick={() => setIsProfileOpen((prev) => !prev)}
+                            onClick={() => {
+                                setIsProfileOpen((prev) => !prev);
+                                setIsNotificationOpen(false);
+                            }}
                             className="flex items-center gap-3 pl-1.5 pr-4 sm:pr-5 py-1.5 bg-[#f0f6fc] hover:bg-[#e7f0f9] border border-[#dce8f5] rounded-full transition-all duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#355982]/20 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
                             aria-label="User profile menu"
                             aria-expanded={isProfileOpen}
@@ -182,7 +174,7 @@ export function AdminNavbar({ onToggleSidebar, isSidebarOpen }: AdminNavbarProps
             <ConfirmationModal
                 isOpen={isLogoutModalOpen}
                 onClose={() => setIsLogoutModalOpen(false)}
-                onConfirm={handleLogout}
+                onConfirm={() => handleLogout(() => setIsLogoutModalOpen(false))}
                 loading={isLoggingOut}
                 title="Log Out"
                 message="Are you sure you want to log out?"

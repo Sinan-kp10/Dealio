@@ -8,6 +8,8 @@ export interface SubcategoryDto {
   name: string;
 }
 
+export type VerificationStatusType = "PENDING" | "VERIFIED" | "REQUIRED" | "REJECTED";
+
 export interface EnterpriseProfileDto {
   id: string;
   name: string;
@@ -21,6 +23,8 @@ export interface EnterpriseProfileDto {
   status: string;
   category: CategoryDto | null;
   subcategories: SubcategoryDto[];
+  kycStatus: VerificationStatusType;
+  bankRecordStatus: VerificationStatusType;
 }
 
 export interface UpdateEnterpriseDetailsDto {
@@ -38,15 +42,6 @@ export interface UpdatedEnterpriseDetailsDto {
   categoryId?: string;
   description?: string | null;
   subcategoryIds?: string[];
-}
-
-export interface CategoryOptionDto {
-  id: string;
-  name: string;
-  subcategories: {
-    id: string;
-    name: string;
-  }[];
 }
 
 export interface EnterpriseUserDto {

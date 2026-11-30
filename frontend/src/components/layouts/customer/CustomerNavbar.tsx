@@ -1,48 +1,29 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {Bell,LogOut,UserRound,Settings,Plus,MessageCircleMore,Menu,X,Home,FileText,} from "lucide-react";
-import { toast } from "react-toastify";
-import { logout } from "../../../features/auth/services/auth.service";
 import useAuthStore from "../../../stores/auth.store";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
+import { NotificationDropdown } from "../../common/notification/NotificationDropdown";
+import { useUnreadNotificationCount } from "../../../hook/useUnreadNotificationCount";
+import { useClickOutside } from "../../../hook/useClickOutside";
+import { useLogout } from "../../../hook/useLogout";
 
 export function CustomerNavbar() {
     const navigate = useNavigate();
     const location = useLocation();
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isNotificationOpen, setIsNotificationOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const profileRef = useRef<HTMLDivElement>(null);
+    const notificationRef = useRef<HTMLDivElement>(null);
     const user = useAuthStore((state) => state.user);
-    const clearAuth = useAuthStore((state) => state.clearAuth);
+    const unreadCount = useUnreadNotificationCount();
+    const { isLoggingOut, handleLogout } = useLogout();
 
-    useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
-                setIsProfileOpen(false);
-            }
-        }
-
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
-    const handleLogout = async () => {
-        setIsLoggingOut(true);
-        try {
-            await logout();
-            clearAuth();
-            toast.success("Successfully logged out");
-            navigate("/login", { replace: true });
-        } catch {
-            toast.error("Failed to log out");
-        } finally {
-            setIsLoggingOut(false);
-            setIsLogoutModalOpen(false);
-        }
-    };
+    useClickOutside(profileRef, () => setIsProfileOpen(false));
+    useClickOutside(notificationRef, () => setIsNotificationOpen(false));
 
     return (
         <header className="sticky top-0 z-30 w-full bg-white border-b border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
@@ -100,9 +81,9 @@ export function CustomerNavbar() {
 
                     <button
                         type="button"
-                        onClick={() => navigate("/customer/conversations")}
+                        onClick={() => navigate("/customer/chat")}
                         className={`relative p-2.5 rounded-full transition-colors cursor-pointer ${
-                            location.pathname.startsWith("/customer/conversations")
+                            location.pathname.startsWith("/customer/chat")
                                 ? "bg-[#edf4fb] text-[#183252]"
                                 : "text-[#244673] hover:text-[#183252] hover:bg-[#f0f6fc]"
                         }`}
@@ -112,23 +93,35 @@ export function CustomerNavbar() {
                         <MessageCircleMore size={21} strokeWidth={2.2} className="text-[#244673]" />
                     </button>
 
-                    <div className="relative">
+                    <div className="relative" ref={notificationRef}>
                         <button
                             type="button"
+                            onClick={() => {
+                                setIsNotificationOpen((prev) => !prev);
+                                setIsProfileOpen(false);
+                            }}
                             className="relative p-2.5 text-[#244673] hover:text-[#183252] hover:bg-[#f0f6fc] rounded-full transition-colors cursor-pointer"
                             aria-label="Notifications"
+                            aria-expanded={isNotificationOpen}
                         >
                             <Bell size={21} strokeWidth={2.2} className="text-[#244673]" />
-                            <span className="notification-badge absolute top-[3px] right-[3px] flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-bold leading-none text-white bg-[#ea3838] rounded-full shadow-[0_0_0_1.5px_#ffffff,0_2px_5px_rgba(234,56,56,0.35)]">
-                                2
-                            </span>
+                            {unreadCount > 0 && (
+                                <span className="notification-badge absolute top-[3px] right-[3px] flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-bold leading-none text-white bg-[#ea3838] rounded-full shadow-[0_0_0_1.5px_#ffffff,0_2px_5px_rgba(234,56,56,0.35)]">
+                                    {unreadCount > 99 ? "99+" : unreadCount}
+                                </span>
+                            )}
                         </button>
+
+                        {isNotificationOpen && <NotificationDropdown />}
                     </div>
 
                     <div className="relative" ref={profileRef}>
                         <button
                             type="button"
-                            onClick={() => setIsProfileOpen((prev) => !prev)}
+                            onClick={() => {
+                                setIsProfileOpen((prev) => !prev);
+                                setIsNotificationOpen(false);
+                            }}
                             className="flex items-center gap-3 pl-1.5 pr-4 sm:pr-5 py-1.5 bg-[#f0f6fc] hover:bg-[#e7f0f9] border border-[#dce8f5] rounded-full transition-all duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#355982]/20 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
                             aria-label="User profile menu"
                             aria-expanded={isProfileOpen}
@@ -230,9 +223,9 @@ export function CustomerNavbar() {
                 <div className="flex md:hidden items-center gap-1.5">
                     <button
                         type="button"
-                        onClick={() => navigate("/customer/conversations")}
+                        onClick={() => navigate("/customer/chat")}
                         className={`relative p-2 rounded-full transition-colors cursor-pointer ${
-                            location.pathname.startsWith("/customer/conversations")
+                            location.pathname.startsWith("/customer/chat")
                                 ? "bg-[#edf4fb] text-[#183252]"
                                 : "text-[#244673] hover:text-[#183252] hover:bg-[#f0f6fc]"
                         }`}
@@ -244,18 +237,10 @@ export function CustomerNavbar() {
 
                     <button
                         type="button"
-                        className="relative p-2 text-[#244673] hover:text-[#183252] hover:bg-[#f0f6fc] rounded-full transition-colors cursor-pointer"
-                        aria-label="Notifications"
-                    >
-                        <Bell size={20} strokeWidth={2.2} />
-                        <span className="notification-badge absolute top-[2px] right-[2px] flex items-center justify-center min-w-[15px] h-[15px] px-0.5 text-[9px] font-bold leading-none text-white bg-[#ea3838] rounded-full">
-                            2
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                        onClick={() => {
+                            setIsMobileMenuOpen((prev) => !prev);
+                            setIsNotificationOpen(false);
+                        }}
                         className="p-2 ml-0.5 text-slate-700 hover:text-[#2f5581] hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                         aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                     >
@@ -366,7 +351,7 @@ export function CustomerNavbar() {
                         </NavLink>
 
                         <NavLink
-                            to="/customer/conversations"
+                            to="/customer/chat"
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -432,7 +417,7 @@ export function CustomerNavbar() {
             <ConfirmationModal
                 isOpen={isLogoutModalOpen}
                 onClose={() => setIsLogoutModalOpen(false)}
-                onConfirm={handleLogout}
+                onConfirm={() => handleLogout(() => setIsLogoutModalOpen(false))}
                 loading={isLoggingOut}
                 title="Log Out"
                 message="Are you sure you want to log out?"

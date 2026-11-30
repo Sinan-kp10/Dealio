@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { LayoutDashboard, FileText, SquareCheckBig, MessageSquare, CreditCard, LogOut, X } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import { logout } from "../../../features/auth/services/auth.service";
-import useAuthStore from "../../../stores/auth.store";
+import { LayoutDashboard, FileText, SquareCheckBig, MessageCircleMore, CreditCard, LogOut, X } from "lucide-react";
+import { NavLink } from "react-router-dom";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
+import { useLogout } from "../../../hook/useLogout";
 
 interface EnterpriseManagerSidebarProps {
   isOpen: boolean;
@@ -12,25 +10,8 @@ interface EnterpriseManagerSidebarProps {
 }
 
 export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerSidebarProps) {
-    const navigate = useNavigate();
-    const clearAuth = useAuthStore((state) => state.clearAuth);
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-    const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-    const handleLogout = async () => {
-        setIsLoggingOut(true);
-        try {
-            await logout();
-            clearAuth();
-            toast.success("Successfully logged out");
-            navigate("/login", { replace: true });
-        } catch {
-            toast.error("Failed to log out");
-        } finally {
-            setIsLoggingOut(false);
-            setIsLogoutModalOpen(false);
-        }
-    };
+    const { isLoggingOut, handleLogout } = useLogout();
 
     return (
         <>
@@ -154,7 +135,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                         </NavLink>
 
                         <NavLink
-                            to="/enterprise/conversations"
+                            to="/enterprise/chat"
                             onClick={onClose}
                             className={({ isActive }) =>
                                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -166,7 +147,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                             >
                             {({ isActive }) => (
                                 <>
-                                <MessageSquare
+                                <MessageCircleMore
                                     size={18}
                                     className={`shrink-0 transition-colors ${
                                     isActive
@@ -174,7 +155,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                                         : "text-slate-400 group-hover:text-slate-600"
                                     }`}
                                 />
-                                <span>Conversations</span>
+                                <span>Messages</span>
                                 </>
                             )}
                         </NavLink>
@@ -223,7 +204,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
             <ConfirmationModal
                 isOpen={isLogoutModalOpen}
                 onClose={() => setIsLogoutModalOpen(false)}
-                onConfirm={handleLogout}
+                onConfirm={() => handleLogout(() => setIsLogoutModalOpen(false))}
                 loading={isLoggingOut}
                 title="Log Out"
                 message="Are you sure you want to log out?"
