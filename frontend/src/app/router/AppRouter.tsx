@@ -12,6 +12,7 @@ import ResetPassword from "../../features/auth/pages/ResetPaswordPage";
 import NotFoundPage from "../../pages/NotFoundPage";
 import ForbiddenPage from "../../pages/ForbiddenPage";
 import AccountSuspendedPage from "../../pages/AccountSuspendedPage";
+import MaintenancePage from "../../pages/MaintenancePage";
 import OtpVerificationPage from "../../features/auth/pages/OtpVerificationPage";
 import VerifyPasswordResetOtpPage from "../../features/auth/pages/VerifyPasswordResetOtpPage";
 import CustomerLayout from "../../components/layouts/customer/CustomerLayout";
@@ -26,6 +27,7 @@ const CustomerChatPage = lazy(() => import("../../features/chat/pages/CustomerCh
 const EnterpriseChatPage = lazy(() => import("../../features/chat/pages/EnterpriseChatPage"))
 const CustomerSettingsPage = lazy(()=> import("../../features/settings/pages/CustomerSttingsPage"))
 const EnterpriseSettingsPage = lazy(()=> import("../../features/settings/pages/EnterpriseSettingsPage"))
+const AdminSettingsPage = lazy(() => import("../../features/settings/pages/AdminSettingsPage"))
 const EnterpriseProfilePage = lazy(()=> import("../../features/profile/pages/EnterpriseProfilePage"))
 const CustomerProfilePage = lazy(()=> import("../../features/profile/pages/CustomerProfilePage"))
 const AdminDashboardPage = lazy(()=> import("../../features/dashboard/pages/AdminDashboardPage"))
@@ -55,6 +57,7 @@ export function AppRouter() {
               <Route path="/admin/customers" element={<CustomerManagementPage />} />
               <Route path="/admin/enterprises" element={<EnterpriseManagementPage />} />
               <Route path="/admin/categories" element={<CategoryManagementPage />} />
+              <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>
 
@@ -102,6 +105,7 @@ export function AppRouter() {
 
           <Route path="/forbidden" element={<ForbiddenPage />} />
           <Route path="/account-suspended" element={<AccountSuspendedPage />} />
+          <Route path="/maintenance" element={<MaintenancePage />} />
           <Route path="/not-found" element={<NotFoundPage />} />
           <Route path="*" element={<NotFoundPage />} />
 
