@@ -1,6 +1,7 @@
 import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { BadRequestError, ConflictError, NotFoundError } from "../../../../../shared/errors/app-error";
 import { INotificationService } from "../../../../../shared/interfaces/INotificationService";
+import { generateProposalCode } from "../../../../../shared/utils/reference-code.util";
 import { IEnterpriseProposalRepository } from "../../../domain/repositories/enterprise/enterprise-proposal.repository";
 import { CreateProposalInputDto } from "../../dto/enterprise/enterprise-proposal.dto";
 
@@ -38,7 +39,13 @@ export class CreateProposalUseCase implements IUseCase<CreateProposalInputDto, v
         }
 
         const totalAmount = Number((input.quantity * input.unitPrice).toFixed(2));
-        await this.enterpriseProposalRepository.createEnterpriseProposal(enterpriseId, input, totalAmount);
+        const proposalCode = generateProposalCode();
+        await this.enterpriseProposalRepository.createEnterpriseProposal(
+            enterpriseId,
+            input,
+            totalAmount,
+            proposalCode
+        );
 
         await this.notificationService.send({
             userId: quotation.customerId,

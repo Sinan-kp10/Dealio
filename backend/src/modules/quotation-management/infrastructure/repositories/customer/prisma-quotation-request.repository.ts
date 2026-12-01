@@ -20,7 +20,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
 
     };
 
-    createQuatationRequest = async (data: CreateQuotationRequestDto): Promise<string[]> => {
+    createQuatationRequest = async (data: CreateQuotationRequestDto, quotationCode: string): Promise<string[]> => {
         return await prisma.$transaction(async (tx) => {
             const enterprises = await tx.enterprises.findMany({
                 where: {
@@ -46,6 +46,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
 
             const quotationRequest = await tx.quotation_requests.create({
                 data: {
+                    quotation_code: quotationCode,
                     customer_id: data.userId,
                     product_name: data.productName,
                     category_id: data.categoryId,
