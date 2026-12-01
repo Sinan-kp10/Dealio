@@ -11,9 +11,7 @@ export const paymentBasicSelect = {
     customer_id: true,
 } satisfies Prisma.paymentsSelect;
 
-export type PaymentBasicRecord = Prisma.paymentsGetPayload<{
-    select: typeof paymentBasicSelect;
-}>;
+export type PaymentBasicRecord = Prisma.paymentsGetPayload<{select: typeof paymentBasicSelect}>;
 
 export const checkoutProposalSelect = {
     id: true,

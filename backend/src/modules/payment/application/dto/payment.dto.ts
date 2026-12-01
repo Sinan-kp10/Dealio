@@ -41,6 +41,8 @@ export interface MarkPaymentPaidDto {
 export interface VerifyPaymentResponseDto {
     paymentId: string;
     transactionCode: string;
+    quotationCode: string;
+    proposalCode: string;
     status: string;
     amount: number;
     paidAt: string;
