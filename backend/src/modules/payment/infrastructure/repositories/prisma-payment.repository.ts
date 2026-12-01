@@ -1,20 +1,10 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
-import {
-    CreatePaymentRecordDto,
-    MarkPaymentPaidDto,
-    VerifyPaymentResponseDto,
-} from "../../application/dto/payment.dto";
+import {CreatePaymentRecordDto, FailPaymentResponseDto, MarkPaymentPaidDto, VerifyPaymentResponseDto} from "../../application/dto/payment.dto";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
-import {
-    checkoutProposalSelect,
-    paymentBasicSelect,
-    PaymentMapper,
-} from "../mappers/payment.mapper";
-import {
-    VerifyPaymentMapper,
-    verifyPaymentSelect,
-} from "../mappers/verify-payment.mapper";
+import { FailPaymentMapper, failPaymentSelect } from "../mappers/fail-payment.mapper";
+import {checkoutProposalSelect,paymentBasicSelect,PaymentMapper} from "../mappers/payment.mapper";
+import {VerifyPaymentMapper,verifyPaymentSelect} from "../mappers/verify-payment.mapper";
 
 export class PrismaPaymentRepository implements IPaymentRepository {
     findById = async (id: string): Promise<PaymentBasicDto | null> => {
@@ -101,5 +91,18 @@ export class PrismaPaymentRepository implements IPaymentRepository {
         });
 
         return VerifyPaymentMapper.toDto(updatedPayment);
+    };
+
+    markPaymentAsFailed = async (paymentId: string,razorpayPaymentId?: string): Promise<FailPaymentResponseDto> => {
+        const failedPayment = await prisma.payments.update({
+            where: { id: paymentId },
+            data: {
+                status: "FAILED",
+                ...(razorpayPaymentId ? { razorpay_payment_id: razorpayPaymentId } : {}),
+            },
+            select: failPaymentSelect,
+        });
+
+        return FailPaymentMapper.toDto(failedPayment);
     };
 }

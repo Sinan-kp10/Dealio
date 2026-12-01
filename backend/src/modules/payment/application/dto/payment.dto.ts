@@ -47,3 +47,19 @@ export interface VerifyPaymentResponseDto {
     amount: number;
     paidAt: string;
 }
+
+export interface FailPaymentInputDto {
+    userId: string;
+    razorpayReferenceId: string;
+    razorpayPaymentId?: string;
+}
+
+export interface FailPaymentResponseDto {
+    paymentId: string;
+    transactionCode: string;
+    quotationId: string;
+    quotationCode: string;
+    proposalCode: string;
+    status: string;
+    amount: number;
+}

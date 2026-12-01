@@ -4,6 +4,7 @@ import { requireRole } from "../../../../app/middlewares/role.middleware";
 import { validateRequest } from "../../../../app/middlewares/validate-request.middleware";
 import { paymentController } from "../../infrastructure/container/payment.container";
 import { createPaymentSchema } from "../validators/create-payment.schema";
+import { failPaymentSchema } from "../validators/fail-payment.schema";
 import { getCheckoutSchema } from "../validators/get-checkout.schema";
 import { verifyPaymentSchema } from "../validators/verify-payment.schema";
 
@@ -14,7 +15,7 @@ router.use(requireRole("CUSTOMER"));
 
 router.get("/checkout/:quotationId",validateRequest(getCheckoutSchema, "params"),paymentController.getCheckoutSummary);
 router.post("/",validateRequest(createPaymentSchema),paymentController.createPayment);
-
 router.post("/verify",validateRequest(verifyPaymentSchema),paymentController.verifyPayment);
+router.post("/fail",validateRequest(failPaymentSchema),paymentController.failPayment);
 
 export default router;

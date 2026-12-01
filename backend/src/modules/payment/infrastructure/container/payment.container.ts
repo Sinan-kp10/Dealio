@@ -1,4 +1,5 @@
 import { CreatePaymentUseCase } from "../../application/use-cases/create-payment.use-case";
+import { FailPaymentUseCase } from "../../application/use-cases/fail-payment.use-case";
 import { GetCheckoutSummaryUseCase } from "../../application/use-cases/get-checkout-summary.use-case";
 import { VerifyPaymentUseCase } from "../../application/use-cases/verify-payment.use-case";
 import { PaymentController } from "../../presentation/controllers/payment.controller";
@@ -11,9 +12,11 @@ const razorpayGateway = new RazorpayGateway();
 const getCheckoutSummaryUseCase = new GetCheckoutSummaryUseCase(paymentRepository);
 const createPaymentUseCase = new CreatePaymentUseCase(paymentRepository, razorpayGateway);
 const verifyPaymentUseCase = new VerifyPaymentUseCase(paymentRepository, razorpayGateway);
+const failPaymentUseCase = new FailPaymentUseCase(paymentRepository);
 
 export const paymentController = new PaymentController(
     getCheckoutSummaryUseCase,
     createPaymentUseCase,
-    verifyPaymentUseCase
+    verifyPaymentUseCase,
+    failPaymentUseCase
 );
