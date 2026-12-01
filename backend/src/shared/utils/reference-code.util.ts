@@ -19,7 +19,7 @@ function generateReferenceCode(prefix: string): string {
 }
 
 export function generateQuotationCode(): string {
-    return generateReferenceCode("QT");
+    return generateReferenceCode("QTN");
 }
 
 export function generateProposalCode(): string {
