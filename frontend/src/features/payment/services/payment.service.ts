@@ -1,10 +1,31 @@
 import axiosInstance from "../../../app/lib/axios";
 import type { ApiResponse } from "../../../types/notification.types";
-import type { CheckoutSummary } from "../types/payment.types";
+import type {
+    CheckoutSummary,
+    CreatePaymentPayload,
+    CreatePaymentResponse,
+    FailPaymentPayload,
+    FailPaymentResponse,
+    VerifyPaymentPayload,
+    VerifyPaymentResponse,
+} from "../types/payment.types";
 
 export const getCheckoutSummary = async (quotationId: string): Promise<CheckoutSummary> => {
-    const response = await axiosInstance.get<ApiResponse<CheckoutSummary>>(
-        `/customer/payments/checkout/${quotationId}`
-    );
+    const response = await axiosInstance.get<ApiResponse<CheckoutSummary>>(`/customer/payments/checkout/${quotationId}`);
+    return response.data.data;
+};
+
+export const createPayment = async (payload: CreatePaymentPayload): Promise<CreatePaymentResponse> => {
+    const response = await axiosInstance.post<ApiResponse<CreatePaymentResponse>>("/customer/payments", payload);
+    return response.data.data;
+};
+
+export const verifyPayment = async (payload: VerifyPaymentPayload): Promise<VerifyPaymentResponse> => {
+    const response = await axiosInstance.post<ApiResponse<VerifyPaymentResponse>>("/customer/payments/verify", payload);
+    return response.data.data;
+};
+
+export const failPayment = async (payload: FailPaymentPayload): Promise<FailPaymentResponse> => {
+    const response = await axiosInstance.post<ApiResponse<FailPaymentResponse>>("/customer/payments/fail", payload);
     return response.data.data;
 };

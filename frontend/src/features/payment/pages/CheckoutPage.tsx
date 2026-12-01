@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, IndianRupee, Lock, ShieldCheck } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import FullPageSpinner from "../../../components/common/loading/FullPageSpinner";
+import { CheckoutSkeleton } from "../components/CheckoutSkeleton";
 import { handleApiError } from "../../../utils/errorHandler";
-import { getCheckoutSummary } from "../services/payment.service";
+import {createPayment,failPayment,getCheckoutSummary,verifyPayment} from "../services/payment.service";
 import type { CheckoutSummary } from "../types/payment.types";
+import { formatINR } from "../utils/formatCurrency";
+import { loadRazorpayScript } from "../utils/loadRazorpay";
 
 const MIN_ADVANCE_PERCENTAGE = 10;
 
@@ -15,16 +17,13 @@ const PRESET_PERCENTAGES = [
     { label: "100% Full", value: 100, isMin: false },
 ];
 
-function formatINR(amount: number): string {
-    return `₹${Math.round(amount).toLocaleString("en-IN")}`;
-}
-
 export default function CheckoutPage() {
     const navigate = useNavigate();
     const { quotationId } = useParams<{ quotationId: string }>();
 
     const [checkout, setCheckout] = useState<CheckoutSummary | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isPaying, setIsPaying] = useState(false);
     const [amountInput, setAmountInput] = useState("");
 
     useEffect(() => {
@@ -87,8 +86,84 @@ export default function CheckoutPage() {
         };
     }, [checkout, amountInput]);
 
+    const handleProceedToPay = async () => {
+        if (!checkout || !quotationId || amountError || isPaying) return;
+
+        setIsPaying(true);
+
+        try {
+            const isScriptLoaded = await loadRazorpayScript();
+            if (!isScriptLoaded || !window.Razorpay) {
+                throw new Error("Unable to load Razorpay checkout. Please try again.");
+            }
+
+            const paymentSession = await createPayment({ quotationId, amount });
+            let paymentAttemptFinished = false;
+
+            const rzp = new window.Razorpay({
+                key: paymentSession.keyId,
+                amount: paymentSession.amountInPaise,
+                currency: paymentSession.currency,
+                name: "Dealio",
+                description: `${checkout.itemName} - ${checkout.enterpriseName}`,
+                order_id: paymentSession.razorpayReferenceId,
+                theme: { color: "#244673" },
+                handler: async (response) => {
+                    paymentAttemptFinished = true;
+                    try {
+                        const verified = await verifyPayment({
+                            razorpayReferenceId: response.razorpay_order_id,
+                            razorpayPaymentId: response.razorpay_payment_id,
+                            razorpaySignature: response.razorpay_signature,
+                        });
+                        navigate("/customer/payment/success", {
+                            replace: true,
+                            state: verified,
+                        });
+                    } catch (error) {
+                        handleApiError(error, "Payment verification failed");
+                        setIsPaying(false);
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        if (!paymentAttemptFinished) {
+                            setIsPaying(false);
+                        }
+                    },
+                },
+            });
+
+            rzp.on("payment.failed", async (response) => {
+                if (paymentAttemptFinished) return;
+                paymentAttemptFinished = true;
+                rzp.close();
+
+                try {
+                    const failed = await failPayment({
+                        razorpayReferenceId:
+                            response.error?.metadata?.order_id || paymentSession.razorpayReferenceId,
+                        razorpayPaymentId: response.error?.metadata?.payment_id || undefined,
+                    });
+                    navigate("/customer/payment/failed", {
+                        replace: true,
+                        state: failed,
+                    });
+                } catch (error) {
+                    handleApiError(error, "Payment failed");
+                    setIsPaying(false);
+                }
+            });
+
+            rzp.open();
+        } catch (error) {
+            handleApiError(error, "Failed to initiate payment");
+            setIsPaying(false);
+        }
+    };
+
     if (isLoading || !checkout) {
-        return <FullPageSpinner />;
+        return <CheckoutSkeleton />;
     }
 
     return (
@@ -306,11 +381,12 @@ export default function CheckoutPage() {
 
                         <button
                             type="button"
-                            disabled={Boolean(amountError)}
+                            onClick={handleProceedToPay}
+                            disabled={Boolean(amountError) || isPaying}
                             className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#244673] hover:bg-[#1b3659] active:bg-[#152a45] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer"
                         >
                             <Lock size={16} />
-                            <span>Continue to Payment</span>
+                            <span>{isPaying ? "Processing Payment..." : "Continue to Payment"}</span>
                         </button>
                     </div>
                 </div>

@@ -24,6 +24,8 @@ const CustomerQuotationsPage = lazy(() => import("../../features/quotations/page
 const CustomerQuotationDetailsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationDetailsPage"))
 const CreateQuotationPage = lazy(() => import("../../features/quotations/pages/customer/CreateQuotationPage"))
 const CheckoutPage = lazy(() => import("../../features/payment/pages/CheckoutPage"))
+const PaymentSuccessPage = lazy(() => import("../../features/payment/pages/PaymentSuccessPage"))
+const PaymentFailedPage = lazy(() => import("../../features/payment/pages/PaymentFailedPage"))
 const CustomerChatPage = lazy(() => import("../../features/chat/pages/CustomerChatPage"))
 const EnterpriseChatPage = lazy(() => import("../../features/chat/pages/EnterpriseChatPage"))
 const CustomerSettingsPage = lazy(()=> import("../../features/settings/pages/CustomerSttingsPage"))
@@ -69,6 +71,8 @@ export function AppRouter() {
               <Route path="/customer/quotations/create" element={<CreateQuotationPage />} />
               <Route path="/customer/quotations/:id" element={<CustomerQuotationDetailsPage />} />
               <Route path="/customer/checkout/:quotationId" element={<CheckoutPage />} />
+              <Route path="/customer/payment/success" element={<PaymentSuccessPage />} />
+              <Route path="/customer/payment/failed" element={<PaymentFailedPage />} />
               <Route path="/customer/chat" element={<CustomerChatPage />} />
               <Route path="/customer/profile" element={<CustomerProfilePage />} />
               <Route path="/customer/settings" element={<CustomerSettingsPage />} />
