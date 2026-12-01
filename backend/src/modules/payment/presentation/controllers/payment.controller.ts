@@ -1,12 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { IUseCase } from "../../../../shared/application/base.usecase";
-import { UnauthorizedError } from "../../../../shared/errors/app-error";
+import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
 import { sendResponse } from "../../../../shared/presentation/api-response";
 import { CheckoutSummaryDto, GetCheckoutInputDto } from "../../application/dto/checkout.dto";
+import {CreatePaymentInputDto,CreatePaymentResponseDto,} from "../../application/dto/payment.dto";
 
 export class PaymentController {
     constructor(
-        private readonly getCheckoutSummaryUseCase: IUseCase<GetCheckoutInputDto, CheckoutSummaryDto>
+        private readonly getCheckoutSummaryUseCase: IUseCase<GetCheckoutInputDto,CheckoutSummaryDto>,
+        private readonly createPaymentUseCase: IUseCase<CreatePaymentInputDto,CreatePaymentResponseDto>
     ) {}
 
     getCheckoutSummary = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -20,6 +22,25 @@ export class PaymentController {
             });
 
             sendResponse(res, "Checkout details retrieved successfully", summary);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createPayment = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
+        try {
+            const userId = req.auth?.userId!;
+
+            const { quotationId, amount } = req.body as {quotationId: string; amount: number;};
+
+            const payment = await this.createPaymentUseCase.execute({
+                quotationId,
+                userId,
+                amount,
+            });
+
+            sendResponse(res,"Payment succeeded",payment,HttpStatusCode.CREATED);
+
         } catch (error) {
             next(error);
         }

@@ -1,8 +1,16 @@
+import { CreatePaymentUseCase } from "../../application/use-cases/create-payment.use-case";
 import { GetCheckoutSummaryUseCase } from "../../application/use-cases/get-checkout-summary.use-case";
 import { PaymentController } from "../../presentation/controllers/payment.controller";
+import { RazorpayGateway } from "../gateways/razorpay.gateway";
 import { PrismaPaymentRepository } from "../repositories/prisma-payment.repository";
 
 const paymentRepository = new PrismaPaymentRepository();
-const getCheckoutSummaryUseCase = new GetCheckoutSummaryUseCase(paymentRepository);
+const razorpayGateway = new RazorpayGateway();
 
-export const paymentController = new PaymentController(getCheckoutSummaryUseCase);
+const getCheckoutSummaryUseCase = new GetCheckoutSummaryUseCase(paymentRepository);
+const createPaymentUseCase = new CreatePaymentUseCase(paymentRepository, razorpayGateway);
+
+export const paymentController = new PaymentController(
+    getCheckoutSummaryUseCase,
+    createPaymentUseCase
+);
