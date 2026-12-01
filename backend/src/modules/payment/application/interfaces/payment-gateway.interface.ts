@@ -4,4 +4,5 @@ export interface GatewayPaymentResult {
 
 export interface IPaymentGateway {
     createPayment(amountInPaise: number, receipt: string): Promise<GatewayPaymentResult>;
+    verifySignature(razorpayReferenceId: string,razorpayPaymentId: string,razorpaySignature: string): boolean;
 }

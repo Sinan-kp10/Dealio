@@ -38,8 +38,8 @@ export class CreatePaymentUseCase implements IUseCase<CreatePaymentInputDto, Cre
 
         const transactionCode = generateTransactionId();
         const amountInPaise = Math.round(input.amount * 100);
-        
-        const gatewayOrder = await this.paymentGateway.createPayment(amountInPaise,transactionCode);
+
+        const razorpayReference = await this.paymentGateway.createPayment(amountInPaise,transactionCode);
         
         const payment = await this.paymentRepository.createPayment({
             transactionCode,
@@ -48,13 +48,13 @@ export class CreatePaymentUseCase implements IUseCase<CreatePaymentInputDto, Cre
             customerId: checkout.customerId,
             enterpriseId: checkout.enterpriseId,
             amount: input.amount,
-            razorpayReferenceId: gatewayOrder.id,
+            razorpayReferenceId: razorpayReference.id,
         });
 
         return {
             paymentId: payment.id,
             transactionCode: payment.transactionCode,
-            razorpayReferenceId: gatewayOrder.id,
+            razorpayReferenceId: razorpayReference.id,
             amountInPaise,
             currency: "INR",
             keyId: env.razorpay.keyId,

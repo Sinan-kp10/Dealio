@@ -5,6 +5,7 @@ import { validateRequest } from "../../../../app/middlewares/validate-request.mi
 import { paymentController } from "../../infrastructure/container/payment.container";
 import { createPaymentSchema } from "../validators/create-payment.schema";
 import { getCheckoutSchema } from "../validators/get-checkout.schema";
+import { verifyPaymentSchema } from "../validators/verify-payment.schema";
 
 const router = Router();
 
@@ -13,5 +14,7 @@ router.use(requireRole("CUSTOMER"));
 
 router.get("/checkout/:quotationId",validateRequest(getCheckoutSchema, "params"),paymentController.getCheckoutSummary);
 router.post("/",validateRequest(createPaymentSchema),paymentController.createPayment);
+
+router.post("/verify",validateRequest(verifyPaymentSchema),paymentController.verifyPayment);
 
 export default router;

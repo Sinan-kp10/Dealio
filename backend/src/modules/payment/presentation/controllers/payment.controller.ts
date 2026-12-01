@@ -3,12 +3,18 @@ import { IUseCase } from "../../../../shared/application/base.usecase";
 import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
 import { sendResponse } from "../../../../shared/presentation/api-response";
 import { CheckoutSummaryDto, GetCheckoutInputDto } from "../../application/dto/checkout.dto";
-import {CreatePaymentInputDto,CreatePaymentResponseDto,} from "../../application/dto/payment.dto";
+import {
+    CreatePaymentInputDto,
+    CreatePaymentResponseDto,
+    VerifyPaymentInputDto,
+    VerifyPaymentResponseDto,
+} from "../../application/dto/payment.dto";
 
 export class PaymentController {
     constructor(
         private readonly getCheckoutSummaryUseCase: IUseCase<GetCheckoutInputDto,CheckoutSummaryDto>,
-        private readonly createPaymentUseCase: IUseCase<CreatePaymentInputDto,CreatePaymentResponseDto>
+        private readonly createPaymentUseCase: IUseCase<CreatePaymentInputDto,CreatePaymentResponseDto>,
+        private readonly verifyPaymentUseCase: IUseCase<VerifyPaymentInputDto,VerifyPaymentResponseDto>
     ) {}
 
     getCheckoutSummary = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -39,8 +45,26 @@ export class PaymentController {
                 amount,
             });
 
-            sendResponse(res,"Payment succeeded",payment,HttpStatusCode.CREATED);
+            sendResponse(res,"Payment initiated successfully",payment,HttpStatusCode.CREATED);
+        } catch (error) {
+            next(error);
+        }
+    };
 
+    verifyPayment = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
+        try {
+            const userId = req.auth?.userId!;
+
+            const { razorpayReferenceId, razorpayPaymentId, razorpaySignature } = req.body
+
+            const result = await this.verifyPaymentUseCase.execute({
+                userId,
+                razorpayReferenceId,
+                razorpayPaymentId,
+                razorpaySignature,
+            });
+
+            sendResponse(res, "Payment verified successfully", result);
         } catch (error) {
             next(error);
         }

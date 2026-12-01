@@ -22,3 +22,26 @@ export interface CreatePaymentResponseDto {
     currency: "INR";
     keyId: string;
 }
+
+export interface VerifyPaymentInputDto {
+    userId: string;
+    razorpayReferenceId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+}
+
+export interface MarkPaymentPaidDto {
+    paymentId: string;
+    quotationId: string;
+    proposalId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+}
+
+export interface VerifyPaymentResponseDto {
+    paymentId: string;
+    transactionCode: string;
+    status: string;
+    amount: number;
+    paidAt: string;
+}

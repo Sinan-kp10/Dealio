@@ -1,12 +1,20 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
-import { CreatePaymentRecordDto } from "../../application/dto/payment.dto";
+import {
+    CreatePaymentRecordDto,
+    MarkPaymentPaidDto,
+    VerifyPaymentResponseDto,
+} from "../../application/dto/payment.dto";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import {
     checkoutProposalSelect,
     paymentBasicSelect,
     PaymentMapper,
 } from "../mappers/payment.mapper";
+import {
+    VerifyPaymentMapper,
+    verifyPaymentSelect,
+} from "../mappers/verify-payment.mapper";
 
 export class PrismaPaymentRepository implements IPaymentRepository {
     findById = async (id: string): Promise<PaymentBasicDto | null> => {
@@ -48,5 +56,50 @@ export class PrismaPaymentRepository implements IPaymentRepository {
         });
 
         return PaymentMapper.toBasicDto(payment);
+    };
+
+    findByRazorpayReferenceId = async (razorpayReferenceId: string): Promise<PaymentBasicDto | null> => {
+        const payment = await prisma.payments.findUnique({
+            where: { razorpay_reference_id: razorpayReferenceId },
+            select: paymentBasicSelect,
+        });
+
+        return payment ? PaymentMapper.toBasicDto(payment) : null;
+    };
+
+    markPaymentAsPaid = async (data: MarkPaymentPaidDto): Promise<VerifyPaymentResponseDto> => {
+        const paidAt = new Date();
+
+        const updatedPayment = await prisma.$transaction(async (tx) => {
+            const payment = await tx.payments.update({
+                where: { id: data.paymentId },
+                data: {
+                    status: "PAID",
+                    razorpay_payment_id: data.razorpayPaymentId,
+                    razorpay_signature: data.razorpaySignature,
+                    paid_at: paidAt,
+                },
+                select: verifyPaymentSelect,
+            });
+
+            await tx.quotation_requests.update({
+                where: { id: data.quotationId },
+                data: {
+                    status: "PAID",
+                    paid_at: paidAt,
+                },
+            });
+
+            await tx.proposals.update({
+                where: { id: data.proposalId },
+                data: {
+                    status: "PAID",
+                },
+            });
+
+            return payment;
+        });
+
+        return VerifyPaymentMapper.toDto(updatedPayment);
     };
 }
