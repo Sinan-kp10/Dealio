@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Eye, ArrowRight, Check, MessageCircleMore, CreditCard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import { formatDate } from "../../../../utils/dateFormatter";
 import type { CustomerRecentQuotationItem } from "../../types/customer/customer-home.types";
@@ -140,7 +139,7 @@ export function LatestActiveQuotationCard({ quotation }: LatestActiveQuotationCa
             {showProceedToPay && (
               <button
                 type="button"
-                onClick={() => toast.info("Proceeding to payment checkout...")}
+                onClick={() => navigate(`/customer/checkout/${quotation.id}`)}
                 className="relative group overflow-hidden inline-flex items-center justify-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-[13px] font-bold text-white bg-gradient-to-r from-[#2c4f75] via-[#3d6b9d] to-[#2c4f75] hover:from-[#244365] hover:via-[#335c89] hover:to-[#244365] border border-white/25 rounded-xl transition-all duration-200 cursor-pointer shadow-[0_4px_14px_rgba(53,89,130,0.28),inset_0_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_6px_20px_rgba(53,89,130,0.38),inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
               >
                 <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent animate-shimmer pointer-events-none" />
