@@ -1,5 +1,6 @@
 import axiosInstance from "../../../app/lib/axios";
 import type { ApiResponse } from "../../../types/notification.types";
+import type { CustomerPaymentHistoryQuery, CustomerPaymentHistoryResponse } from "../types/payment-history.types";
 import type {
     CheckoutSummary,
     CreatePaymentPayload,
@@ -9,6 +10,12 @@ import type {
     VerifyPaymentPayload,
     VerifyPaymentResponse,
 } from "../types/payment.types";
+
+
+export const getCustomerPaymentHistory = async (params: CustomerPaymentHistoryQuery): Promise<CustomerPaymentHistoryResponse> => {
+    const response = await axiosInstance.get<ApiResponse<CustomerPaymentHistoryResponse>>("/customer/payments", { params });
+    return response.data.data;
+};
 
 export const getCheckoutSummary = async (quotationId: string): Promise<CheckoutSummary> => {
     const response = await axiosInstance.get<ApiResponse<CheckoutSummary>>(`/customer/payments/checkout/${quotationId}`);

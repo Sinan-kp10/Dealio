@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
-import {Bell,LogOut,UserRound,Settings,Plus,MessageCircleMore,Menu,X,Home,FileText,} from "lucide-react";
+import {Bell,LogOut,UserRound,Settings,Plus,MessageCircleMore,Menu,X,Home,FileText,ReceiptText,} from "lucide-react";
 import useAuthStore from "../../../stores/auth.store";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
 import { NotificationDropdown } from "../../common/notification/NotificationDropdown";
@@ -187,6 +187,18 @@ export function CustomerNavbar() {
                                     >
                                         <UserRound size={18} className="text-slate-400" />
                                         <span>My Profile</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsProfileOpen(false);
+                                            navigate("/customer/payments");
+                                        }}
+                                        className="w-full flex items-center gap-3 px-5 py-3 text-[13.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
+                                    >
+                                        <ReceiptText size={18} className="text-slate-400" />
+                                        <span>Payment History</span>
                                     </button>
 
                                     <button
@@ -380,6 +392,21 @@ export function CustomerNavbar() {
                         >
                             <UserRound size={18} className="text-slate-400" />
                             <span>My Profile</span>
+                        </NavLink>
+
+                        <NavLink
+                            to="/customer/payments"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className={({ isActive }) =>
+                                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                                    isActive
+                                        ? "bg-[#edf4fb] text-[#204066] font-semibold"
+                                        : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
+                                }`
+                            }
+                        >
+                            <ReceiptText size={18} className="text-slate-400" />
+                            <span>Payment History</span>
                         </NavLink>
 
                         <NavLink
