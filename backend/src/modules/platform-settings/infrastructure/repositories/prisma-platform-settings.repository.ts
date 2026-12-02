@@ -71,4 +71,13 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
             updatedAt: updated.updated_at.toISOString(),
         };
     };
+
+    getActiveEnterpriseUserIds = async (): Promise<string[]> => {
+        const users = await prisma.users.findMany({
+            where: { role: "ENTERPRISE_MANAGER", status: "ACTIVE" },
+            select: { id: true },
+        });
+
+        return users.map((user) => user.id);
+    };
 }

@@ -6,7 +6,8 @@ export type NotificationType =
   | "QUOTATION_RECEIVED"
   | "NEW_PROPOSAL_RECEIVED"
   | "PROPOSAL_ACCEPTED"
-  | "PAYMENT_RECEIVED";
+  | "PAYMENT_RECEIVED"
+  | "COMMISSION_RATE_UPDATED";
 
 export interface NotificationItem {
   id: string;

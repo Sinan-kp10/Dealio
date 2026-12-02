@@ -254,6 +254,7 @@ enum notification_type {
   NEW_PROPOSAL_RECEIVED
   PROPOSAL_ACCEPTED
   PAYMENT_RECEIVED
+  COMMISSION_RATE_UPDATED
 }
 
 model notifications {

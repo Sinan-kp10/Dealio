@@ -1,3 +1,4 @@
+import { notificationService } from "../../../notification/infrastructure/container/notification.container";
 import { GetMaintenanceStatusUseCase } from "../../application/use-cases/get-maintenance-status.use-case";
 import { GetPlatformSettingsUseCase } from "../../application/use-cases/get-platform-settings.use-case";
 import { UpdatePlatformSettingsUseCase } from "../../application/use-cases/update-platform-settings.use-case";
@@ -17,7 +18,8 @@ export const getPlatformSettingsUseCase = new GetPlatformSettingsUseCase(platfor
 
 export const updatePlatformSettingsUseCase = new UpdatePlatformSettingsUseCase(
     platformSettingsRepository,
-    maintenanceCacheService
+    maintenanceCacheService,
+    notificationService
 );
 
 export const platformSettingsController = new PlatformSettingsController(
