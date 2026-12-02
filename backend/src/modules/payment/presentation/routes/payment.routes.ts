@@ -6,6 +6,7 @@ import { paymentController } from "../../infrastructure/container/payment.contai
 import { createPaymentSchema } from "../validators/create-payment.schema";
 import { failPaymentSchema } from "../validators/fail-payment.schema";
 import { getCheckoutSchema } from "../validators/get-checkout.schema";
+import { getPaymentHistorySchema } from "../validators/get-payment-history.schema";
 import { verifyPaymentSchema } from "../validators/verify-payment.schema";
 
 const router = Router();
@@ -13,6 +14,7 @@ const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("CUSTOMER"));
 
+router.get("/", validateRequest(getPaymentHistorySchema, "query"), paymentController.getPaymentHistory);
 router.get("/checkout/:quotationId",validateRequest(getCheckoutSchema, "params"),paymentController.getCheckoutSummary);
 router.post("/",validateRequest(createPaymentSchema),paymentController.createPayment);
 router.post("/verify",validateRequest(verifyPaymentSchema),paymentController.verifyPayment);

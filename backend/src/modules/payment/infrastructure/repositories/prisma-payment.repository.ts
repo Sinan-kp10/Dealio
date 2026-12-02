@@ -1,8 +1,14 @@
+import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
+import {
+    CustomerPaymentHistoryQueryDto,
+    CustomerPaymentHistoryResponseDto,
+} from "../../application/dto/payment-history.dto";
 import {CreatePaymentRecordDto, FailPaymentResponseDto, MarkPaymentPaidDto, VerifyPaymentResponseDto} from "../../application/dto/payment.dto";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import { FailPaymentMapper, failPaymentSelect } from "../mappers/fail-payment.mapper";
+import { PaymentHistoryMapper, paymentHistorySelect } from "../mappers/payment-history.mapper";
 import {checkoutProposalSelect,paymentBasicSelect,PaymentMapper} from "../mappers/payment.mapper";
 import {VerifyPaymentMapper,verifyPaymentSelect} from "../mappers/verify-payment.mapper";
 
@@ -104,5 +110,77 @@ export class PrismaPaymentRepository implements IPaymentRepository {
         });
 
         return FailPaymentMapper.toDto(failedPayment);
+    };
+
+    findCustomerPaymentHistory = async (query: CustomerPaymentHistoryQueryDto): Promise<CustomerPaymentHistoryResponseDto> => {
+        const { customerId, page, limit, search, status } = query;
+        const searchTerm = search?.trim();
+
+        const where: Prisma.paymentsWhereInput = {
+            customer_id: customerId,
+            status: status ?? { in: ["PAID", "FAILED"] },
+            ...(searchTerm
+                ? {
+                      OR: [
+                          { transaction_code: { contains: searchTerm, mode: "insensitive" } },
+                          {
+                              quotation: {
+                                  quotation_code: { contains: searchTerm, mode: "insensitive" },
+                              },
+                          },
+                          {
+                              proposal: {
+                                  proposal_code: { contains: searchTerm, mode: "insensitive" },
+                              },
+                          },
+                          {
+                              enterprise: {
+                                  enterprise_name: { contains: searchTerm, mode: "insensitive" },
+                              },
+                          },
+                      ],
+                  }
+                : {}),
+        };
+
+        const skip = (page - 1) * limit;
+
+        const [records, filteredTotal, completedCount, failedCount, spentAggregate] =
+            await Promise.all([
+                prisma.payments.findMany({
+                    where,
+                    select: paymentHistorySelect,
+                    orderBy: { created_at: "desc" },
+                    skip,
+                    take: limit,
+                }),
+                prisma.payments.count({ where }),
+                prisma.payments.count({
+                    where: { customer_id: customerId, status: "PAID" },
+                }),
+                prisma.payments.count({
+                    where: { customer_id: customerId, status: "FAILED" },
+                }),
+                prisma.payments.aggregate({
+                    where: { customer_id: customerId, status: "PAID" },
+                    _sum: { amount: true },
+                }),
+            ]);
+
+        return {
+            items: records.map(PaymentHistoryMapper.toItemDto),
+            summary: {
+                totalPayments: completedCount + failedCount,
+                completedPayments: completedCount,
+                failedPayments: failedCount,
+                totalSpent: Number(spentAggregate._sum.amount ?? 0),
+            },
+            pagination: {
+                total: filteredTotal,
+                page,
+                limit,
+                totalPages: Math.max(1, Math.ceil(filteredTotal / limit)),
+            },
+        };
     };
 }

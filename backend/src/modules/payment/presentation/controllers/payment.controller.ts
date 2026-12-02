@@ -5,6 +5,11 @@ import { UnauthorizedError } from "../../../../shared/errors/app-error";
 import { sendResponse } from "../../../../shared/presentation/api-response";
 import { CheckoutSummaryDto, GetCheckoutInputDto } from "../../application/dto/checkout.dto";
 import {
+    CustomerPaymentHistoryQueryDto,
+    CustomerPaymentHistoryResponseDto,
+    PaymentHistoryFilterStatus,
+} from "../../application/dto/payment-history.dto";
+import {
     CreatePaymentInputDto,
     CreatePaymentResponseDto,
     FailPaymentInputDto,
@@ -18,8 +23,33 @@ export class PaymentController {
         private readonly getCheckoutSummaryUseCase: IUseCase<GetCheckoutInputDto,CheckoutSummaryDto>,
         private readonly createPaymentUseCase: IUseCase<CreatePaymentInputDto,CreatePaymentResponseDto>,
         private readonly verifyPaymentUseCase: IUseCase<VerifyPaymentInputDto,VerifyPaymentResponseDto>,
-        private readonly failPaymentUseCase: IUseCase<FailPaymentInputDto,FailPaymentResponseDto>
+        private readonly failPaymentUseCase: IUseCase<FailPaymentInputDto,FailPaymentResponseDto>,
+        private readonly getCustomerPaymentHistoryUseCase: IUseCase<CustomerPaymentHistoryQueryDto, CustomerPaymentHistoryResponseDto>
     ) {}
+
+    getPaymentHistory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const customerId = req.auth?.userId!;
+            const { page, limit, search, status } = req.query as {
+                page?: string;
+                limit?: string;
+                search?: string;
+                status?: string;
+            };
+
+            const history = await this.getCustomerPaymentHistoryUseCase.execute({
+                customerId,
+                page: page ? Number(page) : 1,
+                limit: limit ? Number(limit) : 10,
+                search,
+                status: status && status !== "ALL" ? (status as PaymentHistoryFilterStatus) : undefined,
+            });
+
+            sendResponse(res, "Payment history retrieved successfully", history);
+        } catch (error) {
+            next(error);
+        }
+    };
 
     getCheckoutSummary = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {

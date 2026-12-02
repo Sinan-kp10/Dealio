@@ -1,5 +1,9 @@
 import { IBaseRepository } from "../../../../shared/domian/base.repository";
 import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
+import {
+    CustomerPaymentHistoryQueryDto,
+    CustomerPaymentHistoryResponseDto,
+} from "../../application/dto/payment-history.dto";
 import {CreatePaymentRecordDto,FailPaymentResponseDto,MarkPaymentPaidDto,VerifyPaymentResponseDto,} from "../../application/dto/payment.dto";
 
 export interface IPaymentRepository extends IBaseRepository<PaymentBasicDto> {
@@ -8,4 +12,5 @@ export interface IPaymentRepository extends IBaseRepository<PaymentBasicDto> {
     findByRazorpayReferenceId(razorpayReferenceId: string): Promise<PaymentBasicDto | null>;
     markPaymentAsPaid(data: MarkPaymentPaidDto): Promise<VerifyPaymentResponseDto>;
     markPaymentAsFailed(paymentId: string, razorpayPaymentId?: string): Promise<FailPaymentResponseDto>;
+    findCustomerPaymentHistory(query: CustomerPaymentHistoryQueryDto): Promise<CustomerPaymentHistoryResponseDto>;
 }
