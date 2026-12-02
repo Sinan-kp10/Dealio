@@ -1,15 +1,13 @@
 import axiosInstance from "../../../app/lib/axios";
 import type { ApiResponse } from "../../../types/notification.types";
-import type {MaintenanceStatus,UpdateMaintenancePayload,} from "../types/platform-settings.types";
+import type { PlatformSettings, UpdatePlatformSettingsPayload } from "../types/platform-settings.types";
 
-export const getAdminMaintenanceSettings = async (): Promise<MaintenanceStatus> => {
-    const response = await axiosInstance.get<ApiResponse<MaintenanceStatus>>(
-        "/admin/settings/maintenance"
-    );
+export const getAdminPlatformSettings = async (): Promise<PlatformSettings> => {
+    const response = await axiosInstance.get<ApiResponse<PlatformSettings>>("/admin/settings");
     return response.data.data;
 };
 
-export const updateAdminMaintenanceSettings = async (payload: UpdateMaintenancePayload): Promise<MaintenanceStatus> => {
-    const response = await axiosInstance.patch<ApiResponse<MaintenanceStatus>>("/admin/settings/maintenance", payload);
+export const updateAdminPlatformSettings = async (payload: UpdatePlatformSettingsPayload): Promise<PlatformSettings> => {
+    const response = await axiosInstance.patch<ApiResponse<PlatformSettings>>("/admin/settings", payload);
     return response.data.data;
 };
