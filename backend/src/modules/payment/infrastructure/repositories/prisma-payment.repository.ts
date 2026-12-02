@@ -1,14 +1,13 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
-import {
-    CustomerPaymentHistoryQueryDto,
-    CustomerPaymentHistoryResponseDto,
-} from "../../application/dto/payment-history.dto";
+import { CustomerPaymentHistoryQueryDto,CustomerPaymentHistoryResponseDto,} from "../../application/dto/payment-history.dto";
+import { PaymentReceiptDataDto } from "../../application/dto/payment-receipt.dto";
 import {CreatePaymentRecordDto, FailPaymentResponseDto, MarkPaymentPaidDto, VerifyPaymentResponseDto} from "../../application/dto/payment.dto";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import { FailPaymentMapper, failPaymentSelect } from "../mappers/fail-payment.mapper";
 import { PaymentHistoryMapper, paymentHistorySelect } from "../mappers/payment-history.mapper";
+import { PaymentReceiptMapper, paymentReceiptSelect } from "../mappers/payment-receipt.mapper";
 import {checkoutProposalSelect,paymentBasicSelect,PaymentMapper} from "../mappers/payment.mapper";
 import {VerifyPaymentMapper,verifyPaymentSelect} from "../mappers/verify-payment.mapper";
 
@@ -182,5 +181,14 @@ export class PrismaPaymentRepository implements IPaymentRepository {
                 totalPages: Math.max(1, Math.ceil(filteredTotal / limit)),
             },
         };
+    };
+
+    findReceiptDetailsById = async (paymentId: string): Promise<PaymentReceiptDataDto | null> => {
+        const payment = await prisma.payments.findUnique({
+            where: { id: paymentId },
+            select: paymentReceiptSelect,
+        });
+
+        return payment ? PaymentReceiptMapper.toDto(payment) : null;
     };
 }

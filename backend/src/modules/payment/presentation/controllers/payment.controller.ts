@@ -4,11 +4,8 @@ import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
 import { UnauthorizedError } from "../../../../shared/errors/app-error";
 import { sendResponse } from "../../../../shared/presentation/api-response";
 import { CheckoutSummaryDto, GetCheckoutInputDto } from "../../application/dto/checkout.dto";
-import {
-    CustomerPaymentHistoryQueryDto,
-    CustomerPaymentHistoryResponseDto,
-    PaymentHistoryFilterStatus,
-} from "../../application/dto/payment-history.dto";
+import {CustomerPaymentHistoryQueryDto,CustomerPaymentHistoryResponseDto,PaymentHistoryFilterStatus,} from "../../application/dto/payment-history.dto";
+import {GetPaymentReceiptInputDto,PaymentReceiptFileDto,} from "../../application/dto/payment-receipt.dto";
 import {
     CreatePaymentInputDto,
     CreatePaymentResponseDto,
@@ -24,7 +21,8 @@ export class PaymentController {
         private readonly createPaymentUseCase: IUseCase<CreatePaymentInputDto,CreatePaymentResponseDto>,
         private readonly verifyPaymentUseCase: IUseCase<VerifyPaymentInputDto,VerifyPaymentResponseDto>,
         private readonly failPaymentUseCase: IUseCase<FailPaymentInputDto,FailPaymentResponseDto>,
-        private readonly getCustomerPaymentHistoryUseCase: IUseCase<CustomerPaymentHistoryQueryDto, CustomerPaymentHistoryResponseDto>
+        private readonly getCustomerPaymentHistoryUseCase: IUseCase<CustomerPaymentHistoryQueryDto, CustomerPaymentHistoryResponseDto>,
+        private readonly getPaymentReceiptUseCase: IUseCase<GetPaymentReceiptInputDto, PaymentReceiptFileDto>
     ) {}
 
     getPaymentHistory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -117,6 +115,25 @@ export class PaymentController {
             });
 
             sendResponse(res, "Payment marked as failed", result);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    downloadReceipt = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const userId = req.auth?.userId!;
+            const paymentId = String(req.params.paymentId);
+
+            const { filename, buffer } = await this.getPaymentReceiptUseCase.execute({
+                paymentId,
+                userId,
+            });
+
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Length", buffer.length);
+            res.status(HttpStatusCode.OK).send(buffer);
         } catch (error) {
             next(error);
         }
