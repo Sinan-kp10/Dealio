@@ -1,6 +1,7 @@
-import { MaintenanceStatusDto, UpdateMaintenanceInputDto } from "../../application/dto/platform-settings.dto";
+import {MaintenanceStatusDto,PlatformSettingsDto,UpdatePlatformSettingsInputDto,} from "../../application/dto/platform-settings.dto";
 
 export interface IPlatformSettingsRepository {
     getMaintenanceStatus(): Promise<MaintenanceStatusDto>;
-    updateMaintenanceStatus(input: UpdateMaintenanceInputDto): Promise<MaintenanceStatusDto>;
+    getPlatformSettings(): Promise<PlatformSettingsDto>;
+    updatePlatformSettings(input: UpdatePlatformSettingsInputDto): Promise<PlatformSettingsDto>;
 }

@@ -1,5 +1,9 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { MaintenanceStatusDto, UpdateMaintenanceInputDto } from "../../application/dto/platform-settings.dto";
+import {
+    MaintenanceStatusDto,
+    PlatformSettingsDto,
+    UpdatePlatformSettingsInputDto,
+} from "../../application/dto/platform-settings.dto";
 import { IPlatformSettingsRepository } from "../../domain/repositories/platform-settings.repository";
 
 export class PrismaPlatformSettingsRepository implements IPlatformSettingsRepository {
@@ -20,7 +24,26 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
         };
     };
 
-    updateMaintenanceStatus = async (input: UpdateMaintenanceInputDto): Promise<MaintenanceStatusDto> => {
+    getPlatformSettings = async (): Promise<PlatformSettingsDto> => {
+        const settings = await prisma.platform_settings.findFirstOrThrow({
+            orderBy: { created_at: "asc" },
+            select: {
+                maintenance_enabled: true,
+                maintenance_message: true,
+                commission_rate: true,
+                updated_at: true,
+            },
+        });
+
+        return {
+            maintenanceEnabled: settings.maintenance_enabled,
+            maintenanceMessage: settings.maintenance_message,
+            commissionRate: Number(settings.commission_rate),
+            updatedAt: settings.updated_at.toISOString(),
+        };
+    };
+
+    updatePlatformSettings = async (input: UpdatePlatformSettingsInputDto): Promise<PlatformSettingsDto> => {
         const settings = await prisma.platform_settings.findFirstOrThrow({
             orderBy: { created_at: "asc" },
             select: { id: true },
@@ -29,20 +52,22 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
         const updated = await prisma.platform_settings.update({
             where: { id: settings.id },
             data: {
-                maintenance_enabled: input.enabled,
-                maintenance_message: input.enabled ? input.message : null,
-                updated_by: input.updatedBy ?? null,
+                maintenance_enabled: input.maintenanceEnabled,
+                maintenance_message: input.maintenanceEnabled ? input.maintenanceMessage : null,
+                commission_rate: input.commissionRate,
             },
             select: {
                 maintenance_enabled: true,
                 maintenance_message: true,
+                commission_rate: true,
                 updated_at: true,
             },
         });
 
         return {
-            enabled: updated.maintenance_enabled,
-            message: updated.maintenance_message,
+            maintenanceEnabled: updated.maintenance_enabled,
+            maintenanceMessage: updated.maintenance_message,
+            commissionRate: Number(updated.commission_rate),
             updatedAt: updated.updated_at.toISOString(),
         };
     };

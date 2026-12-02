@@ -1,5 +1,6 @@
 import { GetMaintenanceStatusUseCase } from "../../application/use-cases/get-maintenance-status.use-case";
-import { UpdateMaintenanceStatusUseCase } from "../../application/use-cases/update-maintenance-status.use-case";
+import { GetPlatformSettingsUseCase } from "../../application/use-cases/get-platform-settings.use-case";
+import { UpdatePlatformSettingsUseCase } from "../../application/use-cases/update-platform-settings.use-case";
 import { PlatformSettingsController } from "../../presentation/controllers/platform-settings.controller";
 import { RedisMaintenanceCacheService } from "../cache/redis-maintenance-cache.service";
 import { PrismaPlatformSettingsRepository } from "../repositories/prisma-platform-settings.repository";
@@ -12,12 +13,15 @@ export const getMaintenanceStatusUseCase = new GetMaintenanceStatusUseCase(
     maintenanceCacheService
 );
 
-export const updateMaintenanceStatusUseCase = new UpdateMaintenanceStatusUseCase(
+export const getPlatformSettingsUseCase = new GetPlatformSettingsUseCase(platformSettingsRepository);
+
+export const updatePlatformSettingsUseCase = new UpdatePlatformSettingsUseCase(
     platformSettingsRepository,
     maintenanceCacheService
 );
 
 export const platformSettingsController = new PlatformSettingsController(
     getMaintenanceStatusUseCase,
-    updateMaintenanceStatusUseCase
+    getPlatformSettingsUseCase,
+    updatePlatformSettingsUseCase
 );
