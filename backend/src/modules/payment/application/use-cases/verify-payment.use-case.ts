@@ -85,7 +85,7 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
                     userId: context.adminUserId,
                     type: "PAYMENT_RECEIVED",
                     title: "Customer Payment Received",
-                    message: `${context.customerName} paid ${formattedAmount} to ${context.enterpriseName} for proposal ${result.proposalCode}.`,
+                    message: `${context.customerName} paid ${formattedAmount} to "${context.enterpriseName}" for proposal ${result.proposalCode}.`,
                 }),
             ]);
         } catch (error) {

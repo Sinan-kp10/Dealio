@@ -19,15 +19,6 @@ import { checkoutProposalSelect, paymentBasicSelect, PaymentMapper } from "../ma
 import { VerifyPaymentMapper, verifyPaymentSelect } from "../mappers/verify-payment.mapper";
 
 export class PrismaPaymentRepository implements IPaymentRepository {
-    findById = async (id: string): Promise<PaymentBasicDto | null> => {
-        const payment = await prisma.payments.findUnique({
-            where: { id },
-            select: paymentBasicSelect,
-        });
-
-        return payment ? PaymentMapper.toBasicDto(payment) : null;
-    };
-
     findCheckoutDetailsByQuotationId = async (quotationId: string): Promise<CheckoutSummaryDto | null> => {
         const proposal = await prisma.proposals.findFirst({
             where: {

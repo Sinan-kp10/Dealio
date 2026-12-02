@@ -3,15 +3,19 @@ import { notificationService } from "../../../notification/infrastructure/contai
 import { platformSettingsRepository } from "../../../platform-settings/infrastructure/container/platform-settings.container";
 import { CreatePaymentUseCase } from "../../application/use-cases/create-payment.use-case";
 import { FailPaymentUseCase } from "../../application/use-cases/fail-payment.use-case";
+import { GetAdminPaymentsUseCase } from "../../application/use-cases/get-admin-payments.use-case";
 import { GetCheckoutSummaryUseCase } from "../../application/use-cases/get-checkout-summary.use-case";
 import { GetCustomerPaymentHistoryUseCase } from "../../application/use-cases/get-customer-payment-history.use-case";
 import { GetPaymentReceiptUseCase } from "../../application/use-cases/get-payment-receipt.use-case";
 import { VerifyPaymentUseCase } from "../../application/use-cases/verify-payment.use-case";
+import { AdminPaymentController } from "../../presentation/controllers/admin-payment.controller";
 import { PaymentController } from "../../presentation/controllers/payment.controller";
 import { RazorpayGateway } from "../gateways/razorpay.gateway";
+import { PrismaAdminPaymentRepository } from "../repositories/prisma-admin-payment.repository";
 import { PrismaPaymentRepository } from "../repositories/prisma-payment.repository";
 
 const paymentRepository = new PrismaPaymentRepository();
+const adminPaymentRepository = new PrismaAdminPaymentRepository();
 const razorpayGateway = new RazorpayGateway();
 const pdfService = new PdfService();
 
@@ -26,6 +30,7 @@ const verifyPaymentUseCase = new VerifyPaymentUseCase(
 const failPaymentUseCase = new FailPaymentUseCase(paymentRepository);
 const getCustomerPaymentHistoryUseCase = new GetCustomerPaymentHistoryUseCase(paymentRepository);
 const getPaymentReceiptUseCase = new GetPaymentReceiptUseCase(paymentRepository, pdfService);
+const getAdminPaymentsUseCase = new GetAdminPaymentsUseCase(adminPaymentRepository);
 
 export const paymentController = new PaymentController(
     getCheckoutSummaryUseCase,
@@ -35,3 +40,5 @@ export const paymentController = new PaymentController(
     getCustomerPaymentHistoryUseCase,
     getPaymentReceiptUseCase
 );
+
+export const adminPaymentController = new AdminPaymentController(getAdminPaymentsUseCase);

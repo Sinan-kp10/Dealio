@@ -18,6 +18,7 @@ import customerQuotationRoutes from "../modules/quotation-management/presentatio
 import enterpriseQuotationRoutes from "../modules/quotation-management/presentation/routes/enterprise/enterprise-quotation.routes";
 import chatRoutes from "../modules/chat/presentation/routes/chat.routes";
 import paymentRoutes from "../modules/payment/presentation/routes/payment.routes";
+import adminPaymentRoutes from "../modules/payment/presentation/routes/admin-payment.routes";
 import platformSettingsRoutes from "../modules/platform-settings/presentation/routes/platform-settings.routes";
 import cookieParser from "cookie-parser";
 import { env } from "../config/env";
@@ -45,6 +46,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", userManagementRoutes);
 app.use("/api/admin", categoryRoutes);
 app.use("/api/admin/enterprises", profileVerificationRoutes);
+app.use("/api/admin/payments", adminPaymentRoutes);
 app.use("/api/customer", customerProfileRouter);
 app.use("/api/customer/quotations", customerQuotationRoutes);
 app.use("/api/customer/payments", paymentRoutes);
