@@ -9,6 +9,7 @@ export const paymentBasicSelect = {
     quotation_id: true,
     proposal_id: true,
     customer_id: true,
+    enterprise_id: true,
 } satisfies Prisma.paymentsSelect;
 
 export type PaymentBasicRecord = Prisma.paymentsGetPayload<{select: typeof paymentBasicSelect}>;
@@ -45,6 +46,7 @@ export class PaymentMapper {
             quotationId: payment.quotation_id,
             proposalId: payment.proposal_id,
             customerId: payment.customer_id,
+            enterpriseId: payment.enterprise_id,
         };
     }
 

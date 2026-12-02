@@ -1,6 +1,7 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import {BadRequestError,ConflictError,ForbiddenError,NotFoundError,} from "../../../../shared/errors/app-error";
 import { INotificationService } from "../../../../shared/interfaces/INotificationService";
+import { IPlatformSettingsRepository } from "../../../platform-settings/domain/repositories/platform-settings.repository";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import {VerifyPaymentInputDto,VerifyPaymentResponseDto,} from "../dto/payment.dto";
 import { IPaymentGateway } from "../interfaces/payment-gateway.interface";
@@ -9,7 +10,8 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
     constructor(
         private readonly paymentRepository: IPaymentRepository,
         private readonly paymentGateway: IPaymentGateway,
-        private readonly notificationService: INotificationService
+        private readonly notificationService: INotificationService,
+        private readonly platformSettingsRepository: IPlatformSettingsRepository
     ) {}
 
     execute = async (input: VerifyPaymentInputDto): Promise<VerifyPaymentResponseDto> => {
@@ -43,10 +45,19 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
             throw new BadRequestError("Invalid payment signature.");
         }
 
+        const { commissionRate } = await this.platformSettingsRepository.getPlatformSettings();
+        const platformRevenue = Number(((payment.amount * commissionRate) / 100).toFixed(2));
+        const enterprisePayable = Number((payment.amount - platformRevenue).toFixed(2));
+
         const result = await this.paymentRepository.markPaymentAsPaid({
             paymentId: payment.id,
             quotationId: payment.quotationId,
             proposalId: payment.proposalId,
+            enterpriseId: payment.enterpriseId,
+            amount: payment.amount,
+            commissionRate,
+            platformRevenue,
+            enterprisePayable,
             razorpayPaymentId: input.razorpayPaymentId,
             razorpaySignature: input.razorpaySignature,
         });
@@ -77,8 +88,8 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
                     message: `${context.customerName} paid ${formattedAmount} to ${context.enterpriseName} for proposal ${result.proposalCode}.`,
                 }),
             ]);
-        } catch {
-            //
+        } catch (error) {
+            console.error("Failed to notify payment parties:", error);
         }
     };
 }

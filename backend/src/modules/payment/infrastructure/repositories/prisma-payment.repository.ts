@@ -99,6 +99,17 @@ export class PrismaPaymentRepository implements IPaymentRepository {
                 },
             });
 
+            await tx.enterprise_payouts.create({
+                data: {
+                    payment_id: data.paymentId,
+                    enterprise_id: data.enterpriseId,
+                    amount: data.amount,
+                    commission_rate: data.commissionRate,
+                    platform_revenue: data.platformRevenue,
+                    enterprise_payable: data.enterprisePayable,
+                },
+            });
+
             return payment;
         });
 

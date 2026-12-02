@@ -11,6 +11,7 @@ export interface PaymentBasicDto {
     quotationId: string;
     proposalId: string;
     customerId: string;
+    enterpriseId: string;
 }
 
 export interface CheckoutSummaryDto {

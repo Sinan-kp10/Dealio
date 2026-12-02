@@ -34,6 +34,11 @@ export interface MarkPaymentPaidDto {
     paymentId: string;
     quotationId: string;
     proposalId: string;
+    enterpriseId: string;
+    amount: number;
+    commissionRate: number;
+    platformRevenue: number;
+    enterprisePayable: number;
     razorpayPaymentId: string;
     razorpaySignature: string;
 }
