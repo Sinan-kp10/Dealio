@@ -63,3 +63,10 @@ export interface FailPaymentResponseDto {
     status: string;
     amount: number;
 }
+
+export interface PaymentNotificationContextDto {
+    customerName: string;
+    enterpriseName: string;
+    enterpriseUserId: string;
+    adminUserId: string;
+}

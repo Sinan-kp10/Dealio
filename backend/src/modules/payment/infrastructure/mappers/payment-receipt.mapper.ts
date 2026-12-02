@@ -31,8 +31,6 @@ export const paymentReceiptSelect = {
                 select: {
                     email: true,
                 },
-                take: 1,
-                orderBy: { created_at: "asc" },
             },
         },
     },

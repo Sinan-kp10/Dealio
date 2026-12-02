@@ -3,13 +3,20 @@ import { prisma } from "../../../../infrastructure/database/prisma/prisma-client
 import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
 import { CustomerPaymentHistoryQueryDto,CustomerPaymentHistoryResponseDto,} from "../../application/dto/payment-history.dto";
 import { PaymentReceiptDataDto } from "../../application/dto/payment-receipt.dto";
-import {CreatePaymentRecordDto, FailPaymentResponseDto, MarkPaymentPaidDto, VerifyPaymentResponseDto} from "../../application/dto/payment.dto";
+import {
+    CreatePaymentRecordDto,
+    FailPaymentResponseDto,
+    MarkPaymentPaidDto,
+    PaymentNotificationContextDto,
+    VerifyPaymentResponseDto,
+} from "../../application/dto/payment.dto";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import { FailPaymentMapper, failPaymentSelect } from "../mappers/fail-payment.mapper";
 import { PaymentHistoryMapper, paymentHistorySelect } from "../mappers/payment-history.mapper";
+import { PaymentNotificationMapper, paymentNotificationSelect } from "../mappers/payment-notification.mapper";
 import { PaymentReceiptMapper, paymentReceiptSelect } from "../mappers/payment-receipt.mapper";
-import {checkoutProposalSelect,paymentBasicSelect,PaymentMapper} from "../mappers/payment.mapper";
-import {VerifyPaymentMapper,verifyPaymentSelect} from "../mappers/verify-payment.mapper";
+import { checkoutProposalSelect, paymentBasicSelect, PaymentMapper } from "../mappers/payment.mapper";
+import { VerifyPaymentMapper, verifyPaymentSelect } from "../mappers/verify-payment.mapper";
 
 export class PrismaPaymentRepository implements IPaymentRepository {
     findById = async (id: string): Promise<PaymentBasicDto | null> => {
@@ -190,5 +197,20 @@ export class PrismaPaymentRepository implements IPaymentRepository {
         });
 
         return payment ? PaymentReceiptMapper.toDto(payment) : null;
+    };
+
+    findPaymentNotificationContext = async (paymentId: string): Promise<PaymentNotificationContextDto | null> => {
+        const [payment, admin] = await Promise.all([
+            prisma.payments.findUnique({
+                where: { id: paymentId },
+                select: paymentNotificationSelect,
+            }),
+            prisma.users.findFirst({
+                where: { role: "ADMIN", status: "ACTIVE" },
+                select: { id: true },
+            }),
+        ]);
+
+        return PaymentNotificationMapper.toContextDto(payment, admin?.id);
     };
 }

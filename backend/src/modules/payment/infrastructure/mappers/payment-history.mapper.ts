@@ -28,9 +28,7 @@ export const paymentHistorySelect = {
     },
 } satisfies Prisma.paymentsSelect;
 
-export type PaymentHistoryRecord = Prisma.paymentsGetPayload<{
-    select: typeof paymentHistorySelect;
-}>;
+export type PaymentHistoryRecord = Prisma.paymentsGetPayload<{select: typeof paymentHistorySelect}>;
 
 export class PaymentHistoryMapper {
     static toItemDto(record: PaymentHistoryRecord): PaymentHistoryItemDto {

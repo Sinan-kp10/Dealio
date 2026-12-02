@@ -1,17 +1,21 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import {BadRequestError,ConflictError,ForbiddenError,NotFoundError,} from "../../../../shared/errors/app-error";
+import { INotificationService } from "../../../../shared/interfaces/INotificationService";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import {VerifyPaymentInputDto,VerifyPaymentResponseDto,} from "../dto/payment.dto";
 import { IPaymentGateway } from "../interfaces/payment-gateway.interface";
 
-export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, VerifyPaymentResponseDto>{
+export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, VerifyPaymentResponseDto> {
     constructor(
         private readonly paymentRepository: IPaymentRepository,
-        private readonly paymentGateway: IPaymentGateway
+        private readonly paymentGateway: IPaymentGateway,
+        private readonly notificationService: INotificationService
     ) {}
 
     execute = async (input: VerifyPaymentInputDto): Promise<VerifyPaymentResponseDto> => {
-        const payment = await this.paymentRepository.findByRazorpayReferenceId(input.razorpayReferenceId);
+        const payment = await this.paymentRepository.findByRazorpayReferenceId(
+            input.razorpayReferenceId
+        );
 
         if (!payment) {
             throw new NotFoundError("Payment record not found.");
@@ -39,7 +43,7 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
             throw new BadRequestError("Invalid payment signature.");
         }
 
-        const result =  this.paymentRepository.markPaymentAsPaid({
+        const result = await this.paymentRepository.markPaymentAsPaid({
             paymentId: payment.id,
             quotationId: payment.quotationId,
             proposalId: payment.proposalId,
@@ -47,6 +51,34 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
             razorpaySignature: input.razorpaySignature,
         });
 
-        return result
+        await this.notifyPaymentParties(payment.id, result);
+
+        return result;
+    };
+
+    private notifyPaymentParties = async (paymentId: string, result: VerifyPaymentResponseDto): Promise<void> => {
+        try {
+            const context = await this.paymentRepository.findPaymentNotificationContext(paymentId);
+            if (!context) return;
+
+            const formattedAmount = `₹${Math.round(result.amount).toLocaleString("en-IN")}`;
+
+            await Promise.all([
+                this.notificationService.send({
+                    userId: context.enterpriseUserId,
+                    type: "PAYMENT_RECEIVED",
+                    title: "Payment Received",
+                    message: `${context.customerName} paid ${formattedAmount} for proposal ${result.proposalCode}.`,
+                }),
+                this.notificationService.send({
+                    userId: context.adminUserId,
+                    type: "PAYMENT_RECEIVED",
+                    title: "Customer Payment Received",
+                    message: `${context.customerName} paid ${formattedAmount} to ${context.enterpriseName} for proposal ${result.proposalCode}.`,
+                }),
+            ]);
+        } catch {
+            //
+        }
     };
 }

@@ -1,4 +1,5 @@
 import { PdfService } from "../../../../infrastructure/pdf/pdf.service";
+import { notificationService } from "../../../notification/infrastructure/container/notification.container";
 import { CreatePaymentUseCase } from "../../application/use-cases/create-payment.use-case";
 import { FailPaymentUseCase } from "../../application/use-cases/fail-payment.use-case";
 import { GetCheckoutSummaryUseCase } from "../../application/use-cases/get-checkout-summary.use-case";
@@ -15,7 +16,11 @@ const pdfService = new PdfService();
 
 const getCheckoutSummaryUseCase = new GetCheckoutSummaryUseCase(paymentRepository);
 const createPaymentUseCase = new CreatePaymentUseCase(paymentRepository, razorpayGateway);
-const verifyPaymentUseCase = new VerifyPaymentUseCase(paymentRepository, razorpayGateway);
+const verifyPaymentUseCase = new VerifyPaymentUseCase(
+    paymentRepository,
+    razorpayGateway,
+    notificationService
+);
 const failPaymentUseCase = new FailPaymentUseCase(paymentRepository);
 const getCustomerPaymentHistoryUseCase = new GetCustomerPaymentHistoryUseCase(paymentRepository);
 const getPaymentReceiptUseCase = new GetPaymentReceiptUseCase(paymentRepository, pdfService);
