@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {CheckCircle2,FileText,IndianRupee,ReceiptText,Search,XCircle} from "lucide-react";
+import {CheckCircle2,FileText,IndianRupee,Loader2,ReceiptText,Search,XCircle} from "lucide-react";
 import { Pagination } from "../../../components/common/pagination/Pagination";
 import { Select } from "../../../components/common/select/Select";
 import { Table, type TableHeader } from "../../../components/common/table/Table";
@@ -8,7 +8,7 @@ import { formatDateTime } from "../../../utils/dateFormatter";
 import { handleApiError } from "../../../utils/errorHandler";
 import { formatCount } from "../../../utils/numberFormatter";
 import { PaymentHistorySkeleton } from "../components/PaymentHistorySkeleton";
-import { getCustomerPaymentHistory } from "../services/payment.service";
+import { downloadPaymentReceipt,getCustomerPaymentHistory,} from "../services/payment.service";
 import type {PaymentHistoryFilterStatus,PaymentHistoryItem,PaymentHistorySummary} from "../types/payment-history.types";
 import { formatINR } from "../utils/formatCurrency";
 
@@ -32,6 +32,7 @@ export default function PaymentHistoryPage() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
+    const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
     const debouncedSearch = useDebounce(search, 500);
 
@@ -79,6 +80,27 @@ export default function PaymentHistoryPage() {
     const handleStatusChange = (value: string) => {
         setStatusFilter(value);
         setCurrentPage(1);
+    };
+
+    const handleDownloadReceipt = async (payment: PaymentHistoryItem) => {
+        if (downloadingId) return;
+
+        setDownloadingId(payment.paymentId);
+        try {
+            const blob = await downloadPaymentReceipt(payment.paymentId);
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Dealio-Receipt-${payment.transactionCode}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            handleApiError(error, "Failed to download payment receipt");
+        } finally {
+            setDownloadingId(null);
+        }
     };
 
     if (loading && !summary) {
@@ -276,9 +298,15 @@ export default function PaymentHistoryPage() {
                                 ) : (
                                     <button
                                         type="button"
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer"
+                                        onClick={() => void handleDownloadReceipt(payment)}
+                                        disabled={downloadingId === payment.paymentId}
+                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
-                                        <FileText size={13} className="text-[#244673]" />
+                                        {downloadingId === payment.paymentId ? (
+                                            <Loader2 size={13} className="text-[#244673] animate-spin" />
+                                        ) : (
+                                            <FileText size={13} className="text-[#244673]" />
+                                        )}
                                         <span>Receipt</span>
                                     </button>
                                 )}

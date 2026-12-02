@@ -36,3 +36,10 @@ export const failPayment = async (payload: FailPaymentPayload): Promise<FailPaym
     const response = await axiosInstance.post<ApiResponse<FailPaymentResponse>>("/customer/payments/fail", payload);
     return response.data.data;
 };
+
+export const downloadPaymentReceipt = async (paymentId: string): Promise<Blob> => {
+    const response = await axiosInstance.get<Blob>(`/customer/payments/${paymentId}/receipt`, {
+        responseType: "blob",
+    });
+    return response.data;
+};
