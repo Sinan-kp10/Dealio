@@ -126,33 +126,40 @@ export default function CheckoutPage() {
                     }
                 },
                 modal: {
-                    ondismiss: () => {
-                        if (!paymentAttemptFinished) {
-                            setIsPaying(false);
+                    ondismiss: async () => {
+                        if (paymentAttemptFinished) return;
+
+                        if (failedPaymentPayload) {
+                            paymentAttemptFinished = true;
+                            try {
+                                const failed = await failPayment(failedPaymentPayload);
+                                navigate("/customer/payment/failed", {
+                                    replace: true,
+                                    state: failed,
+                                });
+                            } catch (error) {
+                                handleApiError(error, "Payment failed");
+                                setIsPaying(false);
+                            }
+                            return;
                         }
+
+                        setIsPaying(false);
                     },
                 },
             });
 
-            rzp.on("payment.failed", async (response) => {
-                if (paymentAttemptFinished) return;
-                paymentAttemptFinished = true;
-                rzp.close();
+            let failedPaymentPayload: {
+                razorpayReferenceId: string;
+                razorpayPaymentId?: string;
+            } | null = null;
 
-                try {
-                    const failed = await failPayment({
-                        razorpayReferenceId:
-                            response.error?.metadata?.order_id || paymentSession.razorpayReferenceId,
-                        razorpayPaymentId: response.error?.metadata?.payment_id || undefined,
-                    });
-                    navigate("/customer/payment/failed", {
-                        replace: true,
-                        state: failed,
-                    });
-                } catch (error) {
-                    handleApiError(error, "Payment failed");
-                    setIsPaying(false);
-                }
+            rzp.on("payment.failed", (response) => {
+                if (paymentAttemptFinished) return;
+                failedPaymentPayload = {
+                    razorpayReferenceId:  response.error?.metadata?.order_id || paymentSession.razorpayReferenceId,
+                    razorpayPaymentId: response.error?.metadata?.payment_id || undefined,
+                };
             });
 
             rzp.open();

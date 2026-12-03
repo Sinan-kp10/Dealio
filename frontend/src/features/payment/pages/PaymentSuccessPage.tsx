@@ -87,10 +87,10 @@ export default function PaymentSuccessPage() {
                     </Link>
 
                     <Link
-                        to="/customer/quotations"
+                        to="/customer/payments"
                         className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#244673] hover:bg-[#1b3659] text-white text-sm font-semibold shadow-sm hover:shadow-md transition-all no-underline"
                     >
-                        <span>View Quotations</span>
+                        <span>View Payment History</span>
                         <ArrowRight size={16} />
                     </Link>
                 </div>
