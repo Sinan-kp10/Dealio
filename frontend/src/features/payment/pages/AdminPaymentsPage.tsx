@@ -5,7 +5,7 @@ import { Select } from "../../../components/common/select/Select";
 import { Table, type TableHeader } from "../../../components/common/table/Table";
 import useDebounce from "../../../hook/useDebounce";
 import { handleApiError } from "../../../utils/errorHandler";
-import { exportAdminPaymentsPdf, getAdminPayments } from "../services/admin-payment.service";
+import { exportAdminPaymentsExcel, exportAdminPaymentsPdf, getAdminPayments } from "../services/admin-payment.service";
 import type {AdminPaymentListItem,AdminPaymentSummary,AdminPayoutFilterStatus,} from "../types/admin-payment.types";
 import { formatINR } from "../utils/formatCurrency";
 
@@ -32,34 +32,11 @@ export default function AdminPaymentsPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
     const [exportingPdf, setExportingPdf] = useState(false);
+    const [exportingExcel, setExportingExcel] = useState(false);
 
     const debouncedSearch = useDebounce(search, 500);
 
-    const handleExportPdf = async () => {
-        try {
-            setExportingPdf(true);
-            const blob = await exportAdminPaymentsPdf({
-                search: debouncedSearch || undefined,
-                status: statusFilter !== "ALL" ? (statusFilter as AdminPayoutFilterStatus) : undefined,
-                fromDate: fromDate || undefined,
-                toDate: toDate || undefined,
-            });
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `Dealio-Admin-Payments-Report-${new Date().toISOString().slice(0, 10)}.pdf`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.URL.revokeObjectURL(url);
-        } catch (error) {
-            handleApiError(error, "Failed to export payments PDF");
-        } finally {
-            setExportingPdf(false);
-        }
-    };
-
-    useEffect(() => {
+        useEffect(() => {
         let cancelled = false;
 
         const fetchAdminPayments = async () => {
@@ -99,6 +76,54 @@ export default function AdminPaymentsPage() {
             cancelled = true;
         };
     }, [debouncedSearch, statusFilter, fromDate, toDate, currentPage]);
+
+    const handleExportPdf = async () => {
+        try {
+            setExportingPdf(true);
+            const blob = await exportAdminPaymentsPdf({
+                search: debouncedSearch || undefined,
+                status: statusFilter !== "ALL" ? (statusFilter as AdminPayoutFilterStatus) : undefined,
+                fromDate: fromDate || undefined,
+                toDate: toDate || undefined,
+            });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Dealio-Admin-Payments-Report-${new Date().toISOString().slice(0, 10)}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            handleApiError(error, "Failed to export payments PDF");
+        } finally {
+            setExportingPdf(false);
+        }
+    };
+
+    const handleExportExcel = async () => {
+        try {
+            setExportingExcel(true);
+            const blob = await exportAdminPaymentsExcel({
+                search: debouncedSearch || undefined,
+                status: statusFilter !== "ALL" ? (statusFilter as AdminPayoutFilterStatus) : undefined,
+                fromDate: fromDate || undefined,
+                toDate: toDate || undefined,
+            });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Dealio-Admin-Payments-Report-${new Date().toISOString().slice(0, 10)}.xlsx`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            handleApiError(error, "Failed to export payments Excel");
+        } finally {
+            setExportingExcel(false);
+        }
+    };
 
     const handleSearchChange = (value: string) => {
         setSearch(value);
@@ -158,10 +183,16 @@ export default function AdminPaymentsPage() {
                     </button>
                     <button
                         type="button"
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer"
+                        onClick={handleExportExcel}
+                        disabled={exportingExcel}
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        <FileSpreadsheet size={15} className="text-[#244673]" />
-                        <span>Export Excel</span>
+                        {exportingExcel ? (
+                            <Loader2 size={15} className="text-[#244673] animate-spin" />
+                        ) : (
+                            <FileSpreadsheet size={15} className="text-[#244673]" />
+                        )}
+                        <span>{exportingExcel ? "Exporting..." : "Export Excel"}</span>
                     </button>
                 </div>
             </div>
