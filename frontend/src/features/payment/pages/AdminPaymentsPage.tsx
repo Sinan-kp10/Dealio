@@ -15,7 +15,8 @@ const TABLE_HEADERS: TableHeader[] = [
     "Customer",
     "Proposal & Quotation",
     "Amount",
-    "Enterprise Payable",
+    "Payable",
+    "Revenue",
     "Payment Status",
     { label: "Action", align: "center" },
 ];
@@ -356,9 +357,18 @@ export default function AdminPaymentsPage() {
                             </td>
 
                             <td className="py-4 px-6 whitespace-nowrap">
-                                <span className="text-xs sm:text-sm font-bold text-emerald-600">
+                                <span className="text-xs sm:text-sm font-bold text-slate-700">
                                     {formatINR(payment.enterprisePayable)}
                                 </span>
+                            </td>
+
+                            <td className="py-4 px-6 whitespace-nowrap">
+                                <p className="text-xs sm:text-sm font-bold text-emerald-600">
+                                    {formatINR(payment.platformRevenue)}
+                                </p>
+                                <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+                                    {payment.commissionRate.toFixed(2)}%
+                                </p>
                             </td>
 
                             <td className="py-4 px-6 whitespace-nowrap">

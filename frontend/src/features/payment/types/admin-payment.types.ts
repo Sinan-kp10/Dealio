@@ -19,6 +19,8 @@ export interface AdminPaymentListItem {
     quotationCode: string;
     amount: number;
     enterprisePayable: number;
+    platformRevenue: number;
+    commissionRate: number;
     payoutStatus: AdminPayoutFilterStatus;
     createdAt: string;
 }
