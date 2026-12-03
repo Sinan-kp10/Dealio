@@ -6,3 +6,8 @@ export const getAdminPayments = async (params: AdminPaymentListQuery): Promise<A
     const response = await axiosInstance.get<ApiResponse<AdminPaymentListResponse>>("/admin/payments", { params });
     return response.data.data;
 };
+
+export const exportAdminPaymentsPdf = async (params: Omit<AdminPaymentListQuery, "page" | "limit">): Promise<Blob> => {
+    const response = await axiosInstance.get<Blob>("/admin/payments/export-pdf", { params, responseType: "blob" });
+    return response.data;
+};
