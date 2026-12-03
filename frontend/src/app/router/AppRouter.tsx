@@ -23,6 +23,11 @@ const CustomerHomePage = lazy(()=> import("../../features/home/pages/customer/Cu
 const CustomerQuotationsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationsPage"))
 const CustomerQuotationDetailsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationDetailsPage"))
 const CreateQuotationPage = lazy(() => import("../../features/quotations/pages/customer/CreateQuotationPage"))
+const CheckoutPage = lazy(() => import("../../features/payment/pages/CheckoutPage"))
+const PaymentSuccessPage = lazy(() => import("../../features/payment/pages/PaymentSuccessPage"))
+const PaymentFailedPage = lazy(() => import("../../features/payment/pages/PaymentFailedPage"))
+const PaymentHistoryPage = lazy(() => import("../../features/payment/pages/PaymentHistoryPage"))
+const AdminPaymentsPage = lazy(() => import("../../features/payment/pages/AdminPaymentsPage"))
 const CustomerChatPage = lazy(() => import("../../features/chat/pages/CustomerChatPage"))
 const EnterpriseChatPage = lazy(() => import("../../features/chat/pages/EnterpriseChatPage"))
 const CustomerSettingsPage = lazy(()=> import("../../features/settings/pages/CustomerSttingsPage"))
@@ -57,6 +62,7 @@ export function AppRouter() {
               <Route path="/admin/customers" element={<CustomerManagementPage />} />
               <Route path="/admin/enterprises" element={<EnterpriseManagementPage />} />
               <Route path="/admin/categories" element={<CategoryManagementPage />} />
+              <Route path="/admin/payments" element={<AdminPaymentsPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>
@@ -67,6 +73,10 @@ export function AppRouter() {
               <Route path="/customer/quotations" element={<CustomerQuotationsPage />} />
               <Route path="/customer/quotations/create" element={<CreateQuotationPage />} />
               <Route path="/customer/quotations/:id" element={<CustomerQuotationDetailsPage />} />
+              <Route path="/customer/checkout/:quotationId" element={<CheckoutPage />} />
+              <Route path="/customer/payment/success" element={<PaymentSuccessPage />} />
+              <Route path="/customer/payment/failed" element={<PaymentFailedPage />} />
+              <Route path="/customer/payments" element={<PaymentHistoryPage />} />
               <Route path="/customer/chat" element={<CustomerChatPage />} />
               <Route path="/customer/profile" element={<CustomerProfilePage />} />
               <Route path="/customer/settings" element={<CustomerSettingsPage />} />

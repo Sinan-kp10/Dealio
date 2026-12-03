@@ -1,15 +1,16 @@
 import type { NextFunction, Request, Response } from "express";
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { sendResponse } from "../../../../shared/presentation/api-response";
-import {MaintenanceStatusDto,UpdateMaintenanceInputDto} from "../../application/dto/platform-settings.dto";
+import {MaintenanceStatusDto,PlatformSettingsDto,UpdatePlatformSettingsInputDto} from "../../application/dto/platform-settings.dto";
 
 export class PlatformSettingsController {
     constructor(
         private readonly getMaintenanceStatusUseCase: IUseCase<void, MaintenanceStatusDto>,
-        private readonly updateMaintenanceStatusUseCase: IUseCase<UpdateMaintenanceInputDto,MaintenanceStatusDto>
+        private readonly getPlatformSettingsUseCase: IUseCase<void, PlatformSettingsDto>,
+        private readonly updatePlatformSettingsUseCase: IUseCase<UpdatePlatformSettingsInputDto,PlatformSettingsDto>
     ) {}
 
-    getMaintenanceStatus = async (_req: Request,res: Response,next: NextFunction): Promise<void> => {
+    getMaintenanceStatus = async (_req: Request, res: Response,next: NextFunction): Promise<void> => {
         try {
             const status = await this.getMaintenanceStatusUseCase.execute();
             sendResponse(res, "Maintenance status retrieved successfully", status);
@@ -18,17 +19,26 @@ export class PlatformSettingsController {
         }
     };
 
-    updateMaintenanceStatus = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
+    getPlatformSettings = async (_req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {
-            const { enabled, message } = req.body as UpdateMaintenanceInputDto;
+            const settings = await this.getPlatformSettingsUseCase.execute();
+            sendResponse(res, "Platform settings retrieved successfully", settings);
+        } catch (error) {
+            next(error);
+        }
+    };
 
-            const status = await this.updateMaintenanceStatusUseCase.execute({
-                enabled,
-                message,
-                updatedBy: req.auth?.userId,
+    updatePlatformSettings = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
+        try {
+            const { maintenanceEnabled, maintenanceMessage, commissionRate } = req.body as UpdatePlatformSettingsInputDto;
+
+            const updated = await this.updatePlatformSettingsUseCase.execute({
+                maintenanceEnabled,
+                maintenanceMessage,
+                commissionRate,
             });
 
-            sendResponse(res, "Maintenance settings updated successfully", status);
+            sendResponse(res, "Platform settings updated successfully", updated);
         } catch (error) {
             next(error);
         }

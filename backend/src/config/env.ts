@@ -46,6 +46,10 @@ export const env = {
     apiKey: rawEnv.LIVEKIT_API_KEY,
     apiSecret: rawEnv.LIVEKIT_API_SECRET,
   },
+  razorpay: {
+    keyId: rawEnv.RAZORPAY_KEY_ID,
+    keySecret: rawEnv.RAZORPAY_KEY_SECRET,
+  },
 } as const;
 
 export type Env = typeof env;

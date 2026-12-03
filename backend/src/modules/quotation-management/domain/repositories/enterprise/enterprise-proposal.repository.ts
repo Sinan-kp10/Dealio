@@ -9,6 +9,6 @@ export interface IEnterpriseProposalRepository extends IBaseRepository<ProposalW
     findEnterpriseIdByUserId(userId: string): Promise<string | null>;
     findQuotationById(quotationId: string): Promise<QuotationBasicInfoDto | null>;
     findProposalByQuotationAndEnterprise(quotationId: string, enterpriseId: string): Promise<{ id: string } | null>;
-    createEnterpriseProposal(enterpriseId: string, data: CreateProposalInputDto, totalAmount: number): Promise<void>;
+    createEnterpriseProposal(enterpriseId: string, data: CreateProposalInputDto, totalAmount: number, proposalCode: string): Promise<void>;
     withdrawProposal(proposalId: string, enterpriseId: string): Promise<void>;
 }

@@ -61,10 +61,11 @@ export class PrismaEnterpriseProposalRepository implements IEnterpriseProposalRe
         return proposal;
     };
 
-    createEnterpriseProposal = async (enterpriseId: string, data: CreateProposalInputDto, totalAmount: number): Promise<void> => {
+    createEnterpriseProposal = async (enterpriseId: string, data: CreateProposalInputDto, totalAmount: number, proposalCode: string): Promise<void> => {
         await prisma.$transaction(async (tx) => {
             await tx.proposals.create({
                 data: {
+                    proposal_code: proposalCode,
                     quotation_id: data.quotationId,
                     enterprise_id: enterpriseId,
                     item_name: data.itemName,

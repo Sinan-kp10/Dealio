@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { CreateQuotationRequestDto } from "../../dto/customer/quotation-request.dto";
 import { IQuotationRequestRepository } from "../../../domain/repositories/customer/quotation.request.repository";
 import { INotificationService } from "../../../../../shared/interfaces/INotificationService";
+import { generateQuotationCode } from "../../../../../shared/utils/reference-code.util";
 
 export class CreateQuotationRequestUseCase implements IUseCase<CreateQuotationRequestDto, void> {
     constructor(
@@ -10,7 +11,11 @@ export class CreateQuotationRequestUseCase implements IUseCase<CreateQuotationRe
     ) {}
 
     execute = async (input: CreateQuotationRequestDto): Promise<void> => {
-        const userIds = await this.quotationRequestRepository.createQuatationRequest(input);
+        const quotationCode = generateQuotationCode();
+        const userIds = await this.quotationRequestRepository.createQuatationRequest(
+            input,
+            quotationCode
+        );
 
         if (userIds.length > 0) {
             await Promise.allSettled(
