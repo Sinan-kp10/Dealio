@@ -1,31 +1,5 @@
-import {
-    AdminPaymentExportQueryDto,
-    AdminPaymentListItemDto,
-    AdminPaymentSummaryDto,
-} from "../../application/dto/admin-payment.dto";
-
-function formatPdfCurrency(amount: number): string {
-    return `INR ${Math.round(amount).toLocaleString("en-IN")}`;
-}
-
-function formatPdfDateTime(date: Date | string): string {
-    return new Date(date).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-    });
-}
-
-function formatPdfDate(isoDate: string): string {
-    return new Date(isoDate).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    });
-}
+import { formatInrCurrency, formatReportDate, formatReportDateTime } from "../../../../shared/utils/formatters.util";
+import {AdminPaymentExportQueryDto, AdminPaymentListItemDto, AdminPaymentSummaryDto,} from "../../application/dto/admin-payment.dto";
 
 function drawTableHeader(doc: PDFKit.PDFDocument, margin: number, width: number, y: number): number {
     doc.rect(margin, y, width, 22).fill("#F1F5F9");
@@ -71,14 +45,14 @@ export function renderAdminPaymentsReportPdf(
         .fillColor("#FFFFFF")
         .font("Helvetica-Bold")
         .fontSize(10)
-        .text(formatPdfDateTime(generatedAt), margin + width - 200, 40, { width: 200, align: "right" });
+        .text(formatReportDateTime(generatedAt), margin + width - 200, 40, { width: 200, align: "right" });
 
     // Applied Filters Box
     let y = 104;
     const filterParts: string[] = [
         `Status: ${filters.status ?? "ALL"}`,
-        `From Date: ${filters.fromDate ? formatPdfDate(filters.fromDate) : "Any"}`,
-        `To Date: ${filters.toDate ? formatPdfDate(filters.toDate) : "Any"}`,
+        `From Date: ${filters.fromDate ? formatReportDate(filters.fromDate) : "Any"}`,
+        `To Date: ${filters.toDate ? formatReportDate(filters.toDate) : "Any"}`,
     ];
     if (filters.search?.trim()) {
         filterParts.push(`Search: "${filters.search.trim()}"`);
@@ -98,10 +72,10 @@ export function renderAdminPaymentsReportPdf(
     const cardGap = 8;
     const cardWidth = (width - cardGap * 3) / 4;
     const summaryCards = [
-        { label: "TOTAL COLLECTED", value: formatPdfCurrency(summary.totalCollected), color: "#0F172A" },
-        { label: "PAID TO ENTERPRISES", value: formatPdfCurrency(summary.paidToEnterprises), color: "#15803D" },
-        { label: "PENDING PAYOUTS", value: formatPdfCurrency(summary.pendingPayouts), color: "#B45309" },
-        { label: "PLATFORM REVENUE", value: formatPdfCurrency(summary.platformRevenue), color: "#244673" },
+        { label: "TOTAL COLLECTED", value: formatInrCurrency(summary.totalCollected), color: "#0F172A" },
+        { label: "PAID TO ENTERPRISES", value: formatInrCurrency(summary.paidToEnterprises), color: "#15803D" },
+        { label: "PENDING PAYOUTS", value: formatInrCurrency(summary.pendingPayouts), color: "#B45309" },
+        { label: "PLATFORM REVENUE", value: formatInrCurrency(summary.platformRevenue), color: "#244673" },
     ];
 
     summaryCards.forEach((card, index) => {
@@ -152,7 +126,7 @@ export function renderAdminPaymentsReportPdf(
             width: 78,
             ellipsis: true,
         });
-        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(formatPdfDate(item.createdAt), margin + 6, y + 15, {
+        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(formatReportDate(item.createdAt), margin + 6, y + 15, {
             width: 78,
         });
 
@@ -178,19 +152,19 @@ export function renderAdminPaymentsReportPdf(
             .fillColor("#0F172A")
             .font("Helvetica-Bold")
             .fontSize(8)
-            .text(formatPdfCurrency(item.amount), margin + 270, y + 8, { width: 56, align: "right" });
+            .text(formatInrCurrency(item.amount), margin + 270, y + 8, { width: 56, align: "right" });
 
         doc
             .fillColor("#334155")
             .font("Helvetica")
             .fontSize(8)
-            .text(formatPdfCurrency(item.enterprisePayable), margin + 328, y + 8, { width: 56, align: "right" });
+            .text(formatInrCurrency(item.enterprisePayable), margin + 328, y + 8, { width: 56, align: "right" });
 
         doc
             .fillColor("#15803D")
             .font("Helvetica-Bold")
             .fontSize(8)
-            .text(formatPdfCurrency(item.platformRevenue), margin + 386, y + 4, { width: 58, align: "right" });
+            .text(formatInrCurrency(item.platformRevenue), margin + 386, y + 4, { width: 58, align: "right" });
         doc
             .fillColor("#64748B")
             .font("Helvetica")

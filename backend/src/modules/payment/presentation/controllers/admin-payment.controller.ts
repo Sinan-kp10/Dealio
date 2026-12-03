@@ -11,7 +11,8 @@ import {
 export class AdminPaymentController {
     constructor(
         private readonly getAdminPaymentsUseCase: IUseCase<AdminPaymentListQueryDto, AdminPaymentListResponseDto>,
-        private readonly exportAdminPaymentsPdfUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>
+        private readonly exportAdminPaymentsPdfUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>,
+        private readonly exportAdminPaymentsExcelUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>
     ) {}
 
     getAdminPayments = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -45,6 +46,29 @@ export class AdminPaymentController {
             });
 
             res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Length", buffer.length);
+            res.status(200).send(buffer);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    exportAdminPaymentsExcel = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { search, status, fromDate, toDate } = req.query as AdminPaymentExportQueryDto;
+
+            const { filename, buffer } = await this.exportAdminPaymentsExcelUseCase.execute({
+                search,
+                status: status === "PENDING" || status === "PAID" ? status : undefined,
+                fromDate,
+                toDate,
+            });
+
+            res.setHeader(
+                "Content-Type",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            );
             res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
             res.setHeader("Content-Length", buffer.length);
             res.status(200).send(buffer);

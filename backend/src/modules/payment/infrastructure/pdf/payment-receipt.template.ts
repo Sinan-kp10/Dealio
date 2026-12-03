@@ -1,19 +1,5 @@
+import { formatInrCurrency, formatReportDateTime } from "../../../../shared/utils/formatters.util";
 import { PaymentReceiptDataDto } from "../../application/dto/payment-receipt.dto";
-
-function formatPdfCurrency(amount: number): string {
-    return `INR ${Math.round(amount).toLocaleString("en-IN")}`;
-}
-
-function formatPdfDate(isoDate: string): string {
-    return new Date(isoDate).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-    });
-}
 
 export function renderPaymentReceiptPdf(
     doc: PDFKit.PDFDocument,
@@ -102,8 +88,8 @@ export function renderPaymentReceiptPdf(
     const itemRows: Array<[string, string]> = [
         ["Item Name", receipt.itemName],
         ["Quantity", `${receipt.quantity} ${receipt.quantity === 1 ? "Unit" : "Units"}`],
-        ["Unit Price", formatPdfCurrency(receipt.unitPrice)],
-        ["Proposal Total", formatPdfCurrency(receipt.proposalTotalAmount)],
+        ["Unit Price", formatInrCurrency(receipt.unitPrice)],
+        ["Proposal Total", formatInrCurrency(receipt.proposalTotalAmount)],
     ];
 
     let itemRowY = itemCardTop + 44;
@@ -133,7 +119,7 @@ export function renderPaymentReceiptPdf(
         ["Quotation ID", receipt.quotationCode],
         ["Proposal ID", receipt.proposalCode],
         ["Gateway Ref", receipt.razorpayPaymentId ?? "—"],
-        ["Paid On", formatPdfDate(receipt.paidAt)],
+        ["Paid On", formatReportDateTime(receipt.paidAt)],
     ];
 
     let refY = lowerTop + 38;
@@ -166,7 +152,7 @@ export function renderPaymentReceiptPdf(
         .fillColor("#0F1D2F")
         .font("Helvetica-Bold")
         .fontSize(10)
-        .text(formatPdfCurrency(receipt.proposalTotalAmount), summaryX + 125, lowerTop + 38, {
+        .text(formatInrCurrency(receipt.proposalTotalAmount), summaryX + 125, lowerTop + 38, {
             width: boxWidth - 141,
             align: "right",
         });
@@ -201,7 +187,7 @@ export function renderPaymentReceiptPdf(
         .fillColor("#059669")
         .font("Helvetica-Bold")
         .fontSize(14)
-        .text(formatPdfCurrency(receipt.amount), summaryX + 100, lowerTop + 94, {
+        .text(formatInrCurrency(receipt.amount), summaryX + 100, lowerTop + 94, {
             width: boxWidth - 116,
             align: "right",
         });
