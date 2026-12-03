@@ -1,34 +1,53 @@
 import type { NextFunction, Request, Response } from "express";
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { sendResponse } from "../../../../shared/presentation/api-response";
-import {AdminPaymentListQueryDto,AdminPaymentListResponseDto,AdminPayoutFilterStatus} from "../../application/dto/admin-payment.dto";
+import {
+    AdminPaymentExportFileDto,
+    AdminPaymentExportQueryDto,
+    AdminPaymentListQueryDto,
+    AdminPaymentListResponseDto,
+} from "../../application/dto/admin-payment.dto";
 
 export class AdminPaymentController {
     constructor(
-        private readonly getAdminPaymentsUseCase: IUseCase<AdminPaymentListQueryDto,AdminPaymentListResponseDto>
+        private readonly getAdminPaymentsUseCase: IUseCase<AdminPaymentListQueryDto, AdminPaymentListResponseDto>,
+        private readonly exportAdminPaymentsPdfUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>
     ) {}
 
     getAdminPayments = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { page, limit, search, status, fromDate, toDate } = req.query as {
-                page?: string;
-                limit?: string;
-                search?: string;
-                status?: string;
-                fromDate?: string;
-                toDate?: string;
-            };
+            const { page, limit, search, status, fromDate, toDate } = req.query as Partial<AdminPaymentListQueryDto>;
 
             const payments = await this.getAdminPaymentsUseCase.execute({
                 page: page ? Number(page) : 1,
                 limit: limit ? Number(limit) : 10,
                 search,
-                status: status && status !== "ALL" ? (status as AdminPayoutFilterStatus) : undefined,
+                status: status === "PENDING" || status === "PAID" ? status : undefined,
                 fromDate,
                 toDate,
             });
 
             sendResponse(res, "Admin payments retrieved successfully", payments);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    exportAdminPaymentsPdf = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { search, status, fromDate, toDate } = req.query as AdminPaymentExportQueryDto;
+
+            const { filename, buffer } = await this.exportAdminPaymentsPdfUseCase.execute({
+                search,
+                status: status === "PENDING" || status === "PAID" ? status : undefined,
+                fromDate,
+                toDate,
+            });
+
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Length", buffer.length);
+            res.status(200).send(buffer);
         } catch (error) {
             next(error);
         }

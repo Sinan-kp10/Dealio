@@ -74,7 +74,7 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
 
     getActiveEnterpriseUserIds = async (): Promise<string[]> => {
         const users = await prisma.users.findMany({
-            where: { role: "ENTERPRISE_MANAGER", status: "ACTIVE" },
+            where: { role: "ENTERPRISE_MANAGER"},
             select: { id: true },
         });
 

@@ -9,6 +9,22 @@ export interface AdminPaymentListQueryDto {
     toDate?: string;
 }
 
+export interface AdminPaymentExportQueryDto {
+    search?: string;
+    status?: AdminPayoutFilterStatus;
+    fromDate?: string;
+    toDate?: string;
+}
+
+export interface AdminPaymentExportFileDto {
+    filename: string;
+    buffer: Buffer;
+}
+
+export interface AdminPaymentExportItemDto extends AdminPaymentListItemDto {
+    platformRevenue: number;
+}
+
 export interface AdminPaymentListItemDto {
     payoutId: string;
     paymentId: string;

@@ -2,6 +2,7 @@ import { PdfService } from "../../../../infrastructure/pdf/pdf.service";
 import { notificationService } from "../../../notification/infrastructure/container/notification.container";
 import { platformSettingsRepository } from "../../../platform-settings/infrastructure/container/platform-settings.container";
 import { CreatePaymentUseCase } from "../../application/use-cases/create-payment.use-case";
+import { ExportAdminPaymentsPdfUseCase } from "../../application/use-cases/export-admin-payments-pdf.use-case";
 import { FailPaymentUseCase } from "../../application/use-cases/fail-payment.use-case";
 import { GetAdminPaymentsUseCase } from "../../application/use-cases/get-admin-payments.use-case";
 import { GetCheckoutSummaryUseCase } from "../../application/use-cases/get-checkout-summary.use-case";
@@ -31,6 +32,10 @@ const failPaymentUseCase = new FailPaymentUseCase(paymentRepository);
 const getCustomerPaymentHistoryUseCase = new GetCustomerPaymentHistoryUseCase(paymentRepository);
 const getPaymentReceiptUseCase = new GetPaymentReceiptUseCase(paymentRepository, pdfService);
 const getAdminPaymentsUseCase = new GetAdminPaymentsUseCase(adminPaymentRepository);
+const exportAdminPaymentsPdfUseCase = new ExportAdminPaymentsPdfUseCase(
+    adminPaymentRepository,
+    pdfService
+);
 
 export const paymentController = new PaymentController(
     getCheckoutSummaryUseCase,
@@ -41,4 +46,7 @@ export const paymentController = new PaymentController(
     getPaymentReceiptUseCase
 );
 
-export const adminPaymentController = new AdminPaymentController(getAdminPaymentsUseCase);
+export const adminPaymentController = new AdminPaymentController(
+    getAdminPaymentsUseCase,
+    exportAdminPaymentsPdfUseCase
+);

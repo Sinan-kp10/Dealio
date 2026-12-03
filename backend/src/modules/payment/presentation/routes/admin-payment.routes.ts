@@ -11,5 +11,6 @@ router.use(authMiddleware);
 router.use(requireRole("ADMIN"));
 
 router.get("/", validateRequest(getAdminPaymentsSchema, "query"), adminPaymentController.getAdminPayments);
+router.get("/export-pdf",validateRequest(getAdminPaymentsSchema, "query"),adminPaymentController.exportAdminPaymentsPdf);
 
 export default router;

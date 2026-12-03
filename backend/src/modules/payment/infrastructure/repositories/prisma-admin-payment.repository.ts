@@ -1,21 +1,26 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { AdminPaymentListQueryDto,AdminPaymentListResponseDto,} from "../../application/dto/admin-payment.dto";
+import {
+    AdminPaymentExportItemDto,
+    AdminPaymentExportQueryDto,
+    AdminPaymentListQueryDto,
+    AdminPaymentListResponseDto,
+} from "../../application/dto/admin-payment.dto";
 import { IAdminPaymentRepository } from "../../domain/repositories/admin-payment.repository";
 import { AdminPaymentMapper, adminPaymentSelect } from "../mappers/admin-payment.mapper";
 
 export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
-    findAdminPayments = async (query: AdminPaymentListQueryDto): Promise<AdminPaymentListResponseDto> => {
-        const { page, limit, search, status, fromDate, toDate } = query;
+    private buildWhere = (query: AdminPaymentExportQueryDto): Prisma.enterprise_payoutsWhereInput => {
+        const { search, status, fromDate, toDate } = query;
         const searchTerm = search?.trim();
 
-        const where: Prisma.enterprise_payoutsWhereInput = {
+        return {
             ...(status ? { status } : {}),
             ...(fromDate || toDate
                 ? {
                     created_at: {
-                        ...(fromDate ? { gte: new Date(fromDate) } : {}),
-                        ...(toDate ? { lte: new Date(toDate) } : {}),
+                        ...(fromDate ? { gte: new Date(`${fromDate}T00:00:00.000Z`) } : {}),
+                        ...(toDate ? { lte: new Date(`${toDate}T23:59:59.999Z`) } : {}),
                     },
                   }
                 : {}),
@@ -32,6 +37,11 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
                   }
                 : {}),
         };
+    };
+
+    findAdminPayments = async (query: AdminPaymentListQueryDto): Promise<AdminPaymentListResponseDto> => {
+        const { page, limit } = query;
+        const where = this.buildWhere(query);
 
         const skip = (page - 1) * limit;
 
@@ -76,5 +86,22 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
                 totalPages: Math.max(1, Math.ceil(filteredTotal / limit)),
             },
         };
+    };
+
+    findAdminPaymentsForExport = async (query: AdminPaymentExportQueryDto): Promise<AdminPaymentExportItemDto[]> => {
+        const where = this.buildWhere(query);
+        const records = await prisma.enterprise_payouts.findMany({
+            where,
+            select: {
+                ...adminPaymentSelect,
+                platform_revenue: true,
+            },
+            orderBy: { created_at: "desc" },
+        });
+
+        return records.map((record) => ({
+            ...AdminPaymentMapper.toItemDto(record),
+            platformRevenue: Number(record.platform_revenue),
+        }));
     };
 }
