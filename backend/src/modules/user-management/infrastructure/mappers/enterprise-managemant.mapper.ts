@@ -36,6 +36,7 @@ export class EnterpriseManagementMapper {
 
         return {
             id: manager?.id ?? enterprise.id,
+            enterpriseId: enterprise.id,
             enterpriseName: enterprise.enterprise_name,
             email: manager?.email ?? "",
             phone: manager?.phone ?? null,

@@ -4,6 +4,7 @@ import { suspendAccountSchema } from "../validators/suspend-account.schema";
 import { getCustomerSchema } from "../validators/get-customer.schema";
 import { userManagementController } from "../../infrastructure/container/user-management.container";
 import { getEnterpriseSchema } from "../validators/get-enterprise.schema";
+import { getEnterpriseDetailsSchema } from "../validators/get-enterprise-details.schema";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware";
 import { requireRole } from "../../../../app/middlewares/role.middleware";
 
@@ -17,6 +18,7 @@ router.patch("/customers/:accountId/suspend", validateRequest(suspendAccountSche
 router.patch("/customers/:accountId/reactivate", userManagementController.reactivateAccount);
 
 router.get("/enterprises", validateRequest(getEnterpriseSchema, "query"), userManagementController.getEnterprise);
+router.get("/enterprises/:enterpriseId/details", validateRequest(getEnterpriseDetailsSchema, "params"), userManagementController.getEnterpriseDetails);
 router.patch("/enterprises/:accountId/suspend", validateRequest(suspendAccountSchema), userManagementController.suspendAccount);
 router.patch("/enterprises/:accountId/reactivate", userManagementController.reactivateAccount);
 

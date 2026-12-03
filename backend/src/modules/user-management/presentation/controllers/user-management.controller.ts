@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import type { IUseCase } from "../../../../shared/application/base.usecase";
 import type { CustomerListFiltersDto, PaginatedCustomerDto } from "../../application/dto/customer-list-item.dto";
+import type { EnterpriseDetailsResponseDto } from "../../application/dto/enterprise-details.dto";
 import type { EnterpriseListFiltersDto, PaginatedEnterprisesDto } from "../../application/dto/enterprise-list-item.dto";
 import type { SuspendAccountDto, ReactivateAccountDto } from "../../application/dto/suspend-account.dto";
 import { sendResponse } from "../../../../shared/presentation/api-response";
@@ -11,6 +12,7 @@ export class UserManagementController {
         private readonly getEnterpriseUseCase : IUseCase<EnterpriseListFiltersDto, PaginatedEnterprisesDto>,
         private readonly suspendAccountUseCase: IUseCase<SuspendAccountDto, void>,
         private readonly reactivateAccountUseCase: IUseCase<ReactivateAccountDto, void>,
+        private readonly getEnterpriseDetailsUseCase: IUseCase<string, EnterpriseDetailsResponseDto>,
     ){}
 
     getCustomers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -69,4 +71,13 @@ export class UserManagementController {
         }
     };
 
+    getEnterpriseDetails = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { enterpriseId } = req.params as { enterpriseId: string };
+            const details = await this.getEnterpriseDetailsUseCase.execute(enterpriseId);
+            sendResponse(res, "Enterprise details retrieved successfully", details);
+        } catch (error) {
+            next(error);
+        }
+    };
 }

@@ -1,5 +1,6 @@
 export interface EnterpriseListItemDto {
   id: string;
+  enterpriseId: string;
   enterpriseName: string;
   email: string;
   phone: string | null;

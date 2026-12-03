@@ -1,8 +1,10 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { CustomerListFiltersDto, CustomerListItemDto, PaginatedCustomerDto } from "../../application/dto/customer-list-item.dto";
+import { EnterpriseDetailsResponseDto } from "../../application/dto/enterprise-details.dto";
 import { EnterpriseListFiltersDto, PaginatedEnterprisesDto } from "../../application/dto/enterprise-list-item.dto";
 import { IUserManagementRepository } from "../../domain/repositories/user-management.repository";
 import { customerListSelect, CustomerManagementMapper } from "../mappers/customer-management.mapper";
+import { EnterpriseDetailsMapper, enterpriseDetailsSelect } from "../mappers/enterprise-details.mapper";
 import { enterpriseListSelect, EnterpriseManagementMapper } from "../mappers/enterprise-managemant.mapper";
 
 
@@ -187,4 +189,36 @@ export class PrismaUserManagementRepository implements IUserManagementRepository
         });
 
     }
+
+    findEnterpriseDetailsById = async (enterpriseId: string): Promise<EnterpriseDetailsResponseDto | null> => {
+        const [enterprise, totalProposalsCreated, totalProposalsAccepted, payoutTotals] = await Promise.all([
+            prisma.enterprises.findUnique({
+                where: { id: enterpriseId },
+                select: enterpriseDetailsSelect,
+            }),
+            prisma.proposals.count({
+                where: { enterprise_id: enterpriseId },
+            }),
+            prisma.proposals.count({
+                where: {
+                    enterprise_id: enterpriseId,
+                    status: { notIn: ["PENDING", "REJECTED"] },
+                },
+            }),
+            prisma.enterprise_payouts.aggregate({
+                where: { enterprise_id: enterpriseId },
+                _sum: { enterprise_payable: true },
+            }),
+        ]);
+
+        if (!enterprise) {
+            return null;
+        }
+
+        return EnterpriseDetailsMapper.toDto(enterprise, {
+            totalProposalsCreated,
+            totalProposalsAccepted,
+            completedDealValue: Number(payoutTotals._sum.enterprise_payable ?? 0),
+        });
+    };
 }
