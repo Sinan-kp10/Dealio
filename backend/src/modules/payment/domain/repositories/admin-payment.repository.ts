@@ -1,11 +1,11 @@
 import {
-    AdminPaymentExportItemDto,
     AdminPaymentExportQueryDto,
+    AdminPaymentListItemDto,
     AdminPaymentListQueryDto,
     AdminPaymentListResponseDto,
 } from "../../application/dto/admin-payment.dto";
 
 export interface IAdminPaymentRepository {
     findAdminPayments(query: AdminPaymentListQueryDto): Promise<AdminPaymentListResponseDto>;
-    findAdminPaymentsForExport(query: AdminPaymentExportQueryDto): Promise<AdminPaymentExportItemDto[]>;
+    findAdminPaymentsForExport(query: AdminPaymentExportQueryDto): Promise<AdminPaymentListItemDto[]>;
 }

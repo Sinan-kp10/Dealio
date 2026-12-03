@@ -6,6 +6,8 @@ export const adminPaymentSelect = {
     payment_id: true,
     amount: true,
     enterprise_payable: true,
+    platform_revenue: true,
+    commission_rate: true,
     status: true,
     created_at: true,
     payment: {
@@ -45,6 +47,8 @@ export class AdminPaymentMapper {
             quotationCode: record.payment.quotation.quotation_code,
             amount: Number(record.amount),
             enterprisePayable: Number(record.enterprise_payable),
+            platformRevenue: Number(record.platform_revenue),
+            commissionRate: Number(record.commission_rate),
             payoutStatus: record.status as AdminPayoutFilterStatus,
             createdAt: record.created_at.toISOString(),
         };

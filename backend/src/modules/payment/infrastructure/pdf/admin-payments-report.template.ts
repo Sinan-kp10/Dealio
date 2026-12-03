@@ -29,14 +29,15 @@ function formatPdfDate(isoDate: string): string {
 
 function drawTableHeader(doc: PDFKit.PDFDocument, margin: number, width: number, y: number): number {
     doc.rect(margin, y, width, 22).fill("#F1F5F9");
-    doc.fillColor("#334155").font("Helvetica-Bold").fontSize(8);
+    doc.fillColor("#334155").font("Helvetica-Bold").fontSize(7.5);
 
-    doc.text("TRANSACTION", margin + 8, y + 7, { width: 85 });
-    doc.text("CUSTOMER", margin + 96, y + 7, { width: 115 });
-    doc.text("QUOTE / PROPOSAL", margin + 214, y + 7, { width: 92 });
-    doc.text("AMOUNT", margin + 309, y + 7, { width: 65, align: "right" });
-    doc.text("PAYABLE", margin + 377, y + 7, { width: 65, align: "right" });
-    doc.text("STATUS", margin + 448, y + 7, { width: 50, align: "center" });
+    doc.text("TRANSACTION", margin + 6, y + 7, { width: 78 });
+    doc.text("CUSTOMER", margin + 86, y + 7, { width: 98 });
+    doc.text("QUOTE / PROPOSAL", margin + 186, y + 7, { width: 82 });
+    doc.text("AMOUNT", margin + 270, y + 7, { width: 56, align: "right" });
+    doc.text("PAYABLE", margin + 328, y + 7, { width: 56, align: "right" });
+    doc.text("REVENUE", margin + 386, y + 7, { width: 58, align: "right" });
+    doc.text("STATUS", margin + 450, y + 7, { width: 58, align: "center" });
 
     return y + 26;
 }
@@ -147,29 +148,29 @@ export function renderAdminPaymentsReportPdf(
             y = drawTableHeader(doc, margin, width, y);
         }
 
-        doc.fillColor("#0F172A").font("Helvetica-Bold").fontSize(8).text(item.transactionCode, margin + 8, y + 4, {
-            width: 85,
+        doc.fillColor("#0F172A").font("Helvetica-Bold").fontSize(8).text(item.transactionCode, margin + 6, y + 4, {
+            width: 78,
             ellipsis: true,
         });
-        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(formatPdfDate(item.createdAt), margin + 8, y + 15, {
-            width: 85,
+        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(formatPdfDate(item.createdAt), margin + 6, y + 15, {
+            width: 78,
         });
 
-        doc.fillColor("#0F172A").font("Helvetica").fontSize(8).text(item.customerName, margin + 96, y + 4, {
-            width: 115,
+        doc.fillColor("#0F172A").font("Helvetica").fontSize(8).text(item.customerName, margin + 86, y + 4, {
+            width: 98,
             ellipsis: true,
         });
-        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(item.customerEmail, margin + 96, y + 15, {
-            width: 115,
+        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(item.customerEmail, margin + 86, y + 15, {
+            width: 98,
             ellipsis: true,
         });
 
-        doc.fillColor("#0F172A").font("Helvetica").fontSize(8).text(item.quotationCode, margin + 214, y + 4, {
-            width: 92,
+        doc.fillColor("#0F172A").font("Helvetica").fontSize(8).text(item.quotationCode, margin + 186, y + 4, {
+            width: 82,
             ellipsis: true,
         });
-        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(item.proposalCode, margin + 214, y + 15, {
-            width: 92,
+        doc.fillColor("#64748B").font("Helvetica").fontSize(7).text(item.proposalCode, margin + 186, y + 15, {
+            width: 82,
             ellipsis: true,
         });
 
@@ -177,19 +178,30 @@ export function renderAdminPaymentsReportPdf(
             .fillColor("#0F172A")
             .font("Helvetica-Bold")
             .fontSize(8)
-            .text(formatPdfCurrency(item.amount), margin + 309, y + 8, { width: 65, align: "right" });
+            .text(formatPdfCurrency(item.amount), margin + 270, y + 8, { width: 56, align: "right" });
 
         doc
-            .fillColor("#0F172A")
+            .fillColor("#334155")
             .font("Helvetica")
             .fontSize(8)
-            .text(formatPdfCurrency(item.enterprisePayable), margin + 377, y + 8, { width: 65, align: "right" });
+            .text(formatPdfCurrency(item.enterprisePayable), margin + 328, y + 8, { width: 56, align: "right" });
+
+        doc
+            .fillColor("#15803D")
+            .font("Helvetica-Bold")
+            .fontSize(8)
+            .text(formatPdfCurrency(item.platformRevenue), margin + 386, y + 4, { width: 58, align: "right" });
+        doc
+            .fillColor("#64748B")
+            .font("Helvetica")
+            .fontSize(7)
+            .text(`${item.commissionRate.toFixed(2)}%`, margin + 386, y + 15, { width: 58, align: "right" });
 
         doc
             .fillColor(item.payoutStatus === "PAID" ? "#15803D" : "#B45309")
             .font("Helvetica-Bold")
             .fontSize(8)
-            .text(item.payoutStatus, margin + 448, y + 8, { width: 50, align: "center" });
+            .text(item.payoutStatus, margin + 450, y + 8, { width: 58, align: "center" });
 
         y += 28;
         doc

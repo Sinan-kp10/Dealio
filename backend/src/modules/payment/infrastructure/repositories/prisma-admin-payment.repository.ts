@@ -1,8 +1,8 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import {
-    AdminPaymentExportItemDto,
     AdminPaymentExportQueryDto,
+    AdminPaymentListItemDto,
     AdminPaymentListQueryDto,
     AdminPaymentListResponseDto,
 } from "../../application/dto/admin-payment.dto";
@@ -88,20 +88,14 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
         };
     };
 
-    findAdminPaymentsForExport = async (query: AdminPaymentExportQueryDto): Promise<AdminPaymentExportItemDto[]> => {
+    findAdminPaymentsForExport = async (query: AdminPaymentExportQueryDto): Promise<AdminPaymentListItemDto[]> => {
         const where = this.buildWhere(query);
         const records = await prisma.enterprise_payouts.findMany({
             where,
-            select: {
-                ...adminPaymentSelect,
-                platform_revenue: true,
-            },
+            select: adminPaymentSelect,
             orderBy: { created_at: "desc" },
         });
 
-        return records.map((record) => ({
-            ...AdminPaymentMapper.toItemDto(record),
-            platformRevenue: Number(record.platform_revenue),
-        }));
+        return records.map(AdminPaymentMapper.toItemDto);
     };
 }

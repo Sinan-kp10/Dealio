@@ -21,10 +21,6 @@ export interface AdminPaymentExportFileDto {
     buffer: Buffer;
 }
 
-export interface AdminPaymentExportItemDto extends AdminPaymentListItemDto {
-    platformRevenue: number;
-}
-
 export interface AdminPaymentListItemDto {
     payoutId: string;
     paymentId: string;
@@ -35,6 +31,8 @@ export interface AdminPaymentListItemDto {
     quotationCode: string;
     amount: number;
     enterprisePayable: number;
+    platformRevenue: number;
+    commissionRate: number;
     payoutStatus: AdminPayoutFilterStatus;
     createdAt: string;
 }
