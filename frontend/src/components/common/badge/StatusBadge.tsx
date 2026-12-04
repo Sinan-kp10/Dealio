@@ -9,6 +9,7 @@ export type BadgeStatus =
   | "COMPLETED"
   | "CANCELLED"
   | "REJECTED"
+  | "FAILED"
   | string;
 
 export interface StatusBadgeProps {
@@ -61,7 +62,7 @@ export function StatusBadge({ status, className = "" }: StatusBadgeProps) {
     case "ACCEPTED":
       return (
         <span
-          className={`inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 ${className}`}
+          className={`inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 ${className}`}
         >
           Accepted
         </span>
@@ -69,7 +70,7 @@ export function StatusBadge({ status, className = "" }: StatusBadgeProps) {
     case "PAID":
       return (
         <span
-          className={`inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 ${className}`}
+          className={`inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 ${className}`}
         >
           Paid
         </span>
@@ -88,6 +89,14 @@ export function StatusBadge({ status, className = "" }: StatusBadgeProps) {
           className={`inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md bg-red-50 text-red-700 border border-red-200/70 ${className}`}
         >
           Cancelled
+        </span>
+      );
+    case "FAILED":
+      return (
+        <span
+          className={`inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 ${className}`}
+        >
+          Failed
         </span>
       );
     case "REJECTED":

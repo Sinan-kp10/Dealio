@@ -1,8 +1,15 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { CustomerListFiltersDto, CustomerListItemDto, PaginatedCustomerDto } from "../../application/dto/customer-list-item.dto";
+import { CustomerDetailsResponseDto } from "../../application/dto/customer-details.dto";
 import { EnterpriseDetailsResponseDto } from "../../application/dto/enterprise-details.dto";
 import { EnterpriseListFiltersDto, PaginatedEnterprisesDto } from "../../application/dto/enterprise-list-item.dto";
 import { IUserManagementRepository } from "../../domain/repositories/user-management.repository";
+import {
+    CustomerDetailsMapper,
+    customerDetailsSelect,
+    customerPaymentSelect,
+    customerQuotationSelect,
+} from "../mappers/customer-details.mapper";
 import { customerListSelect, CustomerManagementMapper } from "../mappers/customer-management.mapper";
 import { EnterpriseDetailsMapper, enterpriseDetailsSelect } from "../mappers/enterprise-details.mapper";
 import { enterpriseListSelect, EnterpriseManagementMapper } from "../mappers/enterprise-managemant.mapper";
@@ -220,5 +227,58 @@ export class PrismaUserManagementRepository implements IUserManagementRepository
             totalProposalsAccepted,
             completedDealValue: Number(payoutTotals._sum.enterprise_payable ?? 0),
         });
+    };
+
+    findCustomerDetailsById = async (customerId: string): Promise<CustomerDetailsResponseDto | null> => {
+        const [
+            customer,
+            totalQuotationsRequested,
+            totalQuotationsCompleted,
+            paidTotals,
+            recentQuotations,
+            recentPayments,
+        ] = await Promise.all([
+            prisma.users.findUnique({
+                where: { id: customerId, role: "CUSTOMER" },
+                select: customerDetailsSelect,
+            }),
+            prisma.quotation_requests.count({
+                where: { customer_id: customerId },
+            }),
+            prisma.quotation_requests.count({
+                where: { customer_id: customerId, status: "COMPLETED" },
+            }),
+            prisma.payments.aggregate({
+                where: { customer_id: customerId, status: "PAID" },
+                _sum: { amount: true },
+            }),
+            prisma.quotation_requests.findMany({
+                where: { customer_id: customerId },
+                take: 3,
+                orderBy: { created_at: "desc" },
+                select: customerQuotationSelect,
+            }),
+            prisma.payments.findMany({
+                where: { customer_id: customerId },
+                take: 3,
+                orderBy: { created_at: "desc" },
+                select: customerPaymentSelect,
+            }),
+        ]);
+
+        if (!customer) {
+            return null;
+        }
+
+        return {
+            ...CustomerDetailsMapper.toDto(customer),
+            stats: {
+                totalQuotationsRequested,
+                totalQuotationsCompleted,
+                totalPaidAmount: Number(paidTotals._sum.amount ?? 0),
+            },
+            recentQuotations: recentQuotations.map(CustomerDetailsMapper.toQuotationDto),
+            recentPayments: recentPayments.map(CustomerDetailsMapper.toPaymentDto),
+        };
     };
 }

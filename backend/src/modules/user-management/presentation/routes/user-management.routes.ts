@@ -2,6 +2,7 @@ import { Router } from "express";
 import { validateRequest } from "../../../../app/middlewares/validate-request.middleware";
 import { suspendAccountSchema } from "../validators/suspend-account.schema";
 import { getCustomerSchema } from "../validators/get-customer.schema";
+import { getCustomerDetailsSchema } from "../validators/get-customer-details.schema";
 import { userManagementController } from "../../infrastructure/container/user-management.container";
 import { getEnterpriseSchema } from "../validators/get-enterprise.schema";
 import { getEnterpriseDetailsSchema } from "../validators/get-enterprise-details.schema";
@@ -14,6 +15,7 @@ router.use(authMiddleware);
 router.use(requireRole("ADMIN"));
 
 router.get("/customers", validateRequest(getCustomerSchema, "query"), userManagementController.getCustomers);
+router.get("/customers/:customerId/details", validateRequest(getCustomerDetailsSchema, "params"), userManagementController.getCustomerDetails);
 router.patch("/customers/:accountId/suspend", validateRequest(suspendAccountSchema), userManagementController.suspendAccount);
 router.patch("/customers/:accountId/reactivate", userManagementController.reactivateAccount);
 

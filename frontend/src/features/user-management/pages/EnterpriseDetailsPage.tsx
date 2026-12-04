@@ -1,35 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-    AlertTriangle,
-    ArrowLeft,
-    Ban,
-    Building2,
-    Calendar,
-    Check,
-    CheckCircle2,
-    Copy,
-    Eye,
-    FileText,
-    IndianRupee,
-    Landmark,
-    Phone,
-    RotateCcw,
-    ShieldCheck,
-    User,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, Ban, Building2, Calendar, Check, CheckCircle2, Copy, Eye, FileText, IndianRupee, Landmark, Phone, RotateCcw, ShieldCheck, User } from "lucide-react";
 import { toast } from "react-toastify";
 import ConfirmationModal from "../../../components/common/confirmationModel/ConfirmationModal";
 import ReasonModal from "../../../components/common/ReasonModal/ReasonModel";
-import { formatEnumLabel } from "../../../utils/enumFormatter";
+import { BUSINESS_TYPE_LABELS, DOCUMENT_TYPE_LABELS, type BusinessType, type DocumentType } from "../../../constants/enterprise.constants";
+import { formatDate } from "../../../utils/dateFormatter";
 import { handleApiError } from "../../../utils/errorHandler";
 import { formatCount } from "../../../utils/numberFormatter";
 import { EnterpriseDetailsSkeleton } from "../components/EnterpriseDetailsSkeleton";
-import {
-    getEnterpriseDetails,
-    reactivateEnterpriseAccount,
-    suspendEnterpriseAccount,
-} from "../service/user-management.service";
+import { getEnterpriseDetails, reactivateEnterpriseAccount, suspendEnterpriseAccount, } from "../service/user-management.service";
 import type { EnterpriseDetails } from "../types/enterprise-details.types";
 
 export default function EnterpriseDetailsPage() {
@@ -129,8 +109,10 @@ export default function EnterpriseDetailsPage() {
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-5 py-4 sm:px-6 sm:py-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
-                        <div className="w-12 h-12 rounded-full bg-[#edf4fb] border border-[#dce8f5] text-[#244673] flex items-center justify-center shrink-0">
-                            <Building2 size={22} />
+                        <div className="w-12 h-12 rounded-full bg-[#2f5581] flex items-center justify-center text-white shrink-0 shadow-xs overflow-hidden">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" />
+                            </svg>
                         </div>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2.5">
@@ -272,11 +254,7 @@ export default function EnterpriseDetailsPage() {
                         </p>
                         <p className="text-sm font-semibold text-slate-800 mt-1 inline-flex items-center gap-1.5">
                             <Calendar size={14} className="text-slate-400" />
-                            {new Date(enterprise.createdAt).toLocaleDateString("en-IN", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                            })}
+                            {formatDate(enterprise.createdAt)}
                         </p>
                     </div>
 
@@ -325,7 +303,7 @@ export default function EnterpriseDetailsPage() {
                                     Business Type
                                 </p>
                                 <p className="text-sm font-semibold text-slate-800 mt-1">
-                                    {formatEnumLabel(enterprise.kyc.businessType)}
+                                    {BUSINESS_TYPE_LABELS[enterprise.kyc.businessType as BusinessType] ?? enterprise.kyc.businessType}
                                 </p>
                             </div>
 
@@ -344,7 +322,7 @@ export default function EnterpriseDetailsPage() {
                                 Identification Document Type
                             </p>
                             <p className="text-sm font-semibold text-slate-800 mt-1">
-                                {formatEnumLabel(enterprise.kyc.documentType)}
+                                {DOCUMENT_TYPE_LABELS[enterprise.kyc.documentType as DocumentType] ?? enterprise.kyc.documentType}
                             </p>
                         </div>
 
@@ -359,7 +337,7 @@ export default function EnterpriseDetailsPage() {
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-xs sm:text-sm font-semibold text-slate-800 truncate">
-                                            {formatEnumLabel(enterprise.kyc.documentType)}
+                                            {DOCUMENT_TYPE_LABELS[enterprise.kyc.documentType as DocumentType] ?? enterprise.kyc.documentType}
                                         </p>
                                     </div>
                                 </div>
@@ -401,7 +379,11 @@ export default function EnterpriseDetailsPage() {
                                     Account Type
                                 </p>
                                 <p className="text-sm font-semibold text-slate-800 mt-1">
-                                    {formatEnumLabel(enterprise.bank?.accountType)}
+                                    {enterprise.bank?.accountType === "CURRENT"
+                                        ? "Current Account"
+                                        : enterprise.bank?.accountType === "SAVINGS"
+                                        ? "Savings Account"
+                                        : enterprise.bank?.accountType}
                                 </p>
                             </div>
                         </div>
