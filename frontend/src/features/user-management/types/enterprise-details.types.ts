@@ -24,6 +24,7 @@ export interface EnterpriseDetails {
         legalEntityName: string;
         documentType: string;
         documentUrl: string;
+        updatedAt: string;
     };
     bank: {
         accountHolderName: string;
