@@ -43,7 +43,9 @@ const EnterpriseCreateProposalPage = lazy(() => import("../../features/quotation
 const EnterpriseAcceptedProposalsPage = lazy(() => import("../../features/quotations/pages/enterprise/EnterpriseAcceptedProposalsPage"))
 const EnterpriseAcceptedProposalDetailsPage = lazy(() => import("../../features/quotations/pages/enterprise/EnterpriseAcceptedProposalDetailsPage"))
 const CustomerManagementPage = lazy(()=> import("../../features/user-management/pages/CustomerManagementPage"))
+const CustomerDetailsPage = lazy(() => import("../../features/user-management/pages/CustomerDetailsPage"))
 const EnterpriseManagementPage = lazy(()=> import("../../features/user-management/pages/EnterpriseManagementPage"))
+const EnterpriseDetailsPage = lazy(() => import("../../features/user-management/pages/EnterpriseDetailsPage"))
 const EnterpriseApprovalsPage = lazy(() => import("../../features/enterprise-approvals/pages/EnterpriseApprovalsPage"))
 const EnterpriseApprovalDetailsPage = lazy(() => import("../../features/enterprise-approvals/pages/EnterpriseApprovalDetailsPage"))
 const CategoryManagementPage = lazy(()=> import("../../features/category-management/pages/CategoryManagementPage"))
@@ -60,7 +62,9 @@ export function AppRouter() {
               <Route path="/admin/enterprise-approvals" element={<EnterpriseApprovalsPage />} />
               <Route path="/admin/enterprise-approvals/:enterpriseId" element={<EnterpriseApprovalDetailsPage />} />
               <Route path="/admin/customers" element={<CustomerManagementPage />} />
+              <Route path="/admin/customers/:customerId" element={<CustomerDetailsPage />} />
               <Route path="/admin/enterprises" element={<EnterpriseManagementPage />} />
+              <Route path="/admin/enterprises/:enterpriseId" element={<EnterpriseDetailsPage />} />
               <Route path="/admin/categories" element={<CategoryManagementPage />} />
               <Route path="/admin/payments" element={<AdminPaymentsPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />

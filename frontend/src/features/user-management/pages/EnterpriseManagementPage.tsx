@@ -4,6 +4,7 @@ import Select from "../../../components/common/select/Select";
 import Table from "../../../components/common/table/Table";
 import TableSkeleton from "../../../components/common/loading/TableSkeleton";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Enterprise, EnterpriseStatus } from "../types/enterprise-management.types";
 import { handleApiError } from "../../../utils/errorHandler";
 import { toast } from "react-toastify";
@@ -16,6 +17,7 @@ import useCategoryStore from "../../../stores/category.store";
 const PAGE_LIMIT = 5;
 
 export function EnterpriseManagementPage() {
+    const navigate = useNavigate();
     const categories = useCategoryStore((state) => state.categories);
     const [enterprise, setEnterprise] = useState<Enterprise[]>([]);
     const [search, setSearch] = useState("");
@@ -251,6 +253,7 @@ export function EnterpriseManagementPage() {
                             <div className="flex items-center justify-center gap-2">
                                 <button
                                     type="button"
+                                    onClick={() => navigate(`/admin/enterprises/${item.enterpriseId}`)}
                                     className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer min-w-[62px]"
                                 >
                                     View

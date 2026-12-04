@@ -4,6 +4,7 @@ import Select from "../../../components/common/select/Select";
 import Table from "../../../components/common/table/Table";
 import TableSkeleton from "../../../components/common/loading/TableSkeleton";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Customer, CustomerStatus } from "../types/user-management.types";
 import { handleApiError } from "../../../utils/errorHandler";
 import { formatDate } from "../../../utils/dateFormatter";
@@ -16,6 +17,7 @@ import useDebounce from "../../../hook/useDebounce";
 const PAGE_LIMIT = 5;
 
 function CustomerManagementPage() {
+    const navigate = useNavigate();
     const [customer, setCustomer] = useState<Customer[]>([]);
     const [status, setStatus] = useState<"ALL" | CustomerStatus>("ALL");
     const [page, setPage] = useState(1);
@@ -229,6 +231,7 @@ function CustomerManagementPage() {
                             <div className="flex items-center justify-center gap-2">
                                 <button
                                     type="button"
+                                    onClick={() => navigate(`/admin/customers/${item.id}`)}
                                     className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer min-w-[62px]"
                                 >
                                     View
