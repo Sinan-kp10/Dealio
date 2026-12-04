@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Ban, Building2, Calendar, Check, CheckCircle2, Copy, Eye, FileText, IndianRupee, Landmark, Phone, RotateCcw, ShieldCheck, User } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Ban, Building2, Calendar, Check, CheckCircle2, Copy, Eye, EyeOff, FileText, IndianRupee, Landmark, Phone, RotateCcw, ShieldCheck, User } from "lucide-react";
 import { toast } from "react-toastify";
 import ConfirmationModal from "../../../components/common/confirmationModel/ConfirmationModal";
 import ReasonModal from "../../../components/common/ReasonModal/ReasonModel";
 import { BUSINESS_TYPE_LABELS, DOCUMENT_TYPE_LABELS, type BusinessType, type DocumentType } from "../../../constants/enterprise.constants";
 import { formatDate } from "../../../utils/dateFormatter";
+import { maskAccountNumber } from "../../../utils/maskAccountNumber";
 import { handleApiError } from "../../../utils/errorHandler";
 import { formatCount } from "../../../utils/numberFormatter";
 import { EnterpriseDetailsSkeleton } from "../components/EnterpriseDetailsSkeleton";
@@ -18,6 +19,7 @@ export default function EnterpriseDetailsPage() {
     const [enterprise, setEnterprise] = useState<EnterpriseDetails | null>(null);
     const [loading, setLoading] = useState(true);
     const [copiedField, setCopiedField] = useState<string | null>(null);
+    const [showAccountNumber, setShowAccountNumber] = useState(false);
     const [suspendModalOpen, setSuspendModalOpen] = useState(false);
     const [reactivateModalOpen, setReactivateModalOpen] = useState(false);
     const [actionLoading, setActionLoading] = useState(false);
@@ -221,7 +223,7 @@ export default function EnterpriseDetailsPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                <div className="px-6 py-3.5 bg-slate-50/90 text-[#0e2238] border-b border-slate-200/80 flex items-center gap-2.5">
+                <div className="px-6 py-3.5 bg-[#f4f8fd] text-[#0e2238] border-b border-[#e2ecf7] flex items-center gap-2.5">
                     <Building2 size={18} className="text-[#244673]" />
                     <h2 className="text-sm sm:text-base font-bold">Enterprise Information</h2>
                 </div>
@@ -299,7 +301,7 @@ export default function EnterpriseDetailsPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-                    <div className="px-6 py-3.5 bg-slate-50/90 text-[#0e2238] border-b border-slate-200/80 flex items-center gap-2.5">
+                    <div className="px-6 py-3.5 bg-[#f4f8fd] text-[#0e2238] border-b border-[#e2ecf7] flex items-center gap-2.5">
                         <ShieldCheck size={18} className="text-[#244673]" />
                         <h2 className="text-sm sm:text-base font-bold">KYC Verification</h2>
                     </div>
@@ -317,7 +319,7 @@ export default function EnterpriseDetailsPage() {
 
                             <div>
                                 <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
-                                    Registered Legal Entity Name
+                                    Full Legal Name
                                 </p>
                                 <p className="text-sm font-semibold text-slate-800 mt-1">
                                     {enterprise.kyc.legalEntityName}
@@ -325,13 +327,24 @@ export default function EnterpriseDetailsPage() {
                             </div>
                         </div>
 
-                        <div>
-                            <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
-                                Identification Document Type
-                            </p>
-                            <p className="text-sm font-semibold text-slate-800 mt-1">
-                                {DOCUMENT_TYPE_LABELS[enterprise.kyc.documentType as DocumentType] ?? enterprise.kyc.documentType}
-                            </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
+                                    Identification Document Type
+                                </p>
+                                <p className="text-sm font-semibold text-slate-800 mt-1">
+                                    {DOCUMENT_TYPE_LABELS[enterprise.kyc.documentType as DocumentType] ?? enterprise.kyc.documentType}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
+                                    Last Updated
+                                </p>
+                                <p className="text-sm font-semibold text-slate-800 mt-1">
+                                    {formatDate(enterprise.kyc.updatedAt)}
+                                </p>
+                            </div>
                         </div>
 
                         <div className="pt-2">
@@ -365,28 +378,29 @@ export default function EnterpriseDetailsPage() {
                 </div>
 
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-                    <div className="px-6 py-3.5 bg-slate-50/90 text-[#0e2238] border-b border-slate-200/80 flex items-center gap-2.5">
+                    <div className="px-6 py-3.5 bg-[#f4f8fd] text-[#0e2238] border-b border-[#e2ecf7] flex items-center gap-2.5">
                         <Landmark size={18} className="text-[#244673]" />
                         <h2 className="text-sm sm:text-base font-bold">
                             Bank & Settlement Details
                         </h2>
                     </div>
 
-                    <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
+                    <div className="p-6 flex-1 flex flex-col justify-center">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="rounded-xl border border-[#e2ecf7] bg-[#f4f8fd] px-4 py-3">
+                                <p className="text-xs font-medium text-slate-500">
                                     Account Holder Name
                                 </p>
-                                <p className="text-sm font-semibold text-slate-800 mt-1">
+                                <p className="text-sm font-semibold text-[#0e2238] mt-1">
                                     {enterprise.bank.accountHolderName}
                                 </p>
                             </div>
-                            <div>
-                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
+
+                            <div className="rounded-xl border border-[#e2ecf7] bg-[#f4f8fd] px-4 py-3">
+                                <p className="text-xs font-medium text-slate-500">
                                     Account Type
                                 </p>
-                                <p className="text-sm font-semibold text-slate-800 mt-1">
+                                <p className="text-sm font-semibold text-[#0e2238] mt-1">
                                     {enterprise.bank?.accountType === "CURRENT"
                                         ? "Current Account"
                                         : enterprise.bank?.accountType === "SAVINGS"
@@ -394,32 +408,70 @@ export default function EnterpriseDetailsPage() {
                                         : enterprise.bank?.accountType}
                                 </p>
                             </div>
-                        </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                            <div>
-                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
+                            <div className="rounded-xl border border-[#e2ecf7] bg-[#f4f8fd] px-4 py-3 sm:col-span-2 flex items-center justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="text-xs font-medium text-slate-500">
+                                        Bank Account Number
+                                    </p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <p className="text-sm font-bold text-[#0e2238] tracking-wide">
+                                            {showAccountNumber
+                                                ? enterprise.bank?.accountNumber
+                                                : maskAccountNumber(enterprise.bank?.accountNumber)}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowAccountNumber((prev) => !prev)}
+                                            title={showAccountNumber ? "Hide Account Number" : "Reveal Account Number"}
+                                            className="p-1 text-slate-600 hover:text-[#244673] transition-colors cursor-pointer shrink-0"
+                                        >
+                                            {showAccountNumber ? <EyeOff size={16} /> : <Eye size={16} />}
+                                        </button>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleCopy("account", enterprise.bank?.accountNumber ?? "")}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0"
+                                >
+                                    {copiedField === "account" ? (
+                                        <>
+                                            <Check size={13} className="text-emerald-600" />
+                                            <span>Copied</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Copy size={13} />
+                                            <span>Copy</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+
+                            <div className="rounded-xl border border-[#e2ecf7] bg-[#f4f8fd] px-4 py-3">
+                                <p className="text-xs font-medium text-slate-500">
                                     IFSC Code
                                 </p>
-                                <p className="text-sm font-bold text-slate-800 mt-1">
+                                <p className="text-sm font-bold text-[#0e2238] mt-1">
                                     {enterprise.bank.ifscCode}
                                 </p>
                             </div>
 
-                            <div className="min-w-0">
-                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
+                            <div className="rounded-xl border border-[#e2ecf7] bg-[#f4f8fd] px-4 py-3 min-w-0">
+                                <p className="text-xs font-medium text-slate-500">
                                     UPI ID
                                 </p>
                                 {enterprise.bank?.upiId ? (
                                     <div className="flex items-center gap-2 mt-1">
-                                        <p className="text-sm font-semibold text-slate-800 truncate">
+                                        <p className="text-sm font-semibold text-[#0e2238] truncate">
                                             {enterprise.bank.upiId}
                                         </p>
                                         <button
                                             type="button"
                                             onClick={() => handleCopy("upi", enterprise.bank.upiId!)}
                                             title="Copy UPI ID"
-                                            className="p-1 rounded-md text-slate-400 hover:text-[#244673] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                                            className="p-1 rounded-md text-slate-400 hover:text-[#244673] hover:bg-white transition-colors cursor-pointer shrink-0"
                                         >
                                             {copiedField === "upi" ? (
                                                 <Check size={14} className="text-emerald-600" />
@@ -432,34 +484,6 @@ export default function EnterpriseDetailsPage() {
                                     <p className="text-sm text-slate-400 italic mt-1">Not provided</p>
                                 )}
                             </div>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 min-h-[72px] rounded-xl bg-slate-50 border border-slate-200/80">
-                            <div>
-                                <p className="text-xs sm:text-[13px] font-semibold text-slate-600">
-                                    Bank Account Number
-                                </p>
-                                <p className="text-sm font-bold text-slate-800 tracking-wide mt-0.5">
-                                    {enterprise.bank?.accountNumber}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => handleCopy("account", enterprise.bank?.accountNumber ?? "")}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0"
-                            >
-                                {copiedField === "account" ? (
-                                    <>
-                                        <Check size={13} className="text-emerald-600" />
-                                        <span>Copied</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Copy size={13} />
-                                        <span>Copy</span>
-                                    </>
-                                )}
-                            </button>
                         </div>
                     </div>
                 </div>
