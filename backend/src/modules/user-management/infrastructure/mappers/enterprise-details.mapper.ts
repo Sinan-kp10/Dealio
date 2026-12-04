@@ -12,6 +12,7 @@ export const enterpriseDetailsSelect = {
             full_legal_name: true,
             document_type: true,
             document_storage_key: true,
+            updated_at: true,
         },
     },
     bank_accounts: {
@@ -83,6 +84,7 @@ export class EnterpriseDetailsMapper {
                 legalEntityName: record.kyc!.full_legal_name,
                 documentType: record.kyc!.document_type,
                 documentUrl: record.kyc!.document_storage_key,
+                updatedAt: record.kyc!.updated_at.toISOString(),
             },
             bank: {
                 accountHolderName: bank.account_holder_name,
