@@ -17,6 +17,10 @@ export class GetEnterpriseDetailsUseCase implements IUseCase<string, EnterpriseD
             throw new NotFoundError("Enterprise not found");
         }
 
+        if (enterprise.avatarUrl) {
+            enterprise.avatarUrl = await this.storageService.getFileUrl(enterprise.avatarUrl);
+        }
+
         if (enterprise.kyc.documentUrl) {
             enterprise.kyc.documentUrl = await this.storageService.getFileUrl(enterprise.kyc.documentUrl);
         }

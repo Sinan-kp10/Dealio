@@ -103,9 +103,17 @@ export default function CustomerDetailsPage() {
                 <div className="px-5 py-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
                         <div className="w-12 h-12 rounded-full bg-[#2f5581] flex items-center justify-center text-white shrink-0 shadow-xs overflow-hidden">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" />
-                            </svg>
+                            {customer.avatarUrl ? (
+                                <img
+                                    src={customer.avatarUrl}
+                                    alt={customer.name}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" />
+                                </svg>
+                            )}
                         </div>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2.5">

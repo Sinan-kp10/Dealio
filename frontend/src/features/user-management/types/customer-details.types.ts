@@ -19,6 +19,7 @@ export interface CustomerDetails {
     id: string;
     name: string;
     email: string;
+    avatarUrl: string | null;
     phone: string | null;
     isPhoneVerified: boolean;
     status: CustomerStatus;

@@ -5,6 +5,7 @@ export interface EnterpriseDetails {
     accountId: string;
     name: string;
     email: string;
+    avatarUrl: string | null;
     status: EnterpriseStatus;
     suspensionReason: string | null;
     contactPerson: string;

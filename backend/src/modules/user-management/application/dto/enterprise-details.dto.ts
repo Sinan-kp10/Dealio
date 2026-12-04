@@ -5,6 +5,7 @@ export interface EnterpriseDetailsResponseDto {
     accountId: string;
     name: string;
     email: string;
+    avatarUrl: string | null;
     status: EnterpriseAccountStatus;
     suspensionReason: string | null;
     contactPerson: string;

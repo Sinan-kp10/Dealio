@@ -17,6 +17,7 @@ export interface CustomerDetailsResponseDto {
     id: string;
     name: string;
     email: string;
+    avatarUrl: string | null;
     phone: string | null;
     isPhoneVerified: boolean;
     status: "ACTIVE" | "SUSPENDED";

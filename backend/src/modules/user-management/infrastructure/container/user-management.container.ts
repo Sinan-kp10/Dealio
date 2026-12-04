@@ -17,7 +17,7 @@ const getEnterpriseUseCase = new GetEnterpriseUseCase(userManagementRepository)
 const suspendAccountUseCase = new SuspendAccountUseCase(userManagementRepository)
 const reactivateAccountUseCase = new ReactivateAccountUseCase(userManagementRepository)
 const getEnterpriseDetailsUseCase = new GetEnterpriseDetailsUseCase(userManagementRepository, storageService)
-const getCustomerDetailsUseCase = new GetCustomerDetailsUseCase(userManagementRepository)
+const getCustomerDetailsUseCase = new GetCustomerDetailsUseCase(userManagementRepository, storageService)
 
 export const userManagementController = new UserManagementController(
     getUsersUseCase,
