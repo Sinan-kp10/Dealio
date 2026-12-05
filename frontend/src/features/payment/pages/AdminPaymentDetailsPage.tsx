@@ -1,19 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-    ArrowLeft,
-    Check,
-    CheckCircle2,
-    Clock,
-    Copy,
-    ExternalLink,
-    Eye,
-    EyeOff,
-    Percent,
-    Receipt,
-    ShieldCheck,
-    User,
-} from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Clock, Copy, ExternalLink, Eye, EyeOff, Percent, Receipt, ShieldCheck, User,} from "lucide-react";
 import { BANK_ACCOUNT_TYPE_LABELS, type BankAccountType } from "../../../constants/enterprise.constants";
 import { useCopyToClipboard } from "../../../hook/useCopyToClipboard";
 import { formatDate } from "../../../utils/dateFormatter";
@@ -33,6 +20,7 @@ export default function AdminPaymentDetailsPage() {
     const [loading, setLoading] = useState(true);
     const [showAccountNumber, setShowAccountNumber] = useState(false);
     const [recordModalOpen, setRecordModalOpen] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
     const { copiedField, copyToClipboard } = useCopyToClipboard();
 
     useEffect(() => {
@@ -52,7 +40,7 @@ export default function AdminPaymentDetailsPage() {
         };
 
         fetchDetails();
-    }, [paymentId, navigate]);
+    }, [paymentId, navigate, refreshKey]);
 
     if (loading || !payment) {
         return <AdminPaymentDetailsSkeleton />;
@@ -114,7 +102,7 @@ export default function AdminPaymentDetailsPage() {
                     <div className="p-5">
                         <div className="rounded-xl border border-slate-200/80 overflow-hidden divide-y divide-slate-100">
                             <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                     Payment ID
                                 </span>
                                 <span className="text-sm font-semibold text-[#0e2238] text-right break-all">
@@ -123,7 +111,7 @@ export default function AdminPaymentDetailsPage() {
                             </div>
 
                             <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                     Payment Date
                                 </span>
                                 <span className="text-sm font-semibold text-[#0e2238] text-right">
@@ -132,7 +120,7 @@ export default function AdminPaymentDetailsPage() {
                             </div>
 
                             <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                     Quotation ID
                                 </span>
                                 <span className="text-sm font-semibold text-[#0e2238] text-right">
@@ -141,7 +129,7 @@ export default function AdminPaymentDetailsPage() {
                             </div>
 
                             <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                     Proposal ID
                                 </span>
                                 <span className="text-sm font-semibold text-[#0e2238] text-right">
@@ -347,9 +335,7 @@ export default function AdminPaymentDetailsPage() {
 
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                            isPaid ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"
-                        }`}>
+                        <div className={"w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600"}>
                             {isPaid ? <CheckCircle2 size={18} /> : <Receipt size={18} />}
                         </div>
                         <div className="min-w-0">
@@ -366,7 +352,7 @@ export default function AdminPaymentDetailsPage() {
                         {isPaid ? (
                             <div className="w-full rounded-xl border border-slate-200/80 overflow-hidden divide-y divide-slate-100 self-start">
                                 <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                    <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                    <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                         Transfer Method
                                     </span>
                                     <span className="text-sm font-semibold text-[#0e2238]">
@@ -374,7 +360,7 @@ export default function AdminPaymentDetailsPage() {
                                     </span>
                                 </div>
                                 <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                    <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                    <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                         UTR / Reference Number
                                     </span>
                                     <span className="text-sm font-semibold text-[#0e2238] break-all">
@@ -382,8 +368,8 @@ export default function AdminPaymentDetailsPage() {
                                     </span>
                                 </div>
                                 <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                    <span className="text-xs sm:text-sm font-medium text-slate-500">
-                                        Transferred At
+                                    <span className="text-xs sm:text-sm font-semibold text-slate-600">
+                                        Transferred Date
                                     </span>
                                     <span className="text-sm font-semibold text-[#0e2238]">
                                         {payment.payout.paidAt ? formatDate(payment.payout.paidAt) : "—"}
@@ -391,7 +377,7 @@ export default function AdminPaymentDetailsPage() {
                                 </div>
                                 {payment.payout.receiptUrl && (
                                     <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
-                                        <span className="text-xs sm:text-sm font-medium text-slate-500">
+                                        <span className="text-xs sm:text-sm font-semibold text-slate-600">
                                             Transfer Receipt
                                         </span>
                                         <a
@@ -433,6 +419,8 @@ export default function AdminPaymentDetailsPage() {
             <RecordPayoutModal
                 isOpen={recordModalOpen}
                 onClose={() => setRecordModalOpen(false)}
+                onSuccess={() => setRefreshKey((prev) => prev + 1)}
+                paymentId={payment.paymentId}
                 payoutAmount={netPayableFormatted}
             />
         </div>

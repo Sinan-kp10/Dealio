@@ -230,7 +230,7 @@ export default function EnterpriseDetailsPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                <div className="px-6 py-3.5 bg-[#f4f8fd] text-[#0e2238] border-b border-[#e2ecf7] flex items-center gap-2.5">
+                <div className="px-6 py-3.5 bg-slate-50/90 text-[#0e2238] border-b border-slate-200/80 flex items-center gap-2.5">
                     <Building2 size={18} className="text-[#244673]" />
                     <h2 className="text-sm sm:text-base font-bold">Enterprise Information</h2>
                 </div>
@@ -308,7 +308,7 @@ export default function EnterpriseDetailsPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-                    <div className="px-6 py-3.5 bg-[#f4f8fd] text-[#0e2238] border-b border-[#e2ecf7] flex items-center gap-2.5">
+                    <div className="px-6 py-3.5 bg-slate-50/90 text-[#0e2238] border-b border-slate-200/80 flex items-center gap-2.5">
                         <ShieldCheck size={18} className="text-[#244673]" />
                         <h2 className="text-sm sm:text-base font-bold">KYC Verification</h2>
                     </div>
@@ -385,7 +385,7 @@ export default function EnterpriseDetailsPage() {
                 </div>
 
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-                    <div className="px-6 py-3.5 bg-[#f4f8fd] text-[#0e2238] border-b border-[#e2ecf7] flex items-center gap-2.5">
+                    <div className="px-6 py-3.5 bg-slate-50/90 text-[#0e2238] border-b border-slate-200/80 flex items-center gap-2.5">
                         <Landmark size={18} className="text-[#244673]" />
                         <h2 className="text-sm sm:text-base font-bold">
                             Bank & Settlement Details

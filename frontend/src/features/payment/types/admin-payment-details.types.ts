@@ -28,3 +28,10 @@ export interface AdminPaymentDetails {
         receiptUrl: string | null;
     };
 }
+
+export interface RecordPayoutPayload {
+    transferMethod: string;
+    payoutReference: string;
+    paidAt: string;
+    image?: File | null;
+}
