@@ -8,13 +8,15 @@ import {
     AdminPaymentListResponseDto,
 } from "../../application/dto/admin-payment.dto";
 import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
+import { RecordPayoutDto } from "../../application/dto/record-payout.dto";
 
 export class AdminPaymentController {
     constructor(
         private readonly getAdminPaymentsUseCase: IUseCase<AdminPaymentListQueryDto, AdminPaymentListResponseDto>,
         private readonly exportAdminPaymentsPdfUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>,
         private readonly exportAdminPaymentsExcelUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>,
-        private readonly getAdminPaymentDetailsUseCase: IUseCase<string, AdminPaymentDetailsResponseDto>
+        private readonly getAdminPaymentDetailsUseCase: IUseCase<string, AdminPaymentDetailsResponseDto>,
+        private readonly recordPayoutUseCase: IUseCase<RecordPayoutDto, void>
     ) {}
 
     getAdminPayments = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -42,6 +44,34 @@ export class AdminPaymentController {
             const payment = await this.getAdminPaymentDetailsUseCase.execute(paymentId);
 
             sendResponse(res, "Admin payment details retrieved successfully", payment);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    recordPayout = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { paymentId } = req.params as { paymentId: string };
+            const { transferMethod, payoutReference, paidAt } = req.body as {
+                transferMethod: RecordPayoutDto["transferMethod"];
+                payoutReference: string;
+                paidAt: Date;
+            };
+
+            await this.recordPayoutUseCase.execute({
+                paymentId,
+                transferMethod,
+                payoutReference,
+                paidAt,
+                file: req.file
+                    ? {
+                          buffer: req.file.buffer,
+                          mimetype: req.file.mimetype,
+                      }
+                    : undefined,
+            });
+
+            sendResponse(res, "Payout recorded successfully", null);
         } catch (error) {
             next(error);
         }
