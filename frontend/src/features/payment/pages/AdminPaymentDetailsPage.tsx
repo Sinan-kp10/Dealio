@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, CheckCircle2, Clock, Copy, ExternalLink, Eye, EyeOff, Percent, Receipt, ShieldCheck, User,} from "lucide-react";
+import { ArrowLeft, Check,Clock, Copy, ExternalLink, Eye, EyeOff} from "lucide-react";
 import { BANK_ACCOUNT_TYPE_LABELS, type BankAccountType } from "../../../constants/enterprise.constants";
 import { useCopyToClipboard } from "../../../hook/useCopyToClipboard";
 import { formatDate } from "../../../utils/dateFormatter";
@@ -58,7 +58,7 @@ export default function AdminPaymentDetailsPage() {
                     className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#244673] transition-colors cursor-pointer self-start"
                 >
                     <ArrowLeft size={16} />
-                    <span>Back to Payment Distribution</span>
+                    <span>Back to Payments</span>
                 </button>
 
                 {!isPaid && (
@@ -76,9 +76,6 @@ export default function AdminPaymentDetailsPage() {
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-[#edf4fb] text-[#244673] flex items-center justify-center shrink-0">
-                                <User size={18} />
-                            </div>
                             <div className="min-w-0">
                                 <h2 className="text-sm sm:text-base font-bold text-[#0e2238] truncate">
                                     Customer &amp; Payment Information
@@ -142,9 +139,7 @@ export default function AdminPaymentDetailsPage() {
 
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-[#edf4fb] text-[#244673] flex items-center justify-center shrink-0">
-                            <Percent size={18} />
-                        </div>
+                    
                         <div className="min-w-0">
                             <h2 className="text-sm sm:text-base font-bold text-[#0e2238]">
                                 Financial Breakdown
@@ -193,7 +188,7 @@ export default function AdminPaymentDetailsPage() {
                             <div className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white">
                                 <div className="min-w-0">
                                     <p className="text-sm font-semibold text-[#0e2238]">
-                                        Enterprise Net Payable Share
+                                        Enterprise Net Payable
                                     </p>
                                     <p className="text-xs text-slate-500 mt-0.5">
                                         Total payable to enterprise after {payment.financials.commissionRate}% platform commission
@@ -210,9 +205,6 @@ export default function AdminPaymentDetailsPage() {
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                <ShieldCheck size={18} />
-                            </div>
                             <div className="min-w-0">
                                 <h2 className="text-sm sm:text-base font-bold text-[#0e2238] truncate">
                                     Enterprise Payout Account
@@ -335,9 +327,6 @@ export default function AdminPaymentDetailsPage() {
 
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                        <div className={"w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600"}>
-                            {isPaid ? <CheckCircle2 size={18} /> : <Receipt size={18} />}
-                        </div>
                         <div className="min-w-0">
                             <h2 className="text-sm sm:text-base font-bold text-[#0e2238]">
                                 Payout Evidence

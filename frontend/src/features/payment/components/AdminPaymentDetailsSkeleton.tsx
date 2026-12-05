@@ -9,12 +9,9 @@ export function AdminPaymentDetailsSkeleton() {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-slate-200 shrink-0" />
-                            <div className="space-y-1.5">
-                                <div className="h-4 w-48 rounded bg-slate-200" />
-                                <div className="h-3 w-64 rounded bg-slate-100" />
-                            </div>
+                        <div className="space-y-1.5 min-w-0">
+                            <div className="h-4 w-48 rounded bg-slate-200" />
+                            <div className="h-3 w-64 rounded bg-slate-100" />
                         </div>
                         <div className="h-8 w-24 rounded-lg bg-slate-200 shrink-0" />
                     </div>
@@ -31,8 +28,7 @@ export function AdminPaymentDetailsSkeleton() {
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                    <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-slate-200 shrink-0" />
+                    <div className="px-5 py-4 border-b border-slate-100">
                         <div className="space-y-1.5">
                             <div className="h-4 w-40 rounded bg-slate-200" />
                             <div className="h-3 w-60 rounded bg-slate-100" />
@@ -55,12 +51,9 @@ export function AdminPaymentDetailsSkeleton() {
 
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                     <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-slate-200 shrink-0" />
-                            <div className="space-y-1.5">
-                                <div className="h-4 w-44 rounded bg-slate-200" />
-                                <div className="h-3 w-60 rounded bg-slate-100" />
-                            </div>
+                        <div className="space-y-1.5 min-w-0">
+                            <div className="h-4 w-44 rounded bg-slate-200" />
+                            <div className="h-3 w-60 rounded bg-slate-100" />
                         </div>
                         <div className="h-8 w-24 rounded-lg bg-slate-200 shrink-0" />
                     </div>
@@ -76,8 +69,7 @@ export function AdminPaymentDetailsSkeleton() {
                 </section>
 
                 <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-                    <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-slate-200 shrink-0" />
+                    <div className="px-5 py-4 border-b border-slate-100">
                         <div className="space-y-1.5">
                             <div className="h-4 w-48 rounded bg-slate-200" />
                             <div className="h-3 w-60 rounded bg-slate-100" />
