@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {CheckCircle2,Clock,Eye,FileDown,FileSpreadsheet,IndianRupee,Landmark,Loader2,Search,X,} from "lucide-react";
 import { Pagination } from "../../../components/common/pagination/Pagination";
 import { Select } from "../../../components/common/select/Select";
@@ -22,6 +23,7 @@ const TABLE_HEADERS: TableHeader[] = [
 ];
 
 export default function AdminPaymentsPage() {
+    const navigate = useNavigate();
     const [payments, setPayments] = useState<AdminPaymentListItem[]>([]);
     const [summary, setSummary] = useState<AdminPaymentSummary | null>(null);
     const [search, setSearch] = useState("");
@@ -415,6 +417,7 @@ export default function AdminPaymentsPage() {
                             <td className="py-4 px-6 text-center whitespace-nowrap">
                                 <button
                                     type="button"
+                                    onClick={() => navigate(`/admin/payments/${payment.paymentId}`)}
                                     className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer"
                                 >
                                     <Eye size={13} className="text-[#244673]" />

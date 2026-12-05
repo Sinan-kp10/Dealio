@@ -7,6 +7,12 @@ import {
     AdminPaymentListResponseDto,
 } from "../../application/dto/admin-payment.dto";
 import { IAdminPaymentRepository } from "../../domain/repositories/admin-payment.repository";
+import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
+import { RecordPayoutRepositoryDto } from "../../application/dto/record-payout.dto";
+import {
+    AdminPaymentDetailsMapper,
+    adminPaymentDetailsSelect,
+} from "../mappers/admin-payment-details.mapper";
 import { AdminPaymentMapper, adminPaymentSelect } from "../mappers/admin-payment.mapper";
 
 export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
@@ -97,5 +103,31 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
         });
 
         return records.map(AdminPaymentMapper.toItemDto);
+    };
+
+    findAdminPaymentDetailsById = async (paymentId: string): Promise<AdminPaymentDetailsResponseDto | null> => {
+        const record = await prisma.payments.findUnique({
+            where: { id: paymentId },
+            select: adminPaymentDetailsSelect,
+        });
+
+        if (!record) {
+            return null;
+        }
+
+        return AdminPaymentDetailsMapper.toDto(record);
+    };
+
+    recordPayout = async (data: RecordPayoutRepositoryDto): Promise<void> => {
+        await prisma.enterprise_payouts.update({
+            where: { payment_id: data.paymentId },
+            data: {
+                status: "PAID",
+                transfer_method: data.transferMethod,
+                payout_reference: data.payoutReference,
+                paid_at: data.paidAt,
+                receipt_key: data.receiptKey ?? null,
+            },
+        });
     };
 }

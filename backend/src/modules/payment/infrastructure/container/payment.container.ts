@@ -3,6 +3,9 @@ import { PdfService } from "../../../../infrastructure/pdf/pdf.service";
 import { notificationService } from "../../../notification/infrastructure/container/notification.container";
 import { platformSettingsRepository } from "../../../platform-settings/infrastructure/container/platform-settings.container";
 import { CreatePaymentUseCase } from "../../application/use-cases/create-payment.use-case";
+import { S3StorageService } from "../../../../infrastructure/storage/s3/s3-storage.service";
+import { GetAdminPaymentDetailsUseCase } from "../../application/use-cases/get-admin-payment-details.use-case";
+import { RecordPayoutUseCase } from "../../application/use-cases/record-payout.use-case";
 import { ExportAdminPaymentsExcelUseCase } from "../../application/use-cases/export-admin-payments-excel.use-case";
 import { ExportAdminPaymentsPdfUseCase } from "../../application/use-cases/export-admin-payments-pdf.use-case";
 import { FailPaymentUseCase } from "../../application/use-cases/fail-payment.use-case";
@@ -43,6 +46,15 @@ const exportAdminPaymentsExcelUseCase = new ExportAdminPaymentsExcelUseCase(
     adminPaymentRepository,
     excelService
 );
+const storageService = new S3StorageService();
+const getAdminPaymentDetailsUseCase = new GetAdminPaymentDetailsUseCase(
+    adminPaymentRepository,
+    storageService
+);
+const recordPayoutUseCase = new RecordPayoutUseCase(
+    adminPaymentRepository,
+    storageService
+);
 
 export const paymentController = new PaymentController(
     getCheckoutSummaryUseCase,
@@ -56,5 +68,7 @@ export const paymentController = new PaymentController(
 export const adminPaymentController = new AdminPaymentController(
     getAdminPaymentsUseCase,
     exportAdminPaymentsPdfUseCase,
-    exportAdminPaymentsExcelUseCase
+    exportAdminPaymentsExcelUseCase,
+    getAdminPaymentDetailsUseCase,
+    recordPayoutUseCase
 );
