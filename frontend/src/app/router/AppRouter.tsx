@@ -28,6 +28,7 @@ const PaymentSuccessPage = lazy(() => import("../../features/payment/pages/Payme
 const PaymentFailedPage = lazy(() => import("../../features/payment/pages/PaymentFailedPage"))
 const PaymentHistoryPage = lazy(() => import("../../features/payment/pages/PaymentHistoryPage"))
 const AdminPaymentsPage = lazy(() => import("../../features/payment/pages/AdminPaymentsPage"))
+const AdminPaymentDetailsPage = lazy(() => import("../../features/payment/pages/AdminPaymentDetailsPage"))
 const CustomerChatPage = lazy(() => import("../../features/chat/pages/CustomerChatPage"))
 const EnterpriseChatPage = lazy(() => import("../../features/chat/pages/EnterpriseChatPage"))
 const CustomerSettingsPage = lazy(()=> import("../../features/settings/pages/CustomerSttingsPage"))
@@ -67,6 +68,7 @@ export function AppRouter() {
               <Route path="/admin/enterprises/:enterpriseId" element={<EnterpriseDetailsPage />} />
               <Route path="/admin/categories" element={<CategoryManagementPage />} />
               <Route path="/admin/payments" element={<AdminPaymentsPage />} />
+              <Route path="/admin/payments/:paymentId" element={<AdminPaymentDetailsPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>

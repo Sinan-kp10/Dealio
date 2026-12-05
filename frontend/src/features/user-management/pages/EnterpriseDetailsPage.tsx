@@ -4,7 +4,14 @@ import { AlertTriangle, ArrowLeft, Ban, Building2, Calendar, Check, CheckCircle2
 import { toast } from "react-toastify";
 import ConfirmationModal from "../../../components/common/confirmationModel/ConfirmationModal";
 import ReasonModal from "../../../components/common/ReasonModal/ReasonModel";
-import { BUSINESS_TYPE_LABELS, DOCUMENT_TYPE_LABELS, type BusinessType, type DocumentType } from "../../../constants/enterprise.constants";
+import {
+    BANK_ACCOUNT_TYPE_LABELS,
+    BUSINESS_TYPE_LABELS,
+    DOCUMENT_TYPE_LABELS,
+    type BankAccountType,
+    type BusinessType,
+    type DocumentType,
+} from "../../../constants/enterprise.constants";
 import { formatDate } from "../../../utils/dateFormatter";
 import { maskAccountNumber } from "../../../utils/maskAccountNumber";
 import { handleApiError } from "../../../utils/errorHandler";
@@ -401,11 +408,8 @@ export default function EnterpriseDetailsPage() {
                                     Account Type
                                 </p>
                                 <p className="text-sm font-semibold text-[#0e2238] mt-1">
-                                    {enterprise.bank?.accountType === "CURRENT"
-                                        ? "Current Account"
-                                        : enterprise.bank?.accountType === "SAVINGS"
-                                        ? "Savings Account"
-                                        : enterprise.bank?.accountType}
+                                    {BANK_ACCOUNT_TYPE_LABELS[enterprise.bank?.accountType as BankAccountType] ??
+                                        enterprise.bank?.accountType}
                                 </p>
                             </div>
 
