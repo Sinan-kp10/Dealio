@@ -18,6 +18,7 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
   const isPaid = proposal.status === "PAID";
   const isCompleted = proposal.status === "COMPLETED";
 
+  const isPayoutReleased = proposal.enterprisePayoutAmount > 0;
   const targetProgress = isCompleted ? 100 : isPaid ? 50 : isAccepted ? 16.5 : 0;
   const [progressWidth, setProgressWidth] = useState(0);
 
@@ -72,9 +73,6 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-6">
       <div className="pb-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1 min-w-0">
-          <span className="text-[11px] sm:text-xs font-bold text-[#204066] uppercase tracking-wider block">
-            Accepted Proposal Overview
-          </span>
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#0e2238] tracking-tight m-0 break-words">
               {proposal.productName}
@@ -119,6 +117,8 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
         className={`p-4 rounded-xl border flex items-start gap-3 ${
           isCompleted
             ? "bg-teal-50/70 border-teal-200/80 text-teal-900"
+            : isPayoutReleased
+            ? "bg-emerald-50/70 border-emerald-200/80 text-emerald-900"
             : isPaid
             ? "bg-indigo-50/70 border-indigo-200/80 text-indigo-900"
             : "bg-emerald-50/70 border-emerald-200/80 text-emerald-900"
@@ -129,6 +129,8 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
           <p className="text-xs sm:text-sm font-bold m-0">
             {isCompleted
               ? "Deal Completed & Settled"
+              : isPayoutReleased
+              ? "Payout Released by Administration"
               : isPaid
               ? "Payment Received by Administration"
               : "Proposal Accepted — Awaiting Customer Payment"}
@@ -136,6 +138,8 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
           <p className="text-xs opacity-90 m-0 leading-relaxed">
             {isCompleted
               ? "This deal has been completed and the administration has transferred the payout to your enterprise bank account."
+              : isPayoutReleased
+              ? "The administration has transferred the payout to your enterprise bank account."
               : isPaid
               ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account once verified."
               : "Your proposal won this quotation! Once the customer completes payment to the platform, you will be notified to proceed with the deal."}

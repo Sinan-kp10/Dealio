@@ -11,10 +11,7 @@ export function EnterpriseAcceptedProposalPaymentCard({
 }: EnterpriseAcceptedProposalPaymentCardProps) {
   const isAccepted = proposal.status === "ACCEPTED";
   const balanceRemaining = Math.max(0, proposal.totalAmount - proposal.customerPaidAmount);
-  const paymentPercentage =
-    proposal.totalAmount > 0
-      ? Math.min(100, Math.round((proposal.customerPaidAmount / proposal.totalAmount) * 100))
-      : 0;
+  const paymentPercentage = Math.min(100, Math.round((proposal.customerPaidAmount / proposal.totalAmount) * 100))
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-5">
