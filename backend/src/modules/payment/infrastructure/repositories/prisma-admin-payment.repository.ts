@@ -7,6 +7,11 @@ import {
     AdminPaymentListResponseDto,
 } from "../../application/dto/admin-payment.dto";
 import { IAdminPaymentRepository } from "../../domain/repositories/admin-payment.repository";
+import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
+import {
+    AdminPaymentDetailsMapper,
+    adminPaymentDetailsSelect,
+} from "../mappers/admin-payment-details.mapper";
 import { AdminPaymentMapper, adminPaymentSelect } from "../mappers/admin-payment.mapper";
 
 export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
@@ -97,5 +102,18 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
         });
 
         return records.map(AdminPaymentMapper.toItemDto);
+    };
+
+    findAdminPaymentDetailsById = async (paymentId: string): Promise<AdminPaymentDetailsResponseDto | null> => {
+        const record = await prisma.payments.findUnique({
+            where: { id: paymentId },
+            select: adminPaymentDetailsSelect,
+        });
+
+        if (!record) {
+            return null;
+        }
+
+        return AdminPaymentDetailsMapper.toDto(record);
     };
 }

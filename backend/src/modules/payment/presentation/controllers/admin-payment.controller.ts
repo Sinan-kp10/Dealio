@@ -7,12 +7,14 @@ import {
     AdminPaymentListQueryDto,
     AdminPaymentListResponseDto,
 } from "../../application/dto/admin-payment.dto";
+import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
 
 export class AdminPaymentController {
     constructor(
         private readonly getAdminPaymentsUseCase: IUseCase<AdminPaymentListQueryDto, AdminPaymentListResponseDto>,
         private readonly exportAdminPaymentsPdfUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>,
-        private readonly exportAdminPaymentsExcelUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>
+        private readonly exportAdminPaymentsExcelUseCase: IUseCase<AdminPaymentExportQueryDto, AdminPaymentExportFileDto>,
+        private readonly getAdminPaymentDetailsUseCase: IUseCase<string, AdminPaymentDetailsResponseDto>
     ) {}
 
     getAdminPayments = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -29,6 +31,17 @@ export class AdminPaymentController {
             });
 
             sendResponse(res, "Admin payments retrieved successfully", payments);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getAdminPaymentDetails = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { paymentId } = req.params as { paymentId: string };
+            const payment = await this.getAdminPaymentDetailsUseCase.execute(paymentId);
+
+            sendResponse(res, "Admin payment details retrieved successfully", payment);
         } catch (error) {
             next(error);
         }
