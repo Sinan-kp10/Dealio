@@ -38,9 +38,10 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
       status: status && status !== "ALL" ? status : { in: ACCEPTED_STATUSES },
       ...(trimmedSearch
         ? {
-            quotation: {
-              product_name: { contains: trimmedSearch, mode: "insensitive" },
-            },
+            OR: [
+              { item_name: { contains: trimmedSearch, mode: "insensitive" } },
+              { proposal_code: { contains: trimmedSearch, mode: "insensitive" } },
+            ],
           }
         : {}),
     };

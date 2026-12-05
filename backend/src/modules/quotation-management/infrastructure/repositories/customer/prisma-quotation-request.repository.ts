@@ -86,6 +86,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
             ...(search
                 ? {
                     OR: [
+                        { quotation_code: { contains: search, mode: "insensitive" } },
                         { product_name: { contains: search, mode: "insensitive" } },
                         { description: { contains: search, mode: "insensitive" } },
                         { category: { name: { contains: search, mode: "insensitive" } } },
