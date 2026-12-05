@@ -19,7 +19,7 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
   const isCompleted = proposal.status === "COMPLETED";
 
   const isPayoutReleased = proposal.enterprisePayoutAmount > 0;
-  const targetProgress = isCompleted ? 100 : isPaid ? 50 : isAccepted ? 16.5 : 0;
+  const targetProgress = isCompleted ? 100 : isPayoutReleased ? 83.5 : isPaid ? 50 : isAccepted ? 16.5 : 0;
   const [progressWidth, setProgressWidth] = useState(0);
 
   useEffect(() => {
@@ -47,14 +47,14 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
       isDone: isPaid || isCompleted,
     },
     {
-      title: "Deal Fulfillment",
-      mobileTitle: "Fulfillment",
-      subtitle: isCompleted
-        ? "Deal fulfilled"
+      title: "Admin Payout",
+      mobileTitle: "Payout",
+      subtitle: isPayoutReleased || isCompleted
+        ? "Payout released by admin"
         : isPaid
-        ? "Ready for fulfillment"
-        : "Pending payment",
-      isDone: isCompleted,
+        ? "Awaiting admin payout"
+        : "Pending customer payment",
+      isDone: isPayoutReleased || isCompleted,
     },
     {
       title: "Completed",
