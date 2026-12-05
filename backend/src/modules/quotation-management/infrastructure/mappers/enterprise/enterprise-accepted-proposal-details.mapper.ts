@@ -10,6 +10,18 @@ export const enterpriseAcceptedProposalDetailsSelect = {
   total_amount: true,
   status: true,
   updated_at: true,
+  payments: {
+    where: { status: "PAID" },
+    select: {
+      amount: true,
+      payout: {
+        select: {
+          status: true,
+          enterprise_payable: true,
+        },
+      },
+    },
+  },
   quotation: {
     select: {
       customer_id: true,
@@ -31,6 +43,9 @@ export type EnterpriseAcceptedProposalDetailsRecord = Prisma.proposalsGetPayload
 export class EnterpriseAcceptedProposalDetailsMapper {
   static toDetailsDto(data: EnterpriseAcceptedProposalDetailsRecord): EnterpriseAcceptedProposalDetailsDto {
     const totalAmount = Number(data.total_amount);
+    const payment = data.payments[0];
+    const customerPaidAmount = payment ? Number(payment.amount) : 0;
+    const enterprisePayoutAmount =  payment?.payout?.status === "PAID" ? Number(payment.payout.enterprise_payable) : 0;
 
     return {
       id: data.id,
@@ -41,8 +56,8 @@ export class EnterpriseAcceptedProposalDetailsMapper {
       quantity: data.quantity,
       unitPrice: Number(data.unit_price),
       totalAmount,
-      customerPaidAmount: data.status === "ACCEPTED" ? 0 : totalAmount,
-      enterprisePayoutAmount: data.status === "COMPLETED" ? totalAmount : 0,
+      customerPaidAmount,
+      enterprisePayoutAmount,
       customer: {
         name: data.quotation.customer.name,
       },
