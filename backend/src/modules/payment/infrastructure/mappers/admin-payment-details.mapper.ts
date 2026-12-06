@@ -11,6 +11,7 @@ export const adminPaymentDetailsSelect = {
     proposal: {
         select: {
             proposal_code: true,
+            status: true,
             quotation: {
                 select: {
                     quotation_code: true,
@@ -62,6 +63,7 @@ export class AdminPaymentDetailsMapper {
             paidAt: (record.paid_at ?? record.created_at).toISOString(),
             quotationCode: record.proposal.quotation.quotation_code,
             proposalCode: record.proposal.proposal_code,
+            proposalStatus: record.proposal.status,
             customerId: record.customer_id,
             enterpriseId: enterprise.id,
             financials: {

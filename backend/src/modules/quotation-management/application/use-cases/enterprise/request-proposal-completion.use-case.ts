@@ -28,8 +28,8 @@ export class RequestProposalCompletionUseCase implements IUseCase<RequestProposa
       throw new BadRequestError("Proposal is already completed");
     }
 
-    if (details.enterprisePayoutAmount <= 0) {
-      throw new BadRequestError("Completion can only be requested after admin payout is released");
+    if (details.status !== "PAID") {
+      throw new BadRequestError("Completion can only be requested after customer payment");
     }
 
     if (details.completionRequestedAt) {

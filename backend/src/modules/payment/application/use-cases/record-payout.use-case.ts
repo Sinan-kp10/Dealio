@@ -21,6 +21,10 @@ export class RecordPayoutUseCase implements IUseCase<RecordPayoutDto, void> {
             throw new BadRequestError("Payout has already been recorded");
         }
 
+        if (payment.proposalStatus !== "COMPLETED") {
+            throw new BadRequestError("Payout is only eligible after the customer confirms deal completion");
+        }
+
         let receiptKey: string | null = null;
         if (input.file) {
             receiptKey = `payout-receipts/${input.paymentId}-${Date.now()}`;
