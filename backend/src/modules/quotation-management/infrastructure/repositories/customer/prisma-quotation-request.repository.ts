@@ -145,6 +145,36 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
         ]);
     };
 
+    acceptCompletion = async (quotationId: string, proposalId: string): Promise<void> => {
+        const now = new Date();
+        await prisma.$transaction([
+            prisma.quotation_requests.update({
+                where: { id: quotationId },
+                data: {
+                    status: "COMPLETED",
+                    completed_at: now,
+                },
+            }),
+            prisma.proposals.update({
+                where: { id: proposalId },
+                data: {
+                    status: "COMPLETED",
+                    completed_at: now,
+                },
+            }),
+        ]);
+    };
+
+    rejectCompletion = async (proposalId: string, reason?: string): Promise<void> => {
+        await prisma.proposals.update({
+            where: { id: proposalId },
+            data: {
+                completion_requested_at: null,
+                completion_rejected_reason: reason ?? null,
+            },
+        });
+    };
+
     recentQuotationRequests = async (userId: string): Promise<QuotationRequestListItemDto[]> => {
         const limit = 3;
 

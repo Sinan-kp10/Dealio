@@ -9,6 +9,7 @@ import { getQuotationRequestsSchema } from "../../validators/customer/get-quotat
 import { getQuotationRequestSchema } from "../../validators/customer/get-quotation-request-details.schema";
 import { getReceivedProposalsSchema } from "../../validators/customer/get-received-proposals.schema";
 import { getReceivedProposalDetailsSchema } from "../../validators/customer/get-received-proposal-details.schema";
+import { respondQuotationCompletionSchema } from "../../validators/customer/respond-quotation-completion.schema";
 
 const router = Router();
 
@@ -23,5 +24,11 @@ router.get("/:quotationId/proposals/:proposalId", validateRequest(getReceivedPro
 router.patch("/:quotationId/proposals/:proposalId/accept", validateRequest(getReceivedProposalDetailsSchema, "params"), customerProposalController.acceptReceivedProposal);
 router.post("/", validateRequest(createQuotationRequestSchema), quotationRequestController.createQuotationRequest);
 router.patch("/:quotationId", validateRequest(getQuotationRequestSchema, "params"), quotationRequestController.cancelQuotationRequest);
+router.post(
+    "/:quotationId/respond-completion",
+    validateRequest(getQuotationRequestSchema, "params"),
+    validateRequest(respondQuotationCompletionSchema, "body"),
+    quotationRequestController.respondToCompletion
+);
 
 export default router;

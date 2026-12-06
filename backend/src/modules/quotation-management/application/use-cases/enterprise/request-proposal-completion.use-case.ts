@@ -41,9 +41,9 @@ export class RequestProposalCompletionUseCase implements IUseCase<RequestProposa
     try {
       await this.notificationService.send({
         userId: details.customerId,
-        type: "PROPOSAL_ACCEPTED",
+        type: "COMPLETION_REQUESTED",
         title: "Deal Completion Requested",
-        message: `Enterprise marked "${details.productName}" as completed. Please confirm`,
+        message: `Enterprise marked "${details.productName}" as completed. Please confirm.`,
       });
     } catch (error) {
       console.error("Failed to send completion request notification:", error);

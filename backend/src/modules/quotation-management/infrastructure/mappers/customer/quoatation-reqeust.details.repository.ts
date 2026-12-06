@@ -32,9 +32,18 @@ export const quotationRequestDetailsSelect = {
             status: { in: ["ACCEPTED", "PAID", "COMPLETED"] },
         },
         select: {
+            id: true,
             enterprise_id: true,
+            completion_requested_at: true,
+            enterprise: {
+                select: {
+                    users: {
+                        where: { role: "ENTERPRISE_MANAGER" },
+                        select: { id: true },
+                    },
+                },
+            },
         },
-        take: 1,
     },
 } satisfies Prisma.quotation_requestsSelect;
 
@@ -63,7 +72,10 @@ export class QuotationRequestDetailsMapper {
       cancelledAt: data.cancelled_at,
       paidAt: data.paid_at,
       completedAt: data.completed_at,
+      acceptedProposalId: data.proposals[0]?.id ?? null,
       acceptedEnterpriseId: data.proposals[0]?.enterprise_id ?? null,
+      acceptedEnterpriseUserId: data.proposals[0]?.enterprise.users[0]?.id ?? null,
+      completionRequestedAt: data.proposals[0]?.completion_requested_at ?? null,
     };
   }
 }

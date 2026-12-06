@@ -13,6 +13,7 @@ import { GetAcceptedProposalsUseCase } from "../../application/use-cases/enterpr
 import { GetAcceptedProposalDetailsUseCase } from "../../application/use-cases/enterprise/get-accepted-proposal-details.use-case";
 import { RequestProposalCompletionUseCase } from "../../application/use-cases/enterprise/request-proposal-completion.use-case";
 import { GetAcceptedProposalQuotationDetailsUseCase } from "../../application/use-cases/enterprise/get-accepted-proposal-quotation-details.use-case";
+import { RespondQuotationCompletionUseCase } from "../../application/use-cases/customer/respond-quotation-completion.use-case";
 import { EnterpriseAcceptedProposalController } from "../../presentation/controllers/enterprise/enterprise-accepted-proposal.controller";
 import { PrismaQuotationRequestRepository } from "../repositories/customer/prisma-quotation-request.repository";
 import { PrismaEnterpriseQuotationRepository } from "../repositories/enterprise/prisma-enterprise-quotation.respository";
@@ -24,13 +25,15 @@ const getQuotationRequestsUseCase = new GetQuotationRequestsUseCase(quotationReq
 const getQuotationRequestDetailsUseCase = new GetQuotationRequestDetailsUseCase(quotationRequestRepository);
 const cancelQuotationRequestUseCase = new CancelQuotationRequestUseCase(quotationRequestRepository);
 const getRecentQuotationRequestsUseCase = new GetRecentQuotationRequestsUseCase(quotationRequestRepository);
+const respondQuotationCompletionUseCase = new RespondQuotationCompletionUseCase(quotationRequestRepository, notificationService);
 
 export const quotationRequestController = new QuotationRequestController(
     createQuotationRequestUseCase,
     getQuotationRequestsUseCase,
     getQuotationRequestDetailsUseCase,
     cancelQuotationRequestUseCase,
-    getRecentQuotationRequestsUseCase
+    getRecentQuotationRequestsUseCase,
+    respondQuotationCompletionUseCase
 );
 
 const enterpriseQuotationRepository = new PrismaEnterpriseQuotationRepository();
