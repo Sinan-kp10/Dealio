@@ -29,6 +29,7 @@ const PaymentFailedPage = lazy(() => import("../../features/payment/pages/Paymen
 const PaymentHistoryPage = lazy(() => import("../../features/payment/pages/PaymentHistoryPage"))
 const AdminPaymentsPage = lazy(() => import("../../features/payment/pages/AdminPaymentsPage"))
 const AdminPaymentDetailsPage = lazy(() => import("../../features/payment/pages/AdminPaymentDetailsPage"))
+const EnterpriseFinancialOverviewPage = lazy(() => import("../../features/payment/pages/EnterpriseFinancialOverviewPage"))
 const CustomerChatPage = lazy(() => import("../../features/chat/pages/CustomerChatPage"))
 const EnterpriseChatPage = lazy(() => import("../../features/chat/pages/EnterpriseChatPage"))
 const CustomerSettingsPage = lazy(()=> import("../../features/settings/pages/CustomerSttingsPage"))
@@ -98,6 +99,7 @@ export function AppRouter() {
               <Route path="/enterprise/quotations/:id/proposal" element={<EnterpriseCreateProposalPage />} />
               <Route path="/enterprise/accepted-requests" element={<EnterpriseAcceptedProposalsPage />} />
               <Route path="/enterprise/accepted-requests/:id" element={<EnterpriseAcceptedProposalDetailsPage />} />
+              <Route path="/enterprise/financial-overview" element={<EnterpriseFinancialOverviewPage />} />
               <Route path="/enterprise/chat" element={<EnterpriseChatPage />} />
               <Route path="/enterprise/profile" element={<EnterpriseProfilePage />} />
               <Route path="/enterprise/settings" element={<EnterpriseSettingsPage />} />

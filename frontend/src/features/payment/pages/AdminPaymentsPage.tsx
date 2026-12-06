@@ -161,7 +161,7 @@ export default function AdminPaymentsPage() {
         <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0e2238] tracking-tight leading-tight m-0">
+                    <h1 className="text-2xl sm:text-[1.75rem] font-bold text-[#0F1D2F] tracking-tight leading-tight m-0">
                         Payment Management
                     </h1>
                     <p className="text-slate-500 text-sm sm:text-[0.9375rem] mt-1.5 m-0">
