@@ -9,6 +9,8 @@ export const enterpriseAcceptedProposalDetailsSelect = {
   unit_price: true,
   total_amount: true,
   status: true,
+  completion_requested_at: true,
+  completion_rejected_reason: true,
   updated_at: true,
   payments: {
     where: { status: "PAID" },
@@ -64,6 +66,8 @@ export class EnterpriseAcceptedProposalDetailsMapper {
       acceptedAt: data.quotation.accepted_at ?? data.updated_at,
       paidAt: data.quotation.paid_at,
       completedAt: data.quotation.completed_at,
+      completionRequestedAt: data.completion_requested_at,
+      completionRejectedReason: data.completion_rejected_reason,
     };
   }
 }

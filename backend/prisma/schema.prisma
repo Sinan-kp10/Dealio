@@ -364,8 +364,11 @@ model proposals {
   warranty_coverage  String          @db.VarChar(255)
   replacement_policy String          @db.VarChar(255)
   additional_notes   String?         @db.Text
-  status             proposal_status @default(PENDING)
-  created_at         DateTime        @default(now()) @db.Timestamptz
+  status                     proposal_status @default(PENDING)
+  completion_requested_at    DateTime?       @db.Timestamptz
+  completion_rejected_reason String?         @db.Text
+  completed_at               DateTime?       @db.Timestamptz
+  created_at                 DateTime        @default(now()) @db.Timestamptz
   updated_at         DateTime        @updatedAt @db.Timestamptz
 
   quotation  quotation_requests @relation(fields: [quotation_id], references: [id], onDelete: Cascade)
