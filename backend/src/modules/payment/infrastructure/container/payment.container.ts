@@ -15,13 +15,17 @@ import { GetCustomerPaymentHistoryUseCase } from "../../application/use-cases/ge
 import { GetPaymentReceiptUseCase } from "../../application/use-cases/get-payment-receipt.use-case";
 import { VerifyPaymentUseCase } from "../../application/use-cases/verify-payment.use-case";
 import { AdminPaymentController } from "../../presentation/controllers/admin-payment.controller";
+import { EnterprisePaymentController } from "../../presentation/controllers/enterprise-payment.controller";
 import { PaymentController } from "../../presentation/controllers/payment.controller";
 import { RazorpayGateway } from "../gateways/razorpay.gateway";
 import { PrismaAdminPaymentRepository } from "../repositories/prisma-admin-payment.repository";
+import { PrismaEnterprisePaymentRepository } from "../repositories/prisma-enterprise-payment.repository";
 import { PrismaPaymentRepository } from "../repositories/prisma-payment.repository";
+import { GetEnterpriseFinancialOverviewUseCase } from "../../application/use-cases/get-enterprise-financial-overview.use-case";
 
 const paymentRepository = new PrismaPaymentRepository();
 const adminPaymentRepository = new PrismaAdminPaymentRepository();
+const enterprisePaymentRepository = new PrismaEnterprisePaymentRepository();
 const razorpayGateway = new RazorpayGateway();
 const pdfService = new PdfService();
 const excelService = new ExcelService();
@@ -73,3 +77,7 @@ export const adminPaymentController = new AdminPaymentController(
     getAdminPaymentDetailsUseCase,
     recordPayoutUseCase
 );
+
+const getEnterpriseFinancialOverviewUseCase = new GetEnterpriseFinancialOverviewUseCase(enterprisePaymentRepository);
+
+export const enterprisePaymentController = new EnterprisePaymentController(getEnterpriseFinancialOverviewUseCase);
