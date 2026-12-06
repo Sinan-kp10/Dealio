@@ -22,6 +22,7 @@ export const adminPaymentSelect = {
             proposal: {
                 select: {
                     proposal_code: true,
+                    status: true,
                 },
             },
             quotation: {
@@ -50,6 +51,7 @@ export class AdminPaymentMapper {
             platformRevenue: Number(record.platform_revenue),
             commissionRate: Number(record.commission_rate),
             payoutStatus: record.status as AdminPayoutFilterStatus,
+            isPayoutEligible: record.payment.proposal.status === "COMPLETED",
             createdAt: record.created_at.toISOString(),
         };
     }

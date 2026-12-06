@@ -53,7 +53,8 @@ const getAdminPaymentDetailsUseCase = new GetAdminPaymentDetailsUseCase(
 );
 const recordPayoutUseCase = new RecordPayoutUseCase(
     adminPaymentRepository,
-    storageService
+    storageService,
+    notificationService
 );
 
 export const paymentController = new PaymentController(

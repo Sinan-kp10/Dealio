@@ -20,6 +20,10 @@ export const adminPaymentDetailsSelect = {
             enterprise: {
                 select: {
                     id: true,
+                    users: {
+                        where: { role: "ENTERPRISE_MANAGER" },
+                        select: { id: true },
+                    },
                     bank_accounts: {
                         select: {
                             account_holder_name: true,
@@ -66,6 +70,7 @@ export class AdminPaymentDetailsMapper {
             proposalStatus: record.proposal.status,
             customerId: record.customer_id,
             enterpriseId: enterprise.id,
+            enterpriseUserId: enterprise.users[0]?.id ?? null,
             financials: {
                 amountReceived,
                 commissionRate: Number(payout.commission_rate),
