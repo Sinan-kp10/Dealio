@@ -13,6 +13,7 @@ export function EnterpriseAcceptedProposalDetailsPage() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [proposal, setProposal] = useState<EnterpriseAcceptedProposalDetails | null>(null);
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export function EnterpriseAcceptedProposalDetailsPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, navigate]);
+  }, [id, navigate, refreshKey]);
 
   if (loading || !proposal) {
     return (
@@ -69,7 +70,10 @@ export function EnterpriseAcceptedProposalDetailsPage() {
         </button>
       </div>
 
-      <EnterpriseAcceptedProposalOverviewCard proposal={proposal} />
+      <EnterpriseAcceptedProposalOverviewCard
+        proposal={proposal}
+        onRefresh={() => setRefreshKey((prev) => prev + 1)}
+      />
 
       <EnterpriseAcceptedProposalPaymentCard proposal={proposal} />
     </div>

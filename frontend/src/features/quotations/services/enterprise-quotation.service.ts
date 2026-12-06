@@ -44,3 +44,7 @@ export const getEnterpriseAcceptedProposalQuotationDetails = async (proposalId: 
   const response = await axiosInstance.get<EnterpriseAcceptedProposalQuotationDetailsResponse>(`/enterprise/quotations/accepted-requests/${proposalId}/quotation-details`);
   return response.data;
 };
+
+export const requestProposalCompletion = async (proposalId: string): Promise<void> => {
+  await axiosInstance.post(`/enterprise/quotations/accepted-requests/${proposalId}/request-completion`);
+};

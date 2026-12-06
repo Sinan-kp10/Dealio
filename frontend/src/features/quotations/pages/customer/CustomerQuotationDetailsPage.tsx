@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import {ArrowLeft,FileText,Layers,Tag,Package,IndianRupee,MapPin,Ban,ExternalLink,Handshake,MessageCircleMore,CreditCard,ArrowRight,} from "lucide-react";
+import {ArrowLeft,FileText,Layers,Tag,Package,IndianRupee,MapPin,Ban,ExternalLink,Handshake,MessageCircleMore,CreditCard,ArrowRight,CheckCircle2,XCircle,} from "lucide-react";
+import { toast } from "react-toastify";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import { QuotationStatusBar } from "../../components/customer/QuotationStatusBar";
 import { QuotationDescriptionModal } from "../../components/QuotationDescriptionModal";
 import { CustomerReceivedProposalsSection } from "../../components/customer/CustomerReceivedProposalsSection";
 import { CustomerQuotationDetailsSkeleton } from "../../components/customer/loading/CustomerQuotationDetailsSkeleton";
 import ConfirmationModal from "../../../../components/common/confirmationModel/ConfirmationModal";
-import { cancelCustomerQuotation, getCustomerQuotationDetails } from "../../services/quotation.service";
+import ReasonModal from "../../../../components/common/ReasonModal/ReasonModel";
+import { cancelCustomerQuotation, getCustomerQuotationDetails, respondToQuotationCompletion } from "../../services/quotation.service";
 import { handleApiError } from "../../../../utils/errorHandler";
 import { formatDate } from "../../../../utils/dateFormatter";
 import type { QuotationDetails } from "../../types/quotation-details";
@@ -22,6 +24,9 @@ export function CustomerQuotationDetailsPage() {
   const [isCancelling, setIsCancelling] = useState(false);
   const [isCancelModal, setIsCancelModal] = useState(false);
   const [isDescriptionModalOpen, setIsDescriptionModalOpen] = useState(false);
+  const [isRejectCompletionModalOpen, setIsRejectCompletionModalOpen] = useState(false);
+  const [respondingCompletion, setRespondingCompletion] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [quotation, setQuotation] = useState<QuotationDetails | null>(null);
   const [activeTab, setActiveTab] = useState<"OVERVIEW" | "PROPOSALS">(
     isProposalsTab ? "PROPOSALS" : "OVERVIEW"
@@ -54,7 +59,24 @@ export function CustomerQuotationDetailsPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, refreshKey]);
+
+  const handleRespondCompletion = async (action: "ACCEPT" | "REJECT", reason?: string) => {
+    if (!id) return;
+    try {
+      setRespondingCompletion(true);
+      await respondToQuotationCompletion(id, { action, reason });
+      toast.success(action === "ACCEPT" ? "Deal marked as completed" : "Completion request rejected");
+      if (action === "REJECT") {
+        setIsRejectCompletionModalOpen(false);
+      }
+      setRefreshKey((prev) => prev + 1);
+    } catch (error) {
+      handleApiError(error, "Failed to submit completion response");
+    } finally {
+      setRespondingCompletion(false);
+    }
+  };
 
   const handleConfirmCancel = async () => {
     if (!id) return;
@@ -114,6 +136,43 @@ export function CustomerQuotationDetailsPage() {
           <span>Back to Quotation Requests</span>
         </button>
       </div>
+
+      {quotation.status === "PAID" && quotation.completionRequestedAt && (
+        <div className="bg-emerald-50/80 border border-emerald-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 size={20} className="text-emerald-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-bold text-emerald-900">
+                Enterprise Requested Deal Completion
+              </p>
+              <p className="text-xs text-emerald-800/90 mt-0.5">
+                The enterprise has marked this deal as completed. Please confirm if everything is fulfilled, or reject with a reason.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              disabled={respondingCompletion}
+              onClick={() => setIsRejectCompletionModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-60 text-xs font-semibold text-rose-700 transition-colors cursor-pointer"
+            >
+              <XCircle size={14} />
+              <span>Reject</span>
+            </button>
+            <button
+              type="button"
+              disabled={respondingCompletion}
+              onClick={() => handleRespondCompletion("ACCEPT")}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-xs font-semibold text-white transition-colors cursor-pointer shadow-xs"
+            >
+              <CheckCircle2 size={14} />
+              <span>{respondingCompletion ? "Confirming..." : "Accept & Complete"}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -327,6 +386,15 @@ export function CustomerQuotationDetailsPage() {
         title="Cancel Quotation Request?"
         message="Are you sure you want to cancel this quotation request? This action cannot be undone."
       />
+
+      {isRejectCompletionModalOpen && (
+        <ReasonModal
+          onClose={() => setIsRejectCompletionModalOpen(false)}
+          onConfirm={(reason) => handleRespondCompletion("REJECT", reason)}
+          title="Reject Completion Request"
+          description="Please provide a reason for rejecting the enterprise's completion request."
+        />
+      )}
     </div>
   );
 }

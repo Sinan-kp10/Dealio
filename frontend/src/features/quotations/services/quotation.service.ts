@@ -22,6 +22,7 @@ export const cancelCustomerQuotation = async (id: string): Promise<void> => {
     await axiosInstance.patch<void>(`/customer/quotations/${id}`);
 };
 
+
 export const getCustomerReceivedProposals = async (quotationId: string,params?: GetReceivedProposalsParams): Promise<CustomerReceivedProposalsResponse> => {
     const response = await axiosInstance.get<CustomerReceivedProposalsResponse>(`/customer/quotations/${quotationId}/proposals`, { params });
     return response.data;
@@ -34,4 +35,8 @@ export const getReceivedProposalDetails = async (quotationId: string, proposalId
 
 export const acceptReceivedProposal = async (quotationId: string, proposalId: string): Promise<void> => {
     await axiosInstance.patch<void>(`/customer/quotations/${quotationId}/proposals/${proposalId}/accept`);
+};
+
+export const respondToQuotationCompletion = async (quotationId: string,payload: { action: "ACCEPT" | "REJECT"; reason?: string }): Promise<void> => {
+    await axiosInstance.post<void>(`/customer/quotations/${quotationId}/respond-completion`, payload);
 };

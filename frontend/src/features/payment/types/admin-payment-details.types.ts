@@ -4,6 +4,7 @@ export interface AdminPaymentDetails {
     paidAt: string;
     quotationCode: string;
     proposalCode: string;
+    proposalStatus: string;
     customerId: string;
     enterpriseId: string;
     financials: {

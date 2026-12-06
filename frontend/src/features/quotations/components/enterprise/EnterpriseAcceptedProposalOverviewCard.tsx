@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { MessageCircleMore, Check, Clock, User, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { MessageCircleMore, Check, Clock, Loader2, User, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { toast } from "react-toastify";
+import { handleApiError } from "../../../../utils/errorHandler";
+import { requestProposalCompletion } from "../../services/enterprise-quotation.service";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import { EnterpriseAcceptedProposalQuotationDrawer } from "./EnterpriseAcceptedProposalQuotationDrawer";
 import { formatDate } from "../../../../utils/dateFormatter";
@@ -8,17 +11,23 @@ import type { EnterpriseAcceptedProposalDetails } from "../../types/enterprise-a
 
 interface EnterpriseAcceptedProposalOverviewCardProps {
   proposal: EnterpriseAcceptedProposalDetails;
+  onRefresh?: () => void;
 }
 
-export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcceptedProposalOverviewCardProps) {
+export function EnterpriseAcceptedProposalOverviewCard({
+  proposal,
+  onRefresh,
+}: EnterpriseAcceptedProposalOverviewCardProps) {
   const navigate = useNavigate();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [requestingCompletion, setRequestingCompletion] = useState(false);
 
   const isAccepted = proposal.status === "ACCEPTED";
   const isPaid = proposal.status === "PAID";
   const isCompleted = proposal.status === "COMPLETED";
 
-  const targetProgress = isCompleted ? 100 : isPaid ? 50 : isAccepted ? 16.5 : 0;
+  const isPayoutReleased = proposal.enterprisePayoutAmount > 0;
+  const targetProgress = isPayoutReleased ? 100 : isCompleted ? 83.5 : isPaid ? 50 : isAccepted ? 16.5 : 0;
   const [progressWidth, setProgressWidth] = useState(0);
 
   useEffect(() => {
@@ -46,20 +55,20 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
       isDone: isPaid || isCompleted,
     },
     {
-      title: "Deal Fulfillment",
-      mobileTitle: "Fulfillment",
-      subtitle: isCompleted
-        ? "Deal fulfilled"
-        : isPaid
-        ? "Ready for fulfillment"
-        : "Pending payment",
+      title: "Completed",
+      mobileTitle: "Completed",
+      subtitle: proposal.completedAt ? formatDate(proposal.completedAt) : "Customer confirmation",
       isDone: isCompleted,
     },
     {
-      title: "Completed",
-      mobileTitle: "Completed",
-      subtitle: proposal.completedAt ? formatDate(proposal.completedAt) : "Deal closure",
-      isDone: isCompleted,
+      title: "Admin Payout",
+      mobileTitle: "Payout",
+      subtitle: isPayoutReleased
+        ? "Payout released by admin"
+        : isCompleted
+        ? "Awaiting admin payout"
+        : "Pending completion",
+      isDone: isPayoutReleased,
     },
   ];
 
@@ -67,14 +76,24 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
     navigate(`/enterprise/chat?targetId=${proposal.customerId}`);
   };
 
+  const handleRequestCompletion = async () => {
+    try {
+      setRequestingCompletion(true);
+      await requestProposalCompletion(proposal.id);
+      toast.success("Completion request sent to customer");
+      onRefresh?.();
+    } catch (error) {
+      handleApiError(error, "Failed to request completion");
+    } finally {
+      setRequestingCompletion(false);
+    }
+  };
+
   return (
     <>
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-6">
       <div className="pb-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1 min-w-0">
-          <span className="text-[11px] sm:text-xs font-bold text-[#204066] uppercase tracking-wider block">
-            Accepted Proposal Overview
-          </span>
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#0e2238] tracking-tight m-0 break-words">
               {proposal.productName}
@@ -112,13 +131,44 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
             <MessageCircleMore size={13.5} className="text-[#2b6cb0]" />
             <span>Chat with Customer</span>
           </button>
+
+          {isPaid && !isCompleted && (
+            proposal.completionRequestedAt ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl">
+                <Clock size={13.5} />
+                <span>Awaiting Customer Confirmation</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={requestingCompletion}
+                onClick={handleRequestCompletion}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#244673] hover:bg-[#1d395e] disabled:opacity-60 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+              >
+                {requestingCompletion ? <Loader2 size={13.5} className="animate-spin" /> : <CheckCircle2 size={13.5} />}
+                <span>{requestingCompletion ? "Requesting..." : "Mark as Completed"}</span>
+              </button>
+            )
+          )}
         </div>
       </div>
+
+      {proposal.completionRejectedReason && !proposal.completionRequestedAt && !isCompleted && (
+        <div className="p-4 rounded-xl border bg-rose-50/70 border-rose-200/80 text-rose-900 flex items-start gap-3">
+          <Clock size={18} className="shrink-0 mt-0.5 text-rose-600" />
+          <div className="space-y-0.5">
+            <p className="text-xs sm:text-sm font-bold m-0">Completion Request Rejected by Customer</p>
+            <p className="text-xs opacity-90 m-0 leading-relaxed">{proposal.completionRejectedReason}</p>
+          </div>
+        </div>
+      )}
 
       <div
         className={`p-4 rounded-xl border flex items-start gap-3 ${
           isCompleted
             ? "bg-teal-50/70 border-teal-200/80 text-teal-900"
+            : isPayoutReleased
+            ? "bg-emerald-50/70 border-emerald-200/80 text-emerald-900"
             : isPaid
             ? "bg-indigo-50/70 border-indigo-200/80 text-indigo-900"
             : "bg-emerald-50/70 border-emerald-200/80 text-emerald-900"
@@ -129,6 +179,8 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
           <p className="text-xs sm:text-sm font-bold m-0">
             {isCompleted
               ? "Deal Completed & Settled"
+              : isPayoutReleased
+              ? "Payout Released by Administration"
               : isPaid
               ? "Payment Received by Administration"
               : "Proposal Accepted — Awaiting Customer Payment"}
@@ -136,8 +188,10 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
           <p className="text-xs opacity-90 m-0 leading-relaxed">
             {isCompleted
               ? "This deal has been completed and the administration has transferred the payout to your enterprise bank account."
+              : isPayoutReleased
+              ? "The administration has transferred the payout to your enterprise bank account."
               : isPaid
-              ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account once verified."
+              ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account after customer confirmation.."
               : "Your proposal won this quotation! Once the customer completes payment to the platform, you will be notified to proceed with the deal."}
           </p>
         </div>

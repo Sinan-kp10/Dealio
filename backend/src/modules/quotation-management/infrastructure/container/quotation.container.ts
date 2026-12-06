@@ -11,7 +11,9 @@ import { GetCustomerQuotationDetailsUseCase } from "../../application/use-cases/
 import { EnterpriseQuotationController } from "../../presentation/controllers/enterprise/enterprise-quotation.controller";
 import { GetAcceptedProposalsUseCase } from "../../application/use-cases/enterprise/get-accepted-proposal.use-case";
 import { GetAcceptedProposalDetailsUseCase } from "../../application/use-cases/enterprise/get-accepted-proposal-details.use-case";
+import { RequestProposalCompletionUseCase } from "../../application/use-cases/enterprise/request-proposal-completion.use-case";
 import { GetAcceptedProposalQuotationDetailsUseCase } from "../../application/use-cases/enterprise/get-accepted-proposal-quotation-details.use-case";
+import { RespondQuotationCompletionUseCase } from "../../application/use-cases/customer/respond-quotation-completion.use-case";
 import { EnterpriseAcceptedProposalController } from "../../presentation/controllers/enterprise/enterprise-accepted-proposal.controller";
 import { PrismaQuotationRequestRepository } from "../repositories/customer/prisma-quotation-request.repository";
 import { PrismaEnterpriseQuotationRepository } from "../repositories/enterprise/prisma-enterprise-quotation.respository";
@@ -23,13 +25,15 @@ const getQuotationRequestsUseCase = new GetQuotationRequestsUseCase(quotationReq
 const getQuotationRequestDetailsUseCase = new GetQuotationRequestDetailsUseCase(quotationRequestRepository);
 const cancelQuotationRequestUseCase = new CancelQuotationRequestUseCase(quotationRequestRepository);
 const getRecentQuotationRequestsUseCase = new GetRecentQuotationRequestsUseCase(quotationRequestRepository);
+const respondQuotationCompletionUseCase = new RespondQuotationCompletionUseCase(quotationRequestRepository, notificationService);
 
 export const quotationRequestController = new QuotationRequestController(
     createQuotationRequestUseCase,
     getQuotationRequestsUseCase,
     getQuotationRequestDetailsUseCase,
     cancelQuotationRequestUseCase,
-    getRecentQuotationRequestsUseCase
+    getRecentQuotationRequestsUseCase,
+    respondQuotationCompletionUseCase
 );
 
 const enterpriseQuotationRepository = new PrismaEnterpriseQuotationRepository();
@@ -47,9 +51,14 @@ const enterpriseAcceptedProposalRepository = new PrismaEnterpriseAcceptedProposa
 const getAcceptedProposalsUseCase = new GetAcceptedProposalsUseCase(enterpriseAcceptedProposalRepository);
 const getAcceptedProposalDetailsUseCase = new GetAcceptedProposalDetailsUseCase(enterpriseAcceptedProposalRepository);
 const getAcceptedProposalQuotationDetailsUseCase = new GetAcceptedProposalQuotationDetailsUseCase(enterpriseAcceptedProposalRepository);
+const requestProposalCompletionUseCase = new RequestProposalCompletionUseCase(
+    enterpriseAcceptedProposalRepository,
+    notificationService
+);
 
 export const enterpriseAcceptedProposalController = new EnterpriseAcceptedProposalController(
     getAcceptedProposalsUseCase,
     getAcceptedProposalDetailsUseCase,
-    getAcceptedProposalQuotationDetailsUseCase
+    getAcceptedProposalQuotationDetailsUseCase,
+    requestProposalCompletionUseCase
 );

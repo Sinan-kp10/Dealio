@@ -9,4 +9,6 @@ export interface IQuotationRequestRepository extends IBaseRepository<{id : strin
     findQuotationRequestDetails(quoationId: string): Promise<QuotationRequestDetailsDto | null>;
     cancelQuotationRequest(quoationId : string) : Promise<void>
     recentQuotationRequests(userId: string): Promise<QuotationRequestListItemDto[]>;
+    acceptCompletion(quotationId: string, proposalId: string): Promise<void>;
+    rejectCompletion(proposalId: string, reason?: string): Promise<void>;
 }

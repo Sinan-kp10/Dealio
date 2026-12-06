@@ -8,4 +8,5 @@ export interface IEnterpriseAcceptedProposalRepository extends IBaseRepository<{
   findAcceptedProposals(enterpriseId: string,filter: EnterpriseAcceptedProposalListFiltersDto): Promise<PaginatedEnterpriseAcceptedProposalsDto>;
   findAcceptedProposalDetails(enterpriseId: string,proposalId: string): Promise<EnterpriseAcceptedProposalDetailsDto | null>;
   findAcceptedProposalQuotationDetails(enterpriseId: string, proposalId: string): Promise<EnterpriseAcceptedProposalQuotationDetailsDto | null>;
+  requestCompletion(enterpriseId: string, proposalId: string): Promise<void>;
 }

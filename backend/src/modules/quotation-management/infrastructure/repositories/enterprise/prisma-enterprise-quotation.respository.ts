@@ -31,7 +31,16 @@ export class PrismaEnterpriseQuotationRepository implements IEnterpriseQuotation
     const where: Prisma.enterprise_quotation_requestsWhereInput = {
       enterprise_id: enterpriseId,
       ...(status && status !== "ALL" ? { status } : {}),
-      ...(search ? { quotation: { product_name: { contains: search, mode: "insensitive" } } } : {}),
+      ...(search
+        ? {
+            quotation: {
+              OR: [
+                { product_name: { contains: search, mode: "insensitive" } },
+                { quotation_code: { contains: search, mode: "insensitive" } },
+              ],
+            },
+          }
+        : {}),
     };
 
     const [records, total] = await Promise.all([

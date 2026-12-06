@@ -38,9 +38,10 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
       status: status && status !== "ALL" ? status : { in: ACCEPTED_STATUSES },
       ...(trimmedSearch
         ? {
-            quotation: {
-              product_name: { contains: trimmedSearch, mode: "insensitive" },
-            },
+            OR: [
+              { item_name: { contains: trimmedSearch, mode: "insensitive" } },
+              { proposal_code: { contains: trimmedSearch, mode: "insensitive" } },
+            ],
           }
         : {}),
     };
@@ -91,5 +92,18 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
     });
 
     return record ? EnterpriseAcceptedProposalQuotationDetailsMapper.toDto(record) : null;
+  };
+
+  requestCompletion = async (enterpriseId: string, proposalId: string): Promise<void> => {
+    await prisma.proposals.updateMany({
+      where: {
+        id: proposalId,
+        enterprise_id: enterpriseId,
+      },
+      data: {
+        completion_requested_at: new Date(),
+        completion_rejected_reason: null,
+      },
+    });
   };
 }
