@@ -47,6 +47,7 @@ export default function AdminPaymentDetailsPage() {
     }
 
     const isPaid = payment.payout.status === "PAID";
+    const isDealCompleted = payment.proposalStatus === "COMPLETED";
     const netPayableFormatted = formatINR(payment.financials.enterprisePayable);
 
     return (
@@ -61,7 +62,7 @@ export default function AdminPaymentDetailsPage() {
                     <span>Back to Payments</span>
                 </button>
 
-                {!isPaid && (
+                {!isPaid && isDealCompleted && (
                     <button
                         type="button"
                         onClick={() => setRecordModalOpen(true)}
@@ -387,18 +388,22 @@ export default function AdminPaymentDetailsPage() {
                                     <Clock size={18} />
                                 </div>
                                 <h3 className="text-sm font-bold text-[#0e2238]">
-                                    No Payout Disbursed Yet
+                                    {isDealCompleted ? "No Payout Disbursed Yet" : "Payout Not Eligible Yet"}
                                 </h3>
                                 <p className="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed">
-                                    Funds of {netPayableFormatted} are currently eligible for payout to {payment.enterpriseBank.accountHolderName}. Once transferred externally, record the payout to log the transaction UTR evidence.
+                                    {isDealCompleted
+                                        ? `Funds of ${netPayableFormatted} are currently eligible for payout to ${payment.enterpriseBank.accountHolderName}. Once transferred externally, record the payout to log the transaction UTR evidence.`
+                                        : "Payout can only be recorded after the customer confirms deal completion."}
                                 </p>
-                                <button
-                                    type="button"
-                                    onClick={() => setRecordModalOpen(true)}
-                                    className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#244673] hover:bg-[#1d395e] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                                >
-                                    Record Payout Now
-                                </button>
+                                {isDealCompleted && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setRecordModalOpen(true)}
+                                        className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#244673] hover:bg-[#1d395e] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                                    >
+                                        Record Payout Now
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>

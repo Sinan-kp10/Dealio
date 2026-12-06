@@ -19,7 +19,7 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
   const isCompleted = proposal.status === "COMPLETED";
 
   const isPayoutReleased = proposal.enterprisePayoutAmount > 0;
-  const targetProgress = isCompleted ? 100 : isPayoutReleased ? 83.5 : isPaid ? 50 : isAccepted ? 16.5 : 0;
+  const targetProgress = isPayoutReleased ? 100 : isCompleted ? 83.5 : isPaid ? 50 : isAccepted ? 16.5 : 0;
   const [progressWidth, setProgressWidth] = useState(0);
 
   useEffect(() => {
@@ -47,20 +47,20 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
       isDone: isPaid || isCompleted,
     },
     {
-      title: "Admin Payout",
-      mobileTitle: "Payout",
-      subtitle: isPayoutReleased || isCompleted
-        ? "Payout released by admin"
-        : isPaid
-        ? "Awaiting admin payout"
-        : "Pending customer payment",
-      isDone: isPayoutReleased || isCompleted,
-    },
-    {
       title: "Completed",
       mobileTitle: "Completed",
-      subtitle: proposal.completedAt ? formatDate(proposal.completedAt) : "Deal closure",
+      subtitle: proposal.completedAt ? formatDate(proposal.completedAt) : "Customer confirmation",
       isDone: isCompleted,
+    },
+    {
+      title: "Admin Payout",
+      mobileTitle: "Payout",
+      subtitle: isPayoutReleased
+        ? "Payout released by admin"
+        : isCompleted
+        ? "Awaiting admin payout"
+        : "Pending completion",
+      isDone: isPayoutReleased,
     },
   ];
 
@@ -141,7 +141,7 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
               : isPayoutReleased
               ? "The administration has transferred the payout to your enterprise bank account."
               : isPaid
-              ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account once verified."
+              ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account after customer confirmation.."
               : "Your proposal won this quotation! Once the customer completes payment to the platform, you will be notified to proceed with the deal."}
           </p>
         </div>
