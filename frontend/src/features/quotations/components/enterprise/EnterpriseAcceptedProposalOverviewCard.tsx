@@ -177,21 +177,21 @@ export function EnterpriseAcceptedProposalOverviewCard({
         <CheckCircle2 size={18} className="shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <p className="text-xs sm:text-sm font-bold m-0">
-            {isCompleted
+            {isPayoutReleased
               ? "Deal Completed & Settled"
-              : isPayoutReleased
-              ? "Payout Released by Administration"
+              : isCompleted
+              ? "Deal Completed — Payout Pending"
               : isPaid
               ? "Payment Received by Administration"
               : "Proposal Accepted — Awaiting Customer Payment"}
           </p>
           <p className="text-xs opacity-90 m-0 leading-relaxed">
-            {isCompleted
-              ? "This deal has been completed and the administration has transferred the payout to your enterprise bank account."
-              : isPayoutReleased
-              ? "The administration has transferred the payout to your enterprise bank account."
+            {isPayoutReleased
+              ? "This deal is completed and the administration has transferred the payout to your enterprise bank account."
+              : isCompleted
+              ? "Customer has confirmed deal completion. The administration will transfer the payout to your enterprise bank account within 3 business days."
               : isPaid
-              ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account after customer confirmation.."
+              ? "Customer payment has been received by the administration and will be transferred to your enterprise bank account within 3 business days after customer confirmation."
               : "Your proposal won this quotation! Once the customer completes payment to the platform, you will be notified to proceed with the deal."}
           </p>
         </div>

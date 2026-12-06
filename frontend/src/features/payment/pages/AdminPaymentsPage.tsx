@@ -406,12 +406,21 @@ export default function AdminPaymentsPage() {
 
                             <td className="py-4 px-6 whitespace-nowrap">
                                 <span
-                                    className={`text-xs sm:text-sm font-semibold ${
+                                    className={`block text-xs sm:text-sm font-semibold ${
                                         isPaid ? "text-emerald-600" : "text-amber-600"
                                     }`}
                                 >
                                     {isPaid ? "Paid" : "Pending"}
                                 </span>
+                                {!isPaid && (
+                                    <span
+                                        className={`block text-[11px] font-medium mt-0.5 ${
+                                            payment.isPayoutEligible ? "text-emerald-600" : "text-slate-400"
+                                        }`}
+                                    >
+                                        {payment.isPayoutEligible ? "Eligible" : "Not Eligible"}
+                                    </span>
+                                )}
                             </td>
 
                             <td className="py-4 px-6 text-center whitespace-nowrap">
