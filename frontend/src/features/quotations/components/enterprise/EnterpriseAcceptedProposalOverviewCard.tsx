@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { MessageCircleMore, Check, Clock, User, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { MessageCircleMore, Check, Clock, Loader2, User, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { toast } from "react-toastify";
+import { handleApiError } from "../../../../utils/errorHandler";
+import { requestProposalCompletion } from "../../services/enterprise-quotation.service";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import { EnterpriseAcceptedProposalQuotationDrawer } from "./EnterpriseAcceptedProposalQuotationDrawer";
 import { formatDate } from "../../../../utils/dateFormatter";
@@ -8,11 +11,16 @@ import type { EnterpriseAcceptedProposalDetails } from "../../types/enterprise-a
 
 interface EnterpriseAcceptedProposalOverviewCardProps {
   proposal: EnterpriseAcceptedProposalDetails;
+  onRefresh?: () => void;
 }
 
-export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcceptedProposalOverviewCardProps) {
+export function EnterpriseAcceptedProposalOverviewCard({
+  proposal,
+  onRefresh,
+}: EnterpriseAcceptedProposalOverviewCardProps) {
   const navigate = useNavigate();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [requestingCompletion, setRequestingCompletion] = useState(false);
 
   const isAccepted = proposal.status === "ACCEPTED";
   const isPaid = proposal.status === "PAID";
@@ -68,6 +76,19 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
     navigate(`/enterprise/chat?targetId=${proposal.customerId}`);
   };
 
+  const handleRequestCompletion = async () => {
+    try {
+      setRequestingCompletion(true);
+      await requestProposalCompletion(proposal.id);
+      toast.success("Completion request sent to customer");
+      onRefresh?.();
+    } catch (error) {
+      handleApiError(error, "Failed to request completion");
+    } finally {
+      setRequestingCompletion(false);
+    }
+  };
+
   return (
     <>
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-6">
@@ -110,8 +131,37 @@ export function EnterpriseAcceptedProposalOverviewCard({proposal}: EnterpriseAcc
             <MessageCircleMore size={13.5} className="text-[#2b6cb0]" />
             <span>Chat with Customer</span>
           </button>
+
+          {isPaid && !isCompleted && (
+            proposal.completionRequestedAt ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl">
+                <Clock size={13.5} />
+                <span>Awaiting Customer Confirmation</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={requestingCompletion}
+                onClick={handleRequestCompletion}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#244673] hover:bg-[#1d395e] disabled:opacity-60 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+              >
+                {requestingCompletion ? <Loader2 size={13.5} className="animate-spin" /> : <CheckCircle2 size={13.5} />}
+                <span>{requestingCompletion ? "Requesting..." : "Mark as Completed"}</span>
+              </button>
+            )
+          )}
         </div>
       </div>
+
+      {proposal.completionRejectedReason && !proposal.completionRequestedAt && !isCompleted && (
+        <div className="p-4 rounded-xl border bg-rose-50/70 border-rose-200/80 text-rose-900 flex items-start gap-3">
+          <Clock size={18} className="shrink-0 mt-0.5 text-rose-600" />
+          <div className="space-y-0.5">
+            <p className="text-xs sm:text-sm font-bold m-0">Completion Request Rejected by Customer</p>
+            <p className="text-xs opacity-90 m-0 leading-relaxed">{proposal.completionRejectedReason}</p>
+          </div>
+        </div>
+      )}
 
       <div
         className={`p-4 rounded-xl border flex items-start gap-3 ${
