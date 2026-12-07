@@ -22,6 +22,7 @@ export interface AdminPaymentListItem {
     platformRevenue: number;
     commissionRate: number;
     payoutStatus: AdminPayoutFilterStatus;
+    isPayoutEligible: boolean;
     createdAt: string;
 }
 

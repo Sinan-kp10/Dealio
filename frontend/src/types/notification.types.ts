@@ -10,7 +10,8 @@ export type NotificationType =
   | "COMMISSION_RATE_UPDATED"
   | "COMPLETION_REQUESTED"
   | "DEAL_COMPLETED"
-  | "COMPLETION_REJECTED";
+  | "COMPLETION_REJECTED"
+  | "PAYOUT_RELEASED"
 
 export interface NotificationItem {
   id: string;

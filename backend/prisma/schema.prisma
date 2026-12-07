@@ -258,6 +258,7 @@ enum notification_type {
   COMPLETION_REQUESTED
   DEAL_COMPLETED
   COMPLETION_REJECTED
+  PAYOUT_RELEASED
 }
 
 model notifications {

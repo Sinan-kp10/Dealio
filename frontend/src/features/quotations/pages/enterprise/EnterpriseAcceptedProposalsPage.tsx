@@ -104,7 +104,7 @@ export function EnterpriseAcceptedProposalsPage() {
             type="search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search by product name..."
+            placeholder="Search by product name or quotation code..."
             aria-label="Search accepted requests"
             className="w-full h-10 pl-10 pr-3.5 bg-white border border-slate-200/90 rounded-lg text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#355982]/20 focus:border-[#355982] shadow-xs transition-colors [&::-webkit-search-cancel-button]:cursor-pointer"
           />

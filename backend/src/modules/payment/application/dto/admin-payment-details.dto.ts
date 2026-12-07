@@ -7,6 +7,7 @@ export interface AdminPaymentDetailsResponseDto {
     proposalStatus: string;
     customerId: string;
     enterpriseId: string;
+    enterpriseUserId: string | null;
     financials: {
         amountReceived: number;
         commissionRate: number;

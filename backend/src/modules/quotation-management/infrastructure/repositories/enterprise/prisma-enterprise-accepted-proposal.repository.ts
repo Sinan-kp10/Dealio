@@ -39,8 +39,8 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
       ...(trimmedSearch
         ? {
             OR: [
-              { item_name: { contains: trimmedSearch, mode: "insensitive" } },
-              { proposal_code: { contains: trimmedSearch, mode: "insensitive" } },
+              { quotation: { product_name: { contains: trimmedSearch, mode: "insensitive" } } },
+              { quotation: { quotation_code: { contains: trimmedSearch, mode: "insensitive" } } },
             ],
           }
         : {}),

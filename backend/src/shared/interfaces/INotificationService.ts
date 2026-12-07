@@ -11,6 +11,7 @@ export type NotificationType =
     | "COMPLETION_REQUESTED"
     | "DEAL_COMPLETED"
     | "COMPLETION_REJECTED"
+    | "PAYOUT_RELEASED";
 
 export interface SendNotification {
     userId: string;

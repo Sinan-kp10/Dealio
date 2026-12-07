@@ -1,5 +1,6 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { BadRequestError, NotFoundError } from "../../../../shared/errors/app-error";
+import { INotificationService } from "../../../../shared/interfaces/INotificationService";
 import { IStorageService } from "../../../../shared/interfaces/IStorageService";
 import { IAdminPaymentRepository } from "../../domain/repositories/admin-payment.repository";
 import { RecordPayoutDto } from "../dto/record-payout.dto";
@@ -7,7 +8,8 @@ import { RecordPayoutDto } from "../dto/record-payout.dto";
 export class RecordPayoutUseCase implements IUseCase<RecordPayoutDto, void> {
     constructor(
         private readonly adminPaymentRepository: IAdminPaymentRepository,
-        private readonly storageService: IStorageService
+        private readonly storageService: IStorageService,
+        private readonly notificationService: INotificationService
     ) {}
 
     execute = async (input: RecordPayoutDto): Promise<void> => {
@@ -42,5 +44,18 @@ export class RecordPayoutUseCase implements IUseCase<RecordPayoutDto, void> {
             paidAt: input.paidAt,
             receiptKey,
         });
+
+        if (payment.enterpriseUserId) {
+            try {
+                await this.notificationService.send({
+                    userId: payment.enterpriseUserId,
+                    type: "PAYOUT_RELEASED",
+                    title: "Payout Released",
+                    message: `Admin released ₹${payment.financials.enterprisePayable} for proposal ${payment.proposalCode}.`,
+                });
+            } catch (error) {
+                console.error("Failed to send payout released notification:", error);
+            }
+        }
     };
 }
