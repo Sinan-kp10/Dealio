@@ -1,6 +1,7 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import {EnterpriseFinancialOverviewQueryDto,EnterpriseFinancialOverviewResponseDto} from "../../application/dto/enterprise-financial-overview.dto";
+import { EnterpriseExportPdfQueryDto } from "../../application/dto/enterprise-export-pdf.dto";
+import { EnterpriseFinancialOverviewItemDto, EnterpriseFinancialOverviewQueryDto, EnterpriseFinancialOverviewResponseDto } from "../../application/dto/enterprise-financial-overview.dto";
 import { IEnterprisePaymentRepository } from "../../domain/repositories/enterprise-payment.repository";
 import { EnterprisePaymentMapper, enterprisePaymentSelect } from "../mappers/enterprise-payment.mapper";
 
@@ -13,7 +14,7 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
         return user?.enterprise_id ?? null;
     };
 
-    private buildWhere = (enterpriseId: string,query: EnterpriseFinancialOverviewQueryDto): Prisma.enterprise_payoutsWhereInput => {
+    private buildWhere = (enterpriseId: string, query: EnterpriseExportPdfQueryDto): Prisma.enterprise_payoutsWhereInput => {
         const searchTerm = query.search?.trim();
 
         return {
@@ -85,5 +86,16 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
                 totalPages: Math.max(1, Math.ceil(total / limit)),
             },
         };
+    };
+
+    findFinancialOverviewForExport = async (enterpriseId: string, query: EnterpriseExportPdfQueryDto): Promise<EnterpriseFinancialOverviewItemDto[]> => {
+        const where = this.buildWhere(enterpriseId, query);
+        const records = await prisma.enterprise_payouts.findMany({
+            where,
+            select: enterprisePaymentSelect,
+            orderBy: { created_at: "desc" },
+        });
+
+        return records.map(EnterprisePaymentMapper.toDto);
     };
 }

@@ -10,6 +10,7 @@ const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("ENTERPRISE_MANAGER"));
 
-router.get("/financial-overview",validateRequest(getEnterpriseFinancialOverviewSchema, "query"),enterprisePaymentController.getFinancialOverview);
+router.get("/financial-overview", validateRequest(getEnterpriseFinancialOverviewSchema, "query"), enterprisePaymentController.getFinancialOverview);
+router.get("/financial-overview/export-pdf", validateRequest(getEnterpriseFinancialOverviewSchema, "query"), enterprisePaymentController.exportFinancialOverviewPdf);
 
 export default router;

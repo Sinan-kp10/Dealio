@@ -22,6 +22,7 @@ import { PrismaAdminPaymentRepository } from "../repositories/prisma-admin-payme
 import { PrismaEnterprisePaymentRepository } from "../repositories/prisma-enterprise-payment.repository";
 import { PrismaPaymentRepository } from "../repositories/prisma-payment.repository";
 import { GetEnterpriseFinancialOverviewUseCase } from "../../application/use-cases/get-enterprise-financial-overview.use-case";
+import { ExportEnterpriseFinancialPdfUseCase } from "../../application/use-cases/export-enterprise-financial-pdf.use-case";
 
 const paymentRepository = new PrismaPaymentRepository();
 const adminPaymentRepository = new PrismaAdminPaymentRepository();
@@ -79,5 +80,6 @@ export const adminPaymentController = new AdminPaymentController(
 );
 
 const getEnterpriseFinancialOverviewUseCase = new GetEnterpriseFinancialOverviewUseCase(enterprisePaymentRepository);
+const exportEnterpriseFinancialPdfUseCase = new ExportEnterpriseFinancialPdfUseCase(enterprisePaymentRepository, pdfService);
 
-export const enterprisePaymentController = new EnterprisePaymentController(getEnterpriseFinancialOverviewUseCase);
+export const enterprisePaymentController = new EnterprisePaymentController(getEnterpriseFinancialOverviewUseCase, exportEnterpriseFinancialPdfUseCase);
