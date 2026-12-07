@@ -1,22 +1,24 @@
-import {Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,} from "recharts";
-import { Loader2 } from "lucide-react";
-import { Select } from "../../../../components/common/select/Select";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { IndianRupee, Loader2 } from "lucide-react";
 import { formatINR } from "../../../payment/utils/formatCurrency";
 import type { EnterpriseMonthlyRevenue } from "../../types/enterprise-dashboard.types";
 
 interface EnterpriseMonthlyRevenueChartProps {
   monthlyRevenue: EnterpriseMonthlyRevenue[];
-  availableYears: number[];
   selectedYear: string;
-  onYearChange: (year: string) => void;
   loading: boolean;
 }
 
-export function EnterpriseMonthlyRevenueChart({monthlyRevenue,availableYears,selectedYear,onYearChange,loading,}: EnterpriseMonthlyRevenueChartProps) {
-  const yearOptions = availableYears.map((y) => ({
-    label: String(y),
-    value: String(y),
-  }));
+export function EnterpriseMonthlyRevenueChart({monthlyRevenue,selectedYear,loading,}: EnterpriseMonthlyRevenueChartProps) {
+  const displayYear = selectedYear === "ALL" ? String(new Date().getFullYear()) : selectedYear;
 
   const hasRevenueData = monthlyRevenue.some((d) => d.proposalAmount > 0 || d.customerPaid > 0);
 
@@ -32,25 +34,15 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,availableYears,sel
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:flex items-center gap-3 text-xs font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#244673]" />
-              Proposal Amount
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              Customer Paid
-            </span>
-          </div>
-
-          <div className="w-28">
-            <Select
-              value={selectedYear}
-              onChange={onYearChange}
-              options={yearOptions}
-            />
-          </div>
+        <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#244673]" />
+            Proposal Amount
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+            Customer Paid
+          </span>
         </div>
       </div>
 
@@ -61,8 +53,11 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,availableYears,sel
           </div>
         ) : !hasRevenueData ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
+              <IndianRupee size={20} />
+            </div>
             <p className="text-sm font-semibold text-[#0F1D2F]">
-              No revenue generated in {selectedYear}
+              No revenue generated in {displayYear}
             </p>
             <p className="text-xs text-slate-400 mt-1">
               Proposal amounts and customer payments will appear here once deals are active.
@@ -70,10 +65,20 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,availableYears,sel
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart
+            <AreaChart
               data={monthlyRevenue}
-              margin={{ top: 10, right: 8, left: -8, bottom: 0 }}
+              margin={{ top: 10, right: 12, left: -8, bottom: 0 }}
             >
+              <defs>
+                <linearGradient id="entProposalGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#244673" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="#244673" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="entPaidGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                </linearGradient>
+              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
               <XAxis
                 dataKey="month"
@@ -88,7 +93,6 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,availableYears,sel
                 tickFormatter={(val) => `₹${Math.round(val / 1000)}k`}
               />
               <Tooltip
-                cursor={{ fill: "#F1F5F9" }}
                 formatter={(value) => formatINR(Number(value ?? 0))}
                 contentStyle={{
                   borderRadius: "12px",
@@ -97,21 +101,23 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,availableYears,sel
                   fontSize: "12px",
                 }}
               />
-              <Bar
+              <Area
+                type="monotone"
                 dataKey="proposalAmount"
                 name="Proposal Amount"
-                fill="#244673"
-                radius={[5, 5, 0, 0]}
-                maxBarSize={18}
+                stroke="#244673"
+                strokeWidth={2.5}
+                fill="url(#entProposalGrad)"
               />
-              <Bar
+              <Area
+                type="monotone"
                 dataKey="customerPaid"
                 name="Customer Paid"
-                fill="#10B981"
-                radius={[5, 5, 0, 0]}
-                maxBarSize={18}
+                stroke="#10B981"
+                strokeWidth={2.5}
+                fill="url(#entPaidGrad)"
               />
-            </BarChart>
+            </AreaChart>
           </ResponsiveContainer>
         )}
       </div>
