@@ -2,5 +2,5 @@ import { EnterpriseDashboardRawDataDto } from "../../application/dto/enterprise-
 
 export interface IEnterpriseDashboardRepository {
     findEnterpriseIdByUserId(userId: string): Promise<string | null>;
-    findDashboardData(enterpriseId: string, year: number): Promise<EnterpriseDashboardRawDataDto>;
+    findDashboardData(enterpriseId: string, year?: number): Promise<EnterpriseDashboardRawDataDto>;
 }

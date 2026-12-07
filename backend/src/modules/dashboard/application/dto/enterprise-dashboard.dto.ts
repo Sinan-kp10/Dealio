@@ -40,13 +40,14 @@ export interface EnterpriseDashboardResponseDto {
 }
 
 export interface EnterpriseDashboardRawDataDto {
-    totalRevenue: number;
-    pendingPayouts: number;
-    completedProposals: number;
-    proposalsSubmitted: number;
-    acceptedProposals: number;
-    pendingProposals: number;
-    rejectedProposals: number;
+    payoutGroups: {
+        status: string;
+        amount: number;
+    }[];
+    proposalGroups: {
+        status: string;
+        count: number;
+    }[];
     yearlyProposals: {
         totalAmount: number;
         createdAt: Date;

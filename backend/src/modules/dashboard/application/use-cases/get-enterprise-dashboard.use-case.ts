@@ -15,9 +15,8 @@ export class GetEnterpriseDashboardUseCase implements IUseCase<EnterpriseDashboa
             throw new NotFoundError("Enterprise not found");
         }
 
-        const currentYear = new Date().getUTCFullYear();
-        const year = input.year ?? currentYear;
-        const data = await this.enterpriseDashboardRepository.findDashboardData(enterpriseId, year);
+        const currentYear = new Date().getFullYear();
+        const data = await this.enterpriseDashboardRepository.findDashboardData(enterpriseId, input.year);
 
         const monthlyRevenue: EnterpriseMonthlyRevenueDto[] = MONTHS.map((month) => ({
             month,
@@ -26,7 +25,7 @@ export class GetEnterpriseDashboardUseCase implements IUseCase<EnterpriseDashboa
         }));
 
         for (const proposal of data.yearlyProposals) {
-            const monthIndex = proposal.createdAt.getUTCMonth();
+            const monthIndex = proposal.createdAt.getMonth();
             monthlyRevenue[monthIndex].proposalAmount += proposal.totalAmount;
             monthlyRevenue[monthIndex].customerPaid += proposal.paidAmount;
         }
@@ -37,19 +36,55 @@ export class GetEnterpriseDashboardUseCase implements IUseCase<EnterpriseDashboa
             availableYears.push(y);
         }
 
+        let totalRevenue = 0;
+        let pendingPayouts = 0;
+        for (const group of data.payoutGroups) {
+            totalRevenue += group.amount;
+            if (group.status === "PENDING") {
+                pendingPayouts = group.amount;
+            }
+        }
+
+        let completedProposals = 0;
+        let acceptedProposals = 0;
+        let pendingProposals = 0;
+        let rejectedProposals = 0;
+        let proposalsSubmitted = 0;
+
+        for (const group of data.proposalGroups) {
+            if (group.status !== "WITHDRAWN") {
+                proposalsSubmitted += group.count;
+            }
+            switch (group.status) {
+                case "COMPLETED":
+                    completedProposals = group.count;
+                    break;
+                case "ACCEPTED":
+                case "PAID":
+                    acceptedProposals += group.count;
+                    break;
+                case "PENDING":
+                    pendingProposals = group.count;
+                    break;
+                case "REJECTED":
+                    rejectedProposals = group.count;
+                    break;
+            }
+        }
+
         return {
             summary: {
-                totalRevenue: data.totalRevenue,
-                completedProposals: data.completedProposals,
-                proposalsSubmitted: data.proposalsSubmitted,
-                pendingPayouts: data.pendingPayouts,
+                totalRevenue,
+                completedProposals,
+                proposalsSubmitted,
+                pendingPayouts,
             },
             monthlyRevenue,
             proposalStatus: {
-                completed: data.completedProposals,
-                accepted: data.acceptedProposals,
-                pending: data.pendingProposals,
-                rejected: data.rejectedProposals,
+                completed: completedProposals,
+                accepted: acceptedProposals,
+                pending: pendingProposals,
+                rejected: rejectedProposals,
             },
             openQuotations: data.openQuotations,
             availableYears,

@@ -12,48 +12,30 @@ export class PrismaEnterpriseDashboardRepository implements IEnterpriseDashboard
         return user?.enterprise_id ?? null;
     };
 
-    findDashboardData = async (enterpriseId: string, year: number): Promise<EnterpriseDashboardRawDataDto> => {
-        const startOfYear = new Date(Date.UTC(year, 0, 1, 0, 0, 0));
-        const endOfYear = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999));
+    findDashboardData = async (enterpriseId: string, year?: number): Promise<EnterpriseDashboardRawDataDto> => {
+        const chartYear = year ?? new Date().getFullYear();
+        const startOfChartYear = new Date(chartYear, 0, 1, 0, 0, 0, 0);
+        const endOfChartYear = new Date(chartYear, 11, 31, 23, 59, 59, 999);
 
-        const [
-            totalRevenueAgg,
-            pendingPayoutsAgg,
-            completedProposals,
-            proposalsSubmitted,
-            acceptedProposals,
-            pendingProposals,
-            rejectedProposals,
-            yearlyProposals,
-            openQuotations,
-        ] = await Promise.all([
-            prisma.enterprise_payouts.aggregate({
-                where: { enterprise_id: enterpriseId },
+        const dateFilter = year
+            ? { created_at: { gte: startOfChartYear, lte: endOfChartYear } }
+            : {};
+
+        const [payoutGroups, proposalGroups, yearlyProposals, openQuotations] = await Promise.all([
+            prisma.enterprise_payouts.groupBy({
+                by: ["status"],
+                where: { enterprise_id: enterpriseId, ...dateFilter },
                 _sum: { enterprise_payable: true },
             }),
-            prisma.enterprise_payouts.aggregate({
-                where: { enterprise_id: enterpriseId, status: "PENDING" },
-                _sum: { enterprise_payable: true },
-            }),
-            prisma.proposals.count({
-                where: { enterprise_id: enterpriseId, status: "COMPLETED" },
-            }),
-            prisma.proposals.count({
-                where: { enterprise_id: enterpriseId, status: { not: "WITHDRAWN" } },
-            }),
-            prisma.proposals.count({
-                where: { enterprise_id: enterpriseId, status: { in: ["ACCEPTED", "PAID"] } },
-            }),
-            prisma.proposals.count({
-                where: { enterprise_id: enterpriseId, status: "PENDING" },
-            }),
-            prisma.proposals.count({
-                where: { enterprise_id: enterpriseId, status: "REJECTED" },
+            prisma.proposals.groupBy({
+                by: ["status"],
+                where: { enterprise_id: enterpriseId, ...dateFilter },
+                _count: { _all: true },
             }),
             prisma.proposals.findMany({
                 where: {
                     enterprise_id: enterpriseId,
-                    created_at: { gte: startOfYear, lte: endOfYear },
+                    created_at: { gte: startOfChartYear, lte: endOfChartYear },
                 },
                 select: {
                     total_amount: true,
@@ -76,13 +58,14 @@ export class PrismaEnterpriseDashboardRepository implements IEnterpriseDashboard
         ]);
 
         return {
-            totalRevenue: Number(totalRevenueAgg._sum.enterprise_payable),
-            pendingPayouts: Number(pendingPayoutsAgg._sum.enterprise_payable),
-            completedProposals,
-            proposalsSubmitted,
-            acceptedProposals,
-            pendingProposals,
-            rejectedProposals,
+            payoutGroups: payoutGroups.map((g) => ({
+                status: g.status,
+                amount: Number(g._sum.enterprise_payable ?? 0),
+            })),
+            proposalGroups: proposalGroups.map((g) => ({
+                status: g.status,
+                count: g._count._all,
+            })),
             yearlyProposals: yearlyProposals.map((p) => ({
                 totalAmount: Number(p.total_amount),
                 createdAt: p.created_at,
