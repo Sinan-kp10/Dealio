@@ -1,25 +1,13 @@
 import { useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  Clock,
-  FileDown,
-  IndianRupee,
-  Landmark,
-  Loader2,
-  Search,
-} from "lucide-react";
+import {CheckCircle2,Clock,FileDown,IndianRupee,Landmark,Loader2,Search} from "lucide-react";
 import { Pagination } from "../../../components/common/pagination/Pagination";
 import { Select } from "../../../components/common/select/Select";
 import { Table } from "../../../components/common/table/Table";
 import useDebounce from "../../../hook/useDebounce";
 import { formatDate } from "../../../utils/dateFormatter";
 import { handleApiError } from "../../../utils/errorHandler";
-import { getEnterpriseFinancialOverview } from "../services/enterprise-payment.service";
-import type {
-  EnterpriseFinancialOverviewItem,
-  EnterpriseFinancialOverviewSummary,
-  EnterprisePayoutStatus,
-} from "../types/enterprise-payment.types";
+import { exportEnterpriseFinancialPdf, getEnterpriseFinancialOverview } from "../services/enterprise-payment.service";
+import type {EnterpriseFinancialOverviewItem,EnterpriseFinancialOverviewSummary,EnterprisePayoutStatus,} from "../types/enterprise-payment.types";
 import { formatINR } from "../utils/formatCurrency";
 
 const PAGE_SIZE = 5;
@@ -34,6 +22,7 @@ export default function EnterpriseFinancialOverviewPage() {
   const [items, setItems] = useState<EnterpriseFinancialOverviewItem[]>([]);
   const [summary, setSummary] = useState<EnterpriseFinancialOverviewSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
@@ -86,8 +75,26 @@ export default function EnterpriseFinancialOverviewPage() {
     setCurrentPage(1);
   };
 
-  const handleExportPdf = () => {
-    window.print();
+  const handleExportPdf = async () => {
+    setExportingPdf(true);
+    try {
+      const blob = await exportEnterpriseFinancialPdf({
+        search: debouncedSearch.trim() || undefined,
+        status: statusFilter !== "ALL" ? (statusFilter as EnterprisePayoutStatus) : undefined,
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "financial-report.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      handleApiError(error, "Failed to export financial overview PDF");
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   return (
@@ -105,10 +112,15 @@ export default function EnterpriseFinancialOverviewPage() {
         <button
           type="button"
           onClick={handleExportPdf}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-[#0F1D2F] text-xs sm:text-sm font-semibold shadow-2xs transition-colors cursor-pointer self-start sm:self-auto"
+          disabled={exportingPdf}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-60 border border-slate-200/90 text-[#0F1D2F] text-xs sm:text-sm font-semibold shadow-2xs transition-colors cursor-pointer self-start sm:self-auto"
         >
-          <FileDown size={16} className="text-[#244673]" />
-          <span>Export PDF</span>
+          {exportingPdf ? (
+            <Loader2 size={16} className="animate-spin text-[#244673]" />
+          ) : (
+            <FileDown size={16} className="text-[#244673]" />
+          )}
+          <span>{exportingPdf ? "Exporting..." : "Export PDF"}</span>
         </button>
       </div>
 
