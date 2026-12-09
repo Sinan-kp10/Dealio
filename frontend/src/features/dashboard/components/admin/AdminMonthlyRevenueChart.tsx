@@ -1,5 +1,4 @@
 import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from "recharts";
-import { IndianRupee } from "lucide-react";
 import { formatINR } from "../../../payment/utils/formatCurrency";
 import type { AdminMonthlyRevenue } from "../../types/admin-dashboard.types";
 
@@ -20,15 +19,12 @@ export function AdminMonthlyRevenueChart({monthlyRevenue,selectedYear}: AdminMon
         </h2>
         <p className="text-xs text-slate-400 mt-0.5">
           January to December commission revenue earned
-        </p>
+        </p>z
       </div>
 
       <div className="h-72 w-full [&_*]:focus:outline-none">
         {!hasRevenueData ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
-            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
-              <IndianRupee size={20} />
-            </div>
             <p className="text-sm font-semibold text-[#0F1D2F]">
               No platform revenue in {displayYear}
             </p>
