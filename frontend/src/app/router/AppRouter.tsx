@@ -13,6 +13,8 @@ import NotFoundPage from "../../pages/NotFoundPage";
 import ForbiddenPage from "../../pages/ForbiddenPage";
 import AccountSuspendedPage from "../../pages/AccountSuspendedPage";
 import MaintenancePage from "../../pages/MaintenancePage";
+const PrivacyPolicyPage = lazy(() => import("../../pages/PrivacyPolicyPage"));
+const TermsAndConditionsPage = lazy(() => import("../../pages/TermsAndConditionsPage"));
 import OtpVerificationPage from "../../features/auth/pages/OtpVerificationPage";
 import VerifyPasswordResetOtpPage from "../../features/auth/pages/VerifyPasswordResetOtpPage";
 import CustomerLayout from "../../components/layouts/customer/CustomerLayout";
@@ -124,6 +126,8 @@ export function AppRouter() {
           <Route path="/forbidden" element={<ForbiddenPage />} />
           <Route path="/account-suspended" element={<AccountSuspendedPage />} />
           <Route path="/maintenance" element={<MaintenancePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
           <Route path="/not-found" element={<NotFoundPage />} />
           <Route path="*" element={<NotFoundPage />} />
 
