@@ -15,9 +15,7 @@ interface AdminTopCategoriesCardProps {
   topCategories: AdminTopCategory[];
 }
 
-export function AdminTopCategoriesCard({
-  topCategories,
-}: AdminTopCategoriesCardProps) {
+export function AdminTopCategoriesCard({topCategories}: AdminTopCategoriesCardProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
