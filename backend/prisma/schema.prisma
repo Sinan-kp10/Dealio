@@ -54,6 +54,7 @@ model users {
   sent_messages       messages[]           @relation("sent_messages")
   payments            payments[]           @relation("customer_payments")
 
+  @@index([role, created_at])
   @@map("users")
 }
 
@@ -82,6 +83,8 @@ model enterprises {
   payments              payments[]
   payouts               enterprise_payouts[]
 
+  @@index([created_at])
+  @@index([kyc_status, bank_status, created_at(sort: Desc)])
   @@map("enterprises")
 }
 
@@ -318,6 +321,7 @@ model quotation_requests {
   @@index([customer_id, status, created_at(sort: Desc)])
   @@index([category_id])
   @@index([subcategory_id])
+  @@index([status, category_id, created_at])
   @@map("quotation_requests")
 }
 
@@ -381,6 +385,8 @@ model proposals {
 
   @@index([quotation_id])
   @@index([enterprise_id])
+  @@index([enterprise_id, status])
+  @@index([enterprise_id, created_at])
   @@map("proposals")
 }
 
@@ -504,6 +510,7 @@ model enterprise_payouts {
   payout_reference   String?       @db.VarChar(100)
   receipt_key        String?       @db.VarChar(255)
   paid_at            DateTime?     @db.Timestamptz
+  created_month      DateTime      @db.Date
   created_at         DateTime      @default(now()) @db.Timestamptz
   updated_at         DateTime      @updatedAt @db.Timestamptz
 
@@ -511,6 +518,8 @@ model enterprise_payouts {
   enterprise enterprises @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
 
   @@index([enterprise_id, created_at(sort: Desc)])
+  @@index([enterprise_id, status])
+  @@index([created_month])
   @@index([status, created_at(sort: Desc)])
   @@map("enterprise_payouts")
 }

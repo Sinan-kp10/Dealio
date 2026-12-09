@@ -90,6 +90,7 @@ export class PrismaPaymentRepository implements IPaymentRepository {
                 },
             });
 
+            const now = new Date();
             await tx.enterprise_payouts.create({
                 data: {
                     payment_id: data.paymentId,
@@ -98,6 +99,7 @@ export class PrismaPaymentRepository implements IPaymentRepository {
                     commission_rate: data.commissionRate,
                     platform_revenue: data.platformRevenue,
                     enterprise_payable: data.enterprisePayable,
+                    created_month: new Date(now.getFullYear(), now.getMonth(), 1),
                 },
             });
 
