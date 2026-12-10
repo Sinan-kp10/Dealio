@@ -50,6 +50,12 @@ export const env = {
     keyId: rawEnv.RAZORPAY_KEY_ID,
     keySecret: rawEnv.RAZORPAY_KEY_SECRET,
   },
+  gemini: {
+    apiKey: rawEnv.GEMINI_API_KEY,
+  },
+  groq: {
+    apiKey: rawEnv.GROQ_API_KEY,
+  },
 } as const;
 
 export type Env = typeof env;

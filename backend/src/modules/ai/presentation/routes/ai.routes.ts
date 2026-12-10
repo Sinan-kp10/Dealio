@@ -1,0 +1,15 @@
+import { Router } from "express";
+import { authMiddleware } from "../../../../app/middlewares/auth.middleware.js";
+import { requireRole } from "../../../../app/middlewares/role.middleware.js";
+import { validateRequest } from "../../../../app/middlewares/validate-request.middleware.js";
+import { aiController } from "../../infrastructure/container.js";
+import { generateChatbotResponseSchema } from "../validator/generate-chatbot-response.schema.js";
+
+const router = Router();
+
+router.use(authMiddleware);
+router.use(requireRole("CUSTOMER", "ENTERPRISE_MANAGER"));
+
+router.post("/chat", validateRequest(generateChatbotResponseSchema, "body"), aiController.generateChatbotResponse);
+
+export default router;
