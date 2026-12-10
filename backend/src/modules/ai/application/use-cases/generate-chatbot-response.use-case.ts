@@ -11,14 +11,13 @@ export class GenerateChatbotResponseUseCase implements IUseCase<GenerateChatbotR
   ) {}
 
   execute = async ({ userId, message }: GenerateChatbotResponseDto): Promise<string> => {
+
+    const conversation = await this.aiConversationRepository.upsertConversation(userId);
+    
+    await this.aiConversationRepository.saveMessage(conversation.id, "USER", message);
+
     const reply = await this.aiProvider.generateResponse(message, DEALIO_ASSISTANT_PROMPT);
 
-    let conversation = await this.aiConversationRepository.findConversationByUserId(userId);
-    if (!conversation) {
-      conversation = await this.aiConversationRepository.createConversation(userId);
-    }
-
-    await this.aiConversationRepository.saveMessage(conversation.id, "USER", message);
     await this.aiConversationRepository.saveMessage(conversation.id, "AI_ASSISTANT", reply);
 
     return reply;

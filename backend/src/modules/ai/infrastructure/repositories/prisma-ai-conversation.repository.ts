@@ -10,9 +10,11 @@ export class PrismaAiConversationRepository implements IAiConversationRepository
     });
   }
 
-  async createConversation(userId: string): Promise<{ id: string }> {
-    return prisma.ai_conversations.create({
-      data: { user_id: userId },
+  async upsertConversation(userId: string): Promise<{ id: string }> {
+    return prisma.ai_conversations.upsert({
+      where: { user_id: userId },
+      update: {},
+      create: { user_id: userId },
       select: { id: true },
     });
   }
