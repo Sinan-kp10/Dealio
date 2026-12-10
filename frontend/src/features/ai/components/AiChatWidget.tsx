@@ -1,14 +1,15 @@
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, X } from "lucide-react";
-import { generateAiResponse } from "../services/ai.service";
+import { ArrowRight, Loader2, X } from "lucide-react";
+import { generateAiResponse, getAiMessages } from "../services/ai.service";
+import type { AiMessageRole } from "../types/ai.types";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 interface ChatMessage {
   id: string;
-  role: "user" | "assistant";
+  role: AiMessageRole;
   content: string;
 }
 
@@ -25,22 +26,72 @@ const ALLOWED_PATHS = new Set([
   "/enterprise/financial-overview",
 ]);
 
-const INITIAL_MESSAGES: ChatMessage[] = [
-  {
-    id: "welcome",
-    role: "assistant",
-    content: "Hi! I'm your Dealio AI Assistant. How can I help you today?",
-  },
-];
-
 export function AiChatWidget() {
   const { pathname } = useLocation();
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [hasLoadedInitial, setHasLoadedInitial] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || hasLoadedInitial) return;
+
+    const loadInitialMessages = async () => {
+      setIsLoadingHistory(true);
+      try {
+        const res = await getAiMessages(undefined, 20);
+        if (res.messages.length > 0) {
+          setMessages(res.messages);
+        }
+        setNextCursor(res.nextCursor);
+        setHasMore(res.hasMore);
+        setHasLoadedInitial(true);
+        requestAnimationFrame(() => {
+          if (messagesContainerRef.current) {
+            messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+          }
+        });
+      } catch {
+        setError("Failed to load chat history.");
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+
+    loadInitialMessages();
+  }, [isOpen, hasLoadedInitial]);
+
+  const handleScroll = async () => {
+    const el = messagesContainerRef.current;
+    if (!el || el.scrollTop > 20 || !hasMore || isLoadingMore || !nextCursor) return;
+
+    const prevScrollHeight = el.scrollHeight;
+    setIsLoadingMore(true);
+    try {
+      const res = await getAiMessages(nextCursor, 20);
+      setMessages((prev) => [...res.messages, ...prev]);
+      setNextCursor(res.nextCursor);
+      setHasMore(res.hasMore);
+      requestAnimationFrame(() => {
+        if (messagesContainerRef.current) {
+          messagesContainerRef.current.scrollTop =
+            messagesContainerRef.current.scrollHeight - prevScrollHeight;
+        }
+      });
+    } catch {
+      setError("Failed to load older messages.");
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   if (!ALLOWED_PATHS.has(pathname)) {
     return null;
@@ -54,8 +105,8 @@ export function AiChatWidget() {
     if (!trimmed || isLoading) return;
 
     const userMsg: ChatMessage = {
-      id: `${Date.now()}-user`,
-      role: "user",
+      id: crypto.randomUUID(),
+      role: "USER",
       content: trimmed,
     };
 
@@ -70,8 +121,8 @@ export function AiChatWidget() {
       });
 
       const assistantMsg: ChatMessage = {
-        id: `${Date.now()}-assistant`,
-        role: "assistant",
+        id: crypto.randomUUID(),
+        role: "AI_ASSISTANT",
         content: response,
       };
 
@@ -114,22 +165,38 @@ export function AiChatWidget() {
             </button>
           </div>
 
-          <div className="custom-scrollbar flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC]/55">
+          <div
+            ref={messagesContainerRef}
+            onScroll={handleScroll}
+            className="custom-scrollbar flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC]/55"
+          >
+            {(isLoadingHistory || isLoadingMore) && (
+              <div className="flex justify-center py-1">
+                <Loader2 className="w-4 h-4 animate-spin text-[#244673]" />
+              </div>
+            )}
+            {!isLoadingHistory && messages.length === 0 && (
+              <div className="flex justify-start">
+                <div className="max-w-[82%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed bg-white text-[#0F1D2F] border border-slate-200/80 shadow-2xs">
+                  Hi! I&apos;m your Dealio AI Assistant. How can I help you today?
+                </div>
+              </div>
+            )}
             {messages.map((msg) => (
               <div
                 key={msg.id}
                 className={`flex ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
+                  msg.role === "USER" ? "justify-end" : "justify-start"
                 }`}
               >
                 <div
                   className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
-                    msg.role === "user"
+                    msg.role === "USER"
                       ? "bg-[#244673] text-white rounded-br-sm"
                       : "bg-white text-[#0F1D2F] border border-slate-200/80 rounded-bl-sm shadow-2xs"
                   }`}
                 >
-                  {msg.role === "assistant" ? (
+                  {msg.role === "AI_ASSISTANT" ? (
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       components={{
