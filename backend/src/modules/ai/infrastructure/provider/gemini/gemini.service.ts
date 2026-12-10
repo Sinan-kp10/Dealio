@@ -1,9 +1,8 @@
-
 import { ThinkingLevel } from "@google/genai";
 import type { IAiProvider } from "../../../application/interfaces/ai-provider.interface.js";
 import { BadGatewayError } from "../../../../../shared/errors/app-error.js";
-import { isRetryableProviderError } from "../../utils/is-retryable-provider-error.js";
-import { geminiClient } from "./gemini.client.js";
+import { isModelNotFoundError, isTransientProviderError } from "../../utils/is-retryable-provider-error";
+import { geminiClient } from "./gemini.client";
 
 const MAX_OUTPUT_TOKENS = 512;
 
@@ -36,9 +35,13 @@ export class GeminiService implements IAiProvider {
 
                 return generatedText;
             } catch (error) {
-                if (!isRetryableProviderError(error)) {
-                    throw error;
+                if (isModelNotFoundError(error)) continue;
+
+                if (isTransientProviderError(error)) {
+                    throw new BadGatewayError("Gemini is temporarily unavailable.");
                 }
+
+                throw error;
             }
         }
 
