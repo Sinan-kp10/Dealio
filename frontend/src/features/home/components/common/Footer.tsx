@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export function Footer() {
+  const navigate = useNavigate()
   return (
     <footer className="bg-[var(--color-dark,#0E2238)] text-white pt-16 pb-12 px-0 border-t border-[#071524]">
       <div className="w-full max-w-[var(--container-wide,1680px)] mx-auto px-[clamp(1rem,3.5vw,3.5rem)]">
@@ -14,7 +15,7 @@ export function Footer() {
               />
             </Link>
             <p className="mt-4 text-sm text-slate-400 leading-relaxed">
-              A simple platform for connecting customers, enterprises, proposals, and deals.
+              Connecting customers with trusted enterprises for better deals and smarter choices.
             </p>
           </div>
 
@@ -53,14 +54,14 @@ export function Footer() {
 
           <div className="flex items-center gap-6">
             <a
-              href="#privacy"
-              className="text-slate-400 no-underline transition-colors duration-200 hover:text-slate-300"
+              onClick={() => navigate("/privacy-policy")}
+              className="text-slate-400 no-underline transition-colors duration-200 hover:text-slate-300 cursor-pointer"
             >
               Privacy Policy
             </a>
             <a
-              href="#terms"
-              className="text-slate-400 no-underline transition-colors duration-200 hover:text-slate-300"
+              onClick={() => navigate("/terms-and-conditions")}
+              className="text-slate-400 no-underline transition-colors duration-200 hover:text-slate-300 cursor-pointer"
             >
               Terms & Conditions
             </a>
