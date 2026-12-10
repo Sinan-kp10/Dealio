@@ -53,7 +53,8 @@ model users {
   chats               chats[]              @relation("customer_chats")
   sent_messages       messages[]           @relation("sent_messages")
   payments            payments[]           @relation("customer_payments")
-
+  ai_conversation ai_conversations? @relation("user_ai_conversation")
+  
   @@index([role, created_at])
   @@map("users")
 }
@@ -522,4 +523,34 @@ model enterprise_payouts {
   @@index([created_month])
   @@index([status, created_at(sort: Desc)])
   @@map("enterprise_payouts")
+}
+
+enum ai_message_role {
+  USER
+  AI_ASSISTANT
+}
+
+model ai_conversations {
+  id         String   @id @default(uuid()) @db.Uuid
+  user_id    String   @unique @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @updatedAt @db.Timestamptz
+
+  user     users        @relation("user_ai_conversation", fields: [user_id], references: [id], onDelete: Cascade)
+  messages ai_messages[]
+
+  @@map("ai_conversations")
+}
+
+model ai_messages {
+  id              String          @id @default(uuid()) @db.Uuid
+  conversation_id String          @db.Uuid
+  role            ai_message_role
+  content         String          @db.Text
+  created_at      DateTime        @default(now()) @db.Timestamptz
+
+  conversation ai_conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@index([conversation_id, created_at])
+  @@map("ai_messages")
 }

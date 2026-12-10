@@ -11,5 +11,6 @@ router.use(authMiddleware);
 router.use(requireRole("CUSTOMER", "ENTERPRISE_MANAGER"));
 
 router.post("/chat", validateRequest(generateChatbotResponseSchema, "body"), aiController.generateChatbotResponse);
+router.get("/messages", aiController.getMessages);
 
 export default router;
