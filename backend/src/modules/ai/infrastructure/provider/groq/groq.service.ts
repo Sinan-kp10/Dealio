@@ -1,7 +1,7 @@
-import type { IAiProvider } from "../../../application/interfaces/ai-provider.interface.js";
-import { BadGatewayError } from "../../../../../shared/errors/app-error.js";
-import { isModelNotFoundError, isRateLimitError, isTransientProviderError } from "../../utils/is-retryable-provider-error.js";
-import { groqClient } from "./groq.client.js";
+import type { IAiProvider } from "../../../application/interfaces/ai-provider.interface";
+import { BadGatewayError } from "../../../../../shared/errors/app-error";
+import { isModelNotFoundError, isRateLimitError, isTransientProviderError } from "../../utils/is-retryable-provider-error";
+import { groqClient } from "./groq.client";
 
 const MAX_COMPLETION_TOKENS = 512;
 
@@ -34,8 +34,10 @@ export class GroqService implements IAiProvider {
 
                 return generatedText;
             } catch (error) {
+                // Try the next model if this model is unavailable or rate-limited.
                 if (isModelNotFoundError(error) || isRateLimitError(error)) continue;
 
+                // Stop Groq attempts if the provider has a temporary failure.
                 if (isTransientProviderError(error)) {
                     throw new BadGatewayError("Groq is temporarily unavailable.");
                 }

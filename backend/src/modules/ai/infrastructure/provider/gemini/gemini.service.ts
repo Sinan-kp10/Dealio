@@ -1,7 +1,7 @@
 import { ThinkingLevel } from "@google/genai";
-import type { IAiProvider } from "../../../application/interfaces/ai-provider.interface.js";
-import { BadGatewayError } from "../../../../../shared/errors/app-error.js";
-import { isModelNotFoundError, isTransientProviderError } from "../../utils/is-retryable-provider-error";
+import type { IAiProvider } from "../../../application/interfaces/ai-provider.interface";
+import { BadGatewayError } from "../../../../../shared/errors/app-error";
+import { isModelNotFoundError, isRateLimitError, isTransientProviderError } from "../../utils/is-retryable-provider-error";
 import { geminiClient } from "./gemini.client";
 
 const MAX_OUTPUT_TOKENS = 512;
@@ -35,8 +35,10 @@ export class GeminiService implements IAiProvider {
 
                 return generatedText;
             } catch (error) {
-                if (isModelNotFoundError(error)) continue;
+                // Try the next model if this model is unavailable or rate-limited.
+                if (isModelNotFoundError(error) || isRateLimitError(error)) continue;
 
+                // Stop Gemini attempts and allow Groq fallback.
                 if (isTransientProviderError(error)) {
                     throw new BadGatewayError("Gemini is temporarily unavailable.");
                 }
