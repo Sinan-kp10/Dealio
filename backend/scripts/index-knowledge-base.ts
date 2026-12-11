@@ -1,4 +1,4 @@
-import { indexKnowledgeBaseUseCase } from "../src/modules/ai/infrastructure/container/ai-container";
+import { indexKnowledgeBaseUseCase } from "../src/modules/ai/infrastructure/container/knowledge-indexing-container";
 
 const indexKnowledgeBase = async (): Promise<void> => {
     try {

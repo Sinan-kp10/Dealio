@@ -1,14 +1,16 @@
 import { AppError } from "../../../../shared/errors/app-error";
 import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
+import type { AiKnowledgeChunk } from "../../domain/entities/ai-knowledge-chunk.entity.js";
+import type { IKnowledgeEmbeddingProcessor } from "../../application/interfaces/knowledge-embedding-processor.interface.js";
 import { processKnowledgeDocuments } from "../knowledge/knowledge-document-processor";
 import { VoyageEmbeddingService } from "./voyage-embedding.service";
 
-export class KnowledgeEmbeddingProcessor {
+export class KnowledgeEmbeddingProcessor implements IKnowledgeEmbeddingProcessor {
     constructor(
         private readonly voyageEmbeddingService: VoyageEmbeddingService,
     ) {}
 
-    processKnowledgeEmbeddings = async() => {
+    processKnowledgeEmbeddings = async (): Promise<AiKnowledgeChunk[]> => {
         const chunks = await processKnowledgeDocuments();
 
         if (chunks.length === 0) {
@@ -28,5 +30,5 @@ export class KnowledgeEmbeddingProcessor {
             ...chunk,
             embedding: embeddings[index],
         }));
-    }
+    };
 }
