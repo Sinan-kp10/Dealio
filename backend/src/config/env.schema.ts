@@ -71,6 +71,7 @@ export const envSchema = z.object({
   RAZORPAY_KEY_SECRET: z.string().min(1, "RAZORPAY_KEY_SECRET is required"),
   GEMINI_API_KEY: z.string().min(1, "GEMINI_API_KEY is required"),
   GROQ_API_KEY: z.string().min(1, "GROQ_API_KEY is required"),
+  VOYAGE_API_KEY: z.string().min(1, "VOYAGE_API_KEY is required"),
 });
 
 export type RawEnv = z.infer<typeof envSchema>;

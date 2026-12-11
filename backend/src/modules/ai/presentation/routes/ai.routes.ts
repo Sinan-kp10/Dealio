@@ -2,8 +2,8 @@ import { Router } from "express";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware.js";
 import { requireRole } from "../../../../app/middlewares/role.middleware.js";
 import { validateRequest } from "../../../../app/middlewares/validate-request.middleware.js";
-import { aiController } from "../../infrastructure/container.js";
 import { generateChatbotResponseSchema } from "../validator/generate-chatbot-response.schema.js";
+import { aiController } from "../../infrastructure/container/ai-container.js";
 
 const router = Router();
 

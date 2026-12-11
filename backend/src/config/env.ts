@@ -56,6 +56,9 @@ export const env = {
   groq: {
     apiKey: rawEnv.GROQ_API_KEY,
   },
+  voyage: {
+    apiKey: rawEnv.VOYAGE_API_KEY,
+  },
 } as const;
 
 export type Env = typeof env;
