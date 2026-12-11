@@ -13,6 +13,8 @@ interface ChatMessage {
   content: string;
 }
 
+const MAX_MESSAGE_LENGTH = 300;
+
 const ALLOWED_PATHS = new Set([
   "/customer",
   "/customer/quotations",
@@ -102,7 +104,7 @@ export function AiChatWidget() {
 
     const trimmed = input.trim();
 
-    if (!trimmed || isLoading) return;
+    if (!trimmed || trimmed.length > MAX_MESSAGE_LENGTH || isLoading) return;
 
     const userMsg: ChatMessage = {
       id: crypto.randomUUID(),
@@ -241,25 +243,36 @@ export function AiChatWidget() {
 
           <form
             onSubmit={handleSubmit}
-            className="p-3 bg-white/90 border-t border-slate-200/70 flex items-center gap-2 shrink-0"
+            className="p-3 bg-white/90 border-t border-slate-200/70 flex flex-col gap-1.5 shrink-0"
           >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything..."
-              disabled={isLoading}
-              className="flex-1 h-10 px-3.5 rounded-xl bg-slate-50/90 border border-slate-200/90 text-xs sm:text-sm text-[#0F1D2F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#244673]/20 focus:border-[#244673] disabled:opacity-60"
-            />
+            {input.trim().length > MAX_MESSAGE_LENGTH && (
+              <p className="text-[11px] text-red-500 px-1">
+                Message cannot exceed {MAX_MESSAGE_LENGTH} characters ({input.trim().length}/{MAX_MESSAGE_LENGTH})
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask anything..."
+                disabled={isLoading}
+                className={`flex-1 h-10 px-3.5 rounded-xl bg-slate-50/90 border text-xs sm:text-sm text-[#0F1D2F] placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:opacity-60 ${
+                  input.trim().length > MAX_MESSAGE_LENGTH
+                    ? "border-red-500 focus:ring-red-500/20 focus:border-red-500"
+                    : "border-slate-200/90 focus:ring-[#244673]/20 focus:border-[#244673]"
+                }`}
+              />
 
-            <button
-              type="submit"
-              disabled={!input.trim() || isLoading}
-              aria-label="Send message"
-              className="w-10 h-10 rounded-full bg-[#244673] hover:bg-[#1c375b] disabled:opacity-50 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <ArrowRight size={17} />
-            </button>
+              <button
+                type="submit"
+                disabled={!input.trim() || input.trim().length > MAX_MESSAGE_LENGTH || isLoading}
+                aria-label="Send message"
+                className="w-10 h-10 rounded-full bg-[#244673] hover:bg-[#1c375b] disabled:opacity-50 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowRight size={17} />
+              </button>
+            </div>
           </form>
         </div>
       )}

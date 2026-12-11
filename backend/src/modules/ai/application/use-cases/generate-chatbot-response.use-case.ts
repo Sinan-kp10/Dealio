@@ -1,5 +1,4 @@
 import type { IUseCase } from "../../../../shared/application/base.usecase.js";
-import { AiKnowledgeRole } from "../../domain/entities/ai-knowledge.entity.js";
 import type { IAiConversationRepository } from "../../domain/repositories/ai-conversation.repository.js";
 import type { GenerateChatbotResponseDto } from "../dto/generate-chatbot-response.dto.js";
 import type { IAiProvider } from "../interfaces/ai-provider.interface.js";
@@ -19,13 +18,14 @@ export class GenerateChatbotResponseUseCase implements IUseCase<GenerateChatbotR
     
     await this.aiConversationRepository.saveMessage(conversation.id, "USER", message);
 
-    const KnowledgeChunks = await this.searchAiKnowledgeUseCase.execute(message,role as AiKnowledgeRole)
+    const KnowledgeChunks = await this.searchAiKnowledgeUseCase.execute(message,role)
 
     const knowledgeContext = KnowledgeChunks.map((chunk)=> chunk.content).join("\n\n")
 
     const prompt = `${DEALIO_ASSISTANT_PROMPT}
+    AUTHENTICATED USER ROLE:${role}
     RELEVANT KNOWLEDGE: ${knowledgeContext || "No relevant knowledge was found."}
-    Use the relevant knowledge above to answer the user's question. Do not invent Dealio-specific information that is not present in the knowledge.`;
+    Answer using only the relevant knowledge and the user's role.`;
 
     const reply = await this.aiProvider.generateResponse(message, prompt);
 
