@@ -88,17 +88,6 @@ For questions about these Terms & Conditions, users can contact:
 
 **Support email:** dealio.connects@gmail.com
 
-## 9. AI Assistant Guidance
-
-When answering questions about these terms:
-
-- Explain the rules using simple language.
-- Do not invent commission percentages or additional fees.
-- Do not promise payout dates other than the stated 3-business-day period after the applicable payout conditions are met.
-- Explain that customer confirmation of deal completion is required before enterprise payout eligibility.
-- Do not claim that Dealio guarantees product quality, delivery, or dispute outcomes unless explicitly stated in the published terms.
-- Direct users to the support email for questions requiring clarification.
-
-## 10. Important Limitations
+## 9. Important Limitations
 
 This document summarizes the Terms & Conditions published in the Dealio application. It must not be used to create additional contractual obligations or policies that are not present in the published terms.

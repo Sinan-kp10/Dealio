@@ -32,26 +32,29 @@ export function EnterpriseAcceptedProposalQuotationDrawer({isOpen,onClose,propos
   const [activeTab, setActiveTab] = useState<DrawerTab>("QUOTATION");
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState<EnterpriseAcceptedProposalQuotationDetails | null>(null);
-  const [isRendered, setIsRendered] = useState(false);
+  const [prevProposalId, setPrevProposalId] = useState(proposalId);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [isClosing, setIsClosing] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setIsRendered(true);
-      setIsClosing(false);
-    } else if (isRendered) {
-      setIsClosing(true);
-      const timer = setTimeout(() => {
-        setIsRendered(false);
-        setIsClosing(false);
-      }, 240);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, isRendered]);
+  if (proposalId !== prevProposalId) {
+    setPrevProposalId(proposalId);
+    setDetails(null);
+  }
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    setIsClosing(!isOpen);
+  }
+
+  const isRendered = isOpen || isClosing;
 
   useEffect(() => {
-    setDetails(null);
-  }, [proposalId]);
+    if (!isClosing) return;
+    const timer = setTimeout(() => {
+      setIsClosing(false);
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [isClosing]);
 
   useEffect(() => {
     if (!isOpen || !proposalId || details) return;

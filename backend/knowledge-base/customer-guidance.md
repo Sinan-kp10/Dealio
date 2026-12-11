@@ -167,13 +167,3 @@ During a call, customers can use the available video-call controls and end the c
 
 **Current feature boundary:** The customer chat interface exposes a Video Call option. Do not promise a separate audio-only calling feature.
 
-## 8. Important Guidance for the AI Assistant
-
-- Direct customers to the actual feature or button available in the application.
-- Do not claim that proposal comparison is available.
-- Do not confuse accepting a proposal with comparing proposals.
-- Explain that accepting one proposal automatically rejects the other proposals for that quotation.
-- Do not tell customers that proposal acceptance can be undone.
-- Do not invent additional chat or calling capabilities.
-- Keep guidance short and relevant.
-- If a feature is unavailable, explain its current availability honestly.

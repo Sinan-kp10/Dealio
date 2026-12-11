@@ -74,17 +74,6 @@ For questions about personal information or requests to update or delete data, u
 
 **Support email:** dealio.connects@gmail.com
 
-## 7. AI Assistant Guidance
-
-When answering privacy-related questions:
-
-- Explain only the information-handling practices stated in this policy.
-- Do not promise that data is deleted immediately or permanently.
-- Do not invent specific retention periods.
-- Do not claim that information is shared with additional third parties unless documented.
-- Direct users to the support email for privacy requests or questions.
-- Never request passwords, OTPs, or sensitive account credentials.
-
-## 8. Important Limitations
+## 7. Important Limitations
 
 This document summarizes the Privacy Policy published in the Dealio application. It does not establish additional privacy rights, guarantees, or retention periods beyond the published policy.

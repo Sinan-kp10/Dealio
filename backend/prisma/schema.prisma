@@ -47,14 +47,14 @@ model users {
   suspended_at        DateTime?   @db.Timestamptz
   suspension_reason   String?     @db.Text
 
-  enterprise          enterprises?  @relation("enterprise_members", fields: [enterprise_id], references: [id])
-  notifications       notifications[] @relation("user_notifications")
-  quotation_requests  quotation_requests[] @relation("customer_quotation_requests")
-  chats               chats[]              @relation("customer_chats")
-  sent_messages       messages[]           @relation("sent_messages")
-  payments            payments[]           @relation("customer_payments")
-  ai_conversation ai_conversations? @relation("user_ai_conversation")
-  
+  enterprise         enterprises?         @relation("enterprise_members", fields: [enterprise_id], references: [id])
+  notifications      notifications[]      @relation("user_notifications")
+  quotation_requests quotation_requests[] @relation("customer_quotation_requests")
+  chats              chats[]              @relation("customer_chats")
+  sent_messages      messages[]           @relation("sent_messages")
+  payments           payments[]           @relation("customer_payments")
+  ai_conversation    ai_conversations?    @relation("user_ai_conversation")
+
   @@index([role, created_at])
   @@map("users")
 }
@@ -71,14 +71,14 @@ model enterprises {
   created_at      DateTime            @default(now()) @db.Timestamptz
   updated_at      DateTime            @updatedAt @db.Timestamptz
 
-  users                 users[]                              @relation("enterprise_members")
+  users                 users[]                             @relation("enterprise_members")
   kyc                   enterprise_kyc?
   kyc_requests          enterprise_kyc_requests[]
   bank_accounts         enterprise_bank_accounts[]
   bank_account_requests enterprise_bank_accounts_requests[]
-  category              categories?                          @relation(fields: [category_id], references: [id])
+  category              categories?                         @relation(fields: [category_id], references: [id])
   subcategories         enterprise_subcategories[]
-  quotation_requests enterprise_quotation_requests[]
+  quotation_requests    enterprise_quotation_requests[]
   proposals             proposals[]
   chats                 chats[]
   payments              payments[]
@@ -149,11 +149,11 @@ model enterprise_kyc_requests {
   document_storage_key String        @db.Text
   status               kyc_status    @default(PENDING)
   rejection_reason     String?       @db.Text
-  verified_at         DateTime?     @db.Timestamptz
+  verified_at          DateTime?     @db.Timestamptz
   created_at           DateTime      @default(now()) @db.Timestamptz
   updated_at           DateTime      @updatedAt @db.Timestamptz
 
-  enterprise           enterprises   @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
+  enterprise enterprises @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
 
   @@map("enterprise_kyc_requests")
 }
@@ -191,7 +191,7 @@ model enterprise_bank_accounts_requests {
   created_at          DateTime                 @default(now()) @db.Timestamptz
   updated_at          DateTime                 @updatedAt @db.Timestamptz
 
-  enterprise          enterprises              @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
+  enterprise enterprises @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
 
   @@map("enterprise_bank_accounts_requests")
 }
@@ -207,11 +207,11 @@ enum subcategory_status {
 }
 
 model categories {
-  id            String          @id @default(uuid()) @db.Uuid
-  name          String          @unique @db.VarChar(255)
-  status        category_status @default(ACTIVE)
-  created_at    DateTime        @default(now()) @db.Timestamptz
-  updated_at    DateTime        @updatedAt @db.Timestamptz
+  id         String          @id @default(uuid()) @db.Uuid
+  name       String          @unique @db.VarChar(255)
+  status     category_status @default(ACTIVE)
+  created_at DateTime        @default(now()) @db.Timestamptz
+  updated_at DateTime        @updatedAt @db.Timestamptz
 
   subcategories      subcategories[]
   enterprises        enterprises[]
@@ -236,13 +236,13 @@ model subcategories {
 }
 
 model enterprise_subcategories {
-  id             String        @id @default(uuid()) @db.Uuid
-  enterprise_id  String        @db.Uuid
-  subcategory_id String        @db.Uuid
-  created_at     DateTime      @default(now()) @db.Timestamptz
+  id             String   @id @default(uuid()) @db.Uuid
+  enterprise_id  String   @db.Uuid
+  subcategory_id String   @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz
 
-  enterprise     enterprises   @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
-  subcategory    subcategories @relation(fields: [subcategory_id], references: [id], onDelete: Cascade)
+  enterprise  enterprises   @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
+  subcategory subcategories @relation(fields: [subcategory_id], references: [id], onDelete: Cascade)
 
   @@unique([enterprise_id, subcategory_id])
   @@index([subcategory_id])
@@ -266,16 +266,16 @@ enum notification_type {
 }
 
 model notifications {
-  id         String    @id @default(uuid()) @db.Uuid
-  user_id    String    @db.Uuid
+  id         String            @id @default(uuid()) @db.Uuid
+  user_id    String            @db.Uuid
   type       notification_type
-  title      String    @db.VarChar(255)
-  message    String    @db.Text
-  is_read    Boolean   @default(false)
-  read_at    DateTime? @db.Timestamptz
-  created_at DateTime  @default(now()) @db.Timestamptz
+  title      String            @db.VarChar(255)
+  message    String            @db.Text
+  is_read    Boolean           @default(false)
+  read_at    DateTime?         @db.Timestamptz
+  created_at DateTime          @default(now()) @db.Timestamptz
 
-  user       users     @relation("user_notifications", fields: [user_id], references: [id], onDelete: Cascade)
+  user users @relation("user_notifications", fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id, is_read, created_at(sort: Desc)])
   @@index([user_id, created_at(sort: Desc), id(sort: Desc)])
@@ -293,7 +293,7 @@ enum quotation_request_status {
 
 model quotation_requests {
   id             String                   @id @default(uuid()) @db.Uuid
-  quotation_code   String                 @unique @db.VarChar(50)
+  quotation_code String                   @unique @db.VarChar(50)
   customer_id    String                   @db.Uuid
   category_id    String                   @db.Uuid
   subcategory_id String                   @db.Uuid
@@ -310,13 +310,12 @@ model quotation_requests {
   paid_at        DateTime?                @db.Timestamptz
   completed_at   DateTime?                @db.Timestamptz
 
-
-  customer       users                    @relation("customer_quotation_requests", fields: [customer_id], references: [id], onDelete: Cascade)
-  category       categories               @relation(fields: [category_id], references: [id])
-  subcategory    subcategories            @relation(fields: [subcategory_id], references: [id])
+  customer            users                           @relation("customer_quotation_requests", fields: [customer_id], references: [id], onDelete: Cascade)
+  category            categories                      @relation(fields: [category_id], references: [id])
+  subcategory         subcategories                   @relation(fields: [subcategory_id], references: [id])
   enterprise_requests enterprise_quotation_requests[]
-  proposals      proposals[]
-  payments       payments[]
+  proposals           proposals[]
+  payments            payments[]
 
   @@index([customer_id, created_at(sort: Desc)])
   @@index([customer_id, status, created_at(sort: Desc)])
@@ -334,14 +333,14 @@ enum enterprise_quotation_status {
 }
 
 model enterprise_quotation_requests {
-  id             String                      @id @default(uuid()) @db.Uuid
-  enterprise_id  String                      @db.Uuid
-  quotation_id   String                      @db.Uuid
-  status         enterprise_quotation_status @default(OPEN)
-  created_at     DateTime                    @default(now()) @db.Timestamptz
+  id            String                      @id @default(uuid()) @db.Uuid
+  enterprise_id String                      @db.Uuid
+  quotation_id  String                      @db.Uuid
+  status        enterprise_quotation_status @default(OPEN)
+  created_at    DateTime                    @default(now()) @db.Timestamptz
 
-  enterprise     enterprises        @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
-  quotation      quotation_requests @relation(fields: [quotation_id], references: [id], onDelete: Cascade)
+  enterprise enterprises        @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
+  quotation  quotation_requests @relation(fields: [quotation_id], references: [id], onDelete: Cascade)
 
   @@unique([enterprise_id, quotation_id])
   @@index([enterprise_id, created_at(sort: Desc)])
@@ -360,25 +359,25 @@ enum proposal_status {
 }
 
 model proposals {
-  id                 String          @id @default(uuid()) @db.Uuid
-  proposal_code      String          @unique @db.VarChar(50)
-  quotation_id       String          @db.Uuid
-  enterprise_id      String          @db.Uuid
-  item_name          String          @db.VarChar(255)
-  description        String          @db.Text
-  quantity           Int
-  unit_price         Decimal         @db.Decimal(12, 2)
-  total_amount       Decimal         @db.Decimal(12, 2)
-  delivery_timeline  String          @db.VarChar(255)
-  warranty_coverage  String          @db.VarChar(255)
-  replacement_policy String          @db.VarChar(255)
-  additional_notes   String?         @db.Text
+  id                         String          @id @default(uuid()) @db.Uuid
+  proposal_code              String          @unique @db.VarChar(50)
+  quotation_id               String          @db.Uuid
+  enterprise_id              String          @db.Uuid
+  item_name                  String          @db.VarChar(255)
+  description                String          @db.Text
+  quantity                   Int
+  unit_price                 Decimal         @db.Decimal(12, 2)
+  total_amount               Decimal         @db.Decimal(12, 2)
+  delivery_timeline          String          @db.VarChar(255)
+  warranty_coverage          String          @db.VarChar(255)
+  replacement_policy         String          @db.VarChar(255)
+  additional_notes           String?         @db.Text
   status                     proposal_status @default(PENDING)
   completion_requested_at    DateTime?       @db.Timestamptz
   completion_rejected_reason String?         @db.Text
   completed_at               DateTime?       @db.Timestamptz
   created_at                 DateTime        @default(now()) @db.Timestamptz
-  updated_at         DateTime        @updatedAt @db.Timestamptz
+  updated_at                 DateTime        @updatedAt @db.Timestamptz
 
   quotation  quotation_requests @relation(fields: [quotation_id], references: [id], onDelete: Cascade)
   enterprise enterprises        @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
@@ -464,25 +463,25 @@ enum payment_status {
 }
 
 model payments {
-  id                  String         @id @default(uuid()) @db.Uuid
-  transaction_code    String         @unique @db.VarChar(50)
-  quotation_id        String         @db.Uuid
-  proposal_id         String         @db.Uuid
-  customer_id         String         @db.Uuid
-  enterprise_id       String         @db.Uuid
-  amount              Decimal        @db.Decimal(12, 2)
+  id                    String         @id @default(uuid()) @db.Uuid
+  transaction_code      String         @unique @db.VarChar(50)
+  quotation_id          String         @db.Uuid
+  proposal_id           String         @db.Uuid
+  customer_id           String         @db.Uuid
+  enterprise_id         String         @db.Uuid
+  amount                Decimal        @db.Decimal(12, 2)
   status                payment_status @default(PENDING)
   razorpay_reference_id String         @unique @db.VarChar(255)
   razorpay_payment_id   String?        @unique @db.VarChar(255)
   razorpay_signature    String?        @db.VarChar(255)
-  paid_at             DateTime?      @db.Timestamptz
-  created_at          DateTime       @default(now()) @db.Timestamptz
-  updated_at          DateTime       @updatedAt @db.Timestamptz
+  paid_at               DateTime?      @db.Timestamptz
+  created_at            DateTime       @default(now()) @db.Timestamptz
+  updated_at            DateTime       @updatedAt @db.Timestamptz
 
-  quotation  quotation_requests @relation(fields: [quotation_id], references: [id], onDelete: Cascade)
-  proposal   proposals          @relation(fields: [proposal_id], references: [id], onDelete: Cascade)
-  customer   users              @relation("customer_payments", fields: [customer_id], references: [id], onDelete: Cascade)
-  enterprise enterprises        @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
+  quotation  quotation_requests  @relation(fields: [quotation_id], references: [id], onDelete: Cascade)
+  proposal   proposals           @relation(fields: [proposal_id], references: [id], onDelete: Cascade)
+  customer   users               @relation("customer_payments", fields: [customer_id], references: [id], onDelete: Cascade)
+  enterprise enterprises         @relation(fields: [enterprise_id], references: [id], onDelete: Cascade)
   payout     enterprise_payouts?
 
   @@index([quotation_id])
@@ -536,7 +535,7 @@ model ai_conversations {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @updatedAt @db.Timestamptz
 
-  user     users        @relation("user_ai_conversation", fields: [user_id], references: [id], onDelete: Cascade)
+  user     users         @relation("user_ai_conversation", fields: [user_id], references: [id], onDelete: Cascade)
   messages ai_messages[]
 
   @@map("ai_conversations")
@@ -553,4 +552,24 @@ model ai_messages {
 
   @@index([conversation_id, created_at])
   @@map("ai_messages")
+}
+
+enum ai_knowledge_role {
+  CUSTOMER
+  ENTERPRISE_MANAGER
+}
+
+model ai_knowledge_chunks {
+  id            String                      @id @default(uuid()) @db.Uuid
+  document_key  String                      @db.VarChar(100)
+  section_title String                      @db.VarChar(255)
+  chunk_index   Int
+  content       String                      @db.Text
+  allowed_roles ai_knowledge_role[]
+  embedding     Unsupported("vector(1024)")
+  created_at    DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime                    @updatedAt @db.Timestamptz(6)
+
+  @@unique([document_key, chunk_index])
+  @@map("ai_knowledge_chunks")
 }

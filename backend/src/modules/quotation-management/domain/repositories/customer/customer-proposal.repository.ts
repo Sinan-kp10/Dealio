@@ -1,5 +1,5 @@
 import { IBaseRepository } from "../../../../../shared/domian/base.repository";
-import { ProposalStatus, PaginatedCustomerReceivedProposalsDto, GetReceivedProposalsQueryDto, ReceivedProposalWithQuotationDto } from "../../../application/dto/customer/customer-received-proposal.dto";
+import { PaginatedCustomerReceivedProposalsDto, GetReceivedProposalsQueryDto, ReceivedProposalWithQuotationDto } from "../../../application/dto/customer/customer-received-proposal.dto";
 import { ReceivedProposalDetailsDto } from "../../../application/dto/customer/received-proposal-details.dto";
 
 export interface ICustomerProposalRepository extends IBaseRepository<ReceivedProposalWithQuotationDto | null> {

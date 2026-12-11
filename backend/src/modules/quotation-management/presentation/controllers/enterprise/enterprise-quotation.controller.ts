@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { HttpStatusCode } from "../../../../../shared/enums/http-status-code.enum";
 import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { sendResponse } from "../../../../../shared/presentation/api-response";
-import { AvailableQuotationListFiltersDto, PaginatedAvailableQuotationsDto, MarkNotInterestedDto, GetAvailableQuotationsDto, AvailableQuotationStatus } from "../../../application/dto/enterprise/enterprise-available-quotation-list.dto";
+import { PaginatedAvailableQuotationsDto, MarkNotInterestedDto, GetAvailableQuotationsDto, AvailableQuotationStatus } from "../../../application/dto/enterprise/enterprise-available-quotation-list.dto";
 import { AvailableQuotationDetailsDto, GetAvailableQuotationDetailsDto } from "../../../application/dto/enterprise/enterprise-available-quotation-details.dto";
 
 export class EnterpriseQuotationController {

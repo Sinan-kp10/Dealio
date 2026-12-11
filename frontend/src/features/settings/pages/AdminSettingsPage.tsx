@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Save } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "react-toastify";
 import {
     platformSettingsSchema,
@@ -16,11 +16,11 @@ function AdminSettingsPage() {
     const [isAiAgentEnabled, setIsAiAgentEnabled] = useState(true);
     const [isLoading, setIsLoading] = useState(true);
 
-    const {register, handleSubmit, watch, setValue, reset, formState: { errors, isDirty, isSubmitting }} = useForm<PlatformSettingsFormData>({
+    const {register, handleSubmit, control, setValue, reset, formState: { errors, isDirty, isSubmitting }} = useForm<PlatformSettingsFormData>({
         resolver: zodResolver(platformSettingsSchema),
     });
 
-    const maintenanceEnabled = watch("maintenanceEnabled");
+    const maintenanceEnabled = useWatch({ control, name: "maintenanceEnabled" });
 
     useEffect(() => {
         let isMounted = true;

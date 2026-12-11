@@ -15,7 +15,8 @@ export function useUnreadNotificationCount() {
         if (isMounted) {
           setUnreadCount(count);
         }
-      } catch {
+      } catch (error){
+        console.error("Notfication count fetch failed", error)
       }
     };
 

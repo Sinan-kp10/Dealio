@@ -10,7 +10,7 @@ export class EnterpriseDashboardController {
 
     getDashboard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!
+            const userId = req.auth?.userId as string;
             const { year } = req.query as { year?: string };
 
             const result = await this.getEnterpriseDashboardUseCase.execute({
