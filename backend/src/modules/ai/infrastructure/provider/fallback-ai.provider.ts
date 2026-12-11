@@ -1,4 +1,4 @@
-import type { IAiProvider } from "../../application/interfaces/ai-provider.interface.js";
+import type { AiProviderResponse, AiProviderTool, IAiProvider } from "../../application/interfaces/ai-provider.interface.js";
 import { BadGatewayError } from "../../../../shared/errors/app-error.js";
 
 export class FallbackAiProvider implements IAiProvider {
@@ -7,15 +7,15 @@ export class FallbackAiProvider implements IAiProvider {
         private readonly fallbackProvider: IAiProvider,
     ) {}
 
-    async generateResponse(message: string, systemInstruction: string): Promise<string> {
+    generateResponse = async(message: string, systemInstruction: string,tools: AiProviderTool[]): Promise<AiProviderResponse> =>{
         try {
-            return await this.primaryProvider.generateResponse(message, systemInstruction);
+            return await this.primaryProvider.generateResponse(message, systemInstruction,tools);
         } catch (error) {
             if (!(error instanceof BadGatewayError)) {
                 throw error;
             }
 
-            return this.fallbackProvider.generateResponse(message, systemInstruction);
+            return this.fallbackProvider.generateResponse(message, systemInstruction,tools);
         }
     }
 }

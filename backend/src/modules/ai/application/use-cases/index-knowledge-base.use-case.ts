@@ -1,4 +1,3 @@
-
 import type { IAiKnowledgeRepository } from "../../domain/repositories/ai-knowledge.repository.js";
 import { IKnowledgeEmbeddingProcessor } from "../interfaces/knowledge-embedding-processor.interface.js";
 

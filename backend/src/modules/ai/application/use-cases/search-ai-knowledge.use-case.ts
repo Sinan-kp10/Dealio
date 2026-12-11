@@ -8,7 +8,7 @@ export class SearchAiKnowledgeUseCase {
         private readonly knowledgeRepository: IAiKnowledgeRepository,
     ) {}
 
-    execute = async (question: string, role: AiKnowledgeRole, limit: number = 5): Promise<AiKnowledgeSearchResult[]> => {
+    execute = async (question: string, role: AiKnowledgeRole, limit: number = 3): Promise<AiKnowledgeSearchResult[]> => {
         const embeddings = await this.embeddingService.generateEmbeddings([question], "query");
 
         const queryEmbedding = embeddings[0];

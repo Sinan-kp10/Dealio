@@ -8,6 +8,12 @@ import { GroqService } from "../provider/groq/groq.service.js";
 import { PrismaAiConversationRepository } from "../repositories/prisma-ai-conversation.repository.js";
 import { PrismaAiKnowledgeRepository } from "../repositories/prisma-ai-knowledge.repository.js";
 import { VoyageEmbeddingService } from "../embeddings/voyage-embedding.service.js";
+import { AiToolRegistry } from "../../application/tools/ai-tool.registry.js";
+import { PrismaAiCustomerQuotationRepository } from "../repositories/prisma-ai-customer-quotation.repository.js";
+import { PrismaAiEnterpriseQuotationRepository } from "../repositories/prisma-ai-enterprise-quotation.repository.js";
+import { GetCustomerQuotationRequestsTool } from "../../application/tools/customer/get-customer-quotation-requests.tool.js";
+import { GetEnterpriseReceivedQuotationRequestsTool } from "../../application/tools/enterprise/get-enterprise-received-quotation-requests.tool.js";
+
 
 const geminiService = new GeminiService();
 const groqService = new GroqService();
@@ -24,3 +30,12 @@ const generateChatbotResponseUseCase = new GenerateChatbotResponseUseCase(aiProv
 const getAiMessagesUseCase = new GetAiMessagesUseCase(aiConversationRepository);
 
 export const aiController = new AiController(generateChatbotResponseUseCase, getAiMessagesUseCase);
+
+const aiToolRegistry = new AiToolRegistry();
+
+const customerQuotationRepository = new PrismaAiCustomerQuotationRepository();
+const enterpriseQuotationRepository = new PrismaAiEnterpriseQuotationRepository();
+
+aiToolRegistry.register(new GetCustomerQuotationRequestsTool(customerQuotationRepository));
+
+aiToolRegistry.register(new GetEnterpriseReceivedQuotationRequestsTool(enterpriseQuotationRepository),);
