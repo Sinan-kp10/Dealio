@@ -3,10 +3,11 @@ import { VoyageAIClient } from "voyageai";
 import { env } from "../../../../config/env";
 import { AppError } from "../../../../shared/errors/app-error";
 import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
+import { IAiEmbeddingService } from "../../application/interfaces/ai-embedding.interface";
 
 type EmbeddingInputType = "document" | "query";
 
-export class VoyageEmbeddingService {
+export class VoyageEmbeddingService implements IAiEmbeddingService {
     private readonly client: VoyageAIClient;
 
     constructor() {

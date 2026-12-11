@@ -1,7 +1,6 @@
-
 import { Prisma } from "../../../../../generated/prisma/client.js";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client.js";
-import type { AiKnowledgeChunk } from "../../domain/entities/ai-knowledge-chunk.entity.js";
+import type { AiKnowledgeChunk, AiKnowledgeRole, AiKnowledgeSearchResult } from "../../domain/entities/ai-knowledge.entity.js";
 import type { IAiKnowledgeRepository } from "../../domain/repositories/ai-knowledge.repository.js";
 
 export class PrismaAiKnowledgeRepository implements IAiKnowledgeRepository {
@@ -43,5 +42,21 @@ export class PrismaAiKnowledgeRepository implements IAiKnowledgeRepository {
                 VALUES ${Prisma.join(values)}
             `;
         });
+    };
+
+    searchSimilarChunks = async (queryEmbedding: number[], role: AiKnowledgeRole, limit: number): Promise<AiKnowledgeSearchResult[]> => {
+        const embedding = `[${queryEmbedding.join(",")}]`;
+
+        return prisma.$queryRaw<AiKnowledgeSearchResult[]>`
+            SELECT
+                document_key AS "documentKey",
+                section_title AS "sectionTitle",
+                chunk_index AS "chunkIndex",
+                content
+            FROM ai_knowledge_chunks
+            WHERE allowed_roles @> ARRAY[${role}]::ai_knowledge_role[]
+            ORDER BY embedding <=> ${embedding}::vector
+            LIMIT ${limit}
+        `;
     };
 }

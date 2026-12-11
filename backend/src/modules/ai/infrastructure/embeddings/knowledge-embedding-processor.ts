@@ -1,6 +1,6 @@
 import { AppError } from "../../../../shared/errors/app-error";
 import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
-import type { AiKnowledgeChunk } from "../../domain/entities/ai-knowledge-chunk.entity.js";
+import type { AiKnowledgeChunk } from "../../domain/entities/ai-knowledge.entity.js";
 import type { IKnowledgeEmbeddingProcessor } from "../../application/interfaces/knowledge-embedding-processor.interface.js";
 import { processKnowledgeDocuments } from "../knowledge/knowledge-document-processor";
 import { VoyageEmbeddingService } from "./voyage-embedding.service";

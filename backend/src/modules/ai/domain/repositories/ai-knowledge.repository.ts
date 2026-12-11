@@ -1,5 +1,6 @@
-import { AiKnowledgeChunk } from "../entities/ai-knowledge-chunk.entity";
+import { AiKnowledgeChunk, AiKnowledgeRole, AiKnowledgeSearchResult } from "../entities/ai-knowledge.entity";
 
 export interface IAiKnowledgeRepository {
-    saveChunks(chunks: AiKnowledgeChunk[]): Promise<void>;
+    saveChunks: (chunks: AiKnowledgeChunk[]) => Promise<void>;
+    searchSimilarChunks: (queryEmbedding: number[], role: AiKnowledgeRole, limit: number) => Promise<AiKnowledgeSearchResult[]>;
 }

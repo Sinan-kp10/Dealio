@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { sendResponse } from "../../../../shared/presentation/api-response.js";
 import type { GenerateChatbotResponseUseCase } from "../../application/use-cases/generate-chatbot-response.use-case.js";
 import type { GetAiMessagesUseCase } from "../../application/use-cases/get-ai-messages.use-case.js";
+import { AiKnowledgeRole } from "../../domain/entities/ai-knowledge.entity.js";
 
 export class AiController {
     constructor(
@@ -11,10 +12,12 @@ export class AiController {
 
     generateChatbotResponse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
+            const {userId, role} = req.auth!
             const { message } = req.body as { message: string };
             const result = await this.generateChatbotResponseUseCase.execute({
-                userId: req.auth!.userId,
+                userId,
                 message,
+                role : role as AiKnowledgeRole,
             });
 
             sendResponse(res, "AI response generated successfully", result);
