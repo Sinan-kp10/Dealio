@@ -1,8 +1,9 @@
 import { FunctionDeclaration, ThinkingLevel } from "@google/genai";
-import type { AiProviderResponse, AiProviderTool, IAiProvider } from "../../../application/interfaces/ai-provider.interface";
+import type { AiProviderMessage, AiProviderResponse, AiProviderTool, IAiProvider } from "../../../application/interfaces/ai-provider.interface";
 import { BadGatewayError } from "../../../../../shared/errors/app-error";
 import { isModelNotFoundError, isRateLimitError, isTransientProviderError } from "../../utils/is-retryable-provider-error";
 import { geminiClient } from "./gemini.client";
+import { toGeminiContents } from "./gemini-message.mapper";
 
 const MAX_OUTPUT_TOKENS = 512;
 
@@ -14,7 +15,7 @@ const GEMINI_MODELS = [
 ] as const;
 
 export class GeminiService implements IAiProvider {
-    generateResponse = async(message: string, systemInstruction: string, tools: AiProviderTool[],): Promise<AiProviderResponse> =>{
+    generateResponse = async(message: AiProviderMessage[], systemInstruction: string, tools: AiProviderTool[],): Promise<AiProviderResponse> =>{
         const functionDeclarations : FunctionDeclaration[] = tools.map((tool)=> ({
             name : tool.name,
             description : tool.description,
@@ -25,7 +26,7 @@ export class GeminiService implements IAiProvider {
             try {
                 const response = await geminiClient.models.generateContent({
                     model: model.name,
-                    contents: message,
+                    contents: toGeminiContents(message),
                     config: {
                         systemInstruction,
                         maxOutputTokens: MAX_OUTPUT_TOKENS,

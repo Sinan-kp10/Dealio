@@ -15,6 +15,17 @@ export interface AiProviderTool {
     parameters: Record<string, unknown>;
 }
 
+export type AiProviderMessage =
+    | {type: "user";content: string  }
+    | { type: "assistant"; content: string }
+    | { type: "assistant_tool_call"; toolCalls: AiProviderToolCall[] }
+    | {
+        type: "tool_result";
+        toolCallId: string;
+        name: string;
+        content: string;
+      };
+  
 export interface IAiProvider {
-    generateResponse(message: string,systemInstruction: string,tools: AiProviderTool[]): Promise<AiProviderResponse>;
+    generateResponse(message: AiProviderMessage[],systemInstruction: string,tools: AiProviderTool[]): Promise<AiProviderResponse>;
 }

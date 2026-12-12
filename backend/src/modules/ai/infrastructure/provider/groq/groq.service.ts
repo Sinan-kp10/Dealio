@@ -1,7 +1,8 @@
-import type { AiProviderResponse, AiProviderTool, IAiProvider } from "../../../application/interfaces/ai-provider.interface";
+import type { AiProviderMessage, AiProviderResponse, AiProviderTool, IAiProvider } from "../../../application/interfaces/ai-provider.interface";
 import { BadGatewayError } from "../../../../../shared/errors/app-error";
 import { isModelNotFoundError, isRateLimitError, isTransientProviderError } from "../../utils/is-retryable-provider-error";
 import { groqClient } from "./groq.client";
+import { toGroqMessages } from "./groq-message.mapper";
 
 const MAX_COMPLETION_TOKENS = 512;
 
@@ -12,22 +13,22 @@ const GROQ_MODELS = [
 ] as const;
 
 export class GroqService implements IAiProvider {
-    generateResponse= async (message: string, systemInstruction: string,tools: AiProviderTool[]): Promise<AiProviderResponse>=> {
-          const groqTools = tools.map((tool) => ({
-                type: "function" as const,
-                function: {
-                    name: tool.name,
-                    description: tool.description,
-                    parameters: tool.parameters,
-                },
-            }));
+    generateResponse= async (message: AiProviderMessage[], systemInstruction: string,tools: AiProviderTool[]): Promise<AiProviderResponse>=> {
+        const groqTools = tools.map((tool) => ({
+            type: "function" as const,
+            function: {
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters,
+            },
+        }));
         for (const model of GROQ_MODELS) {
             try {
                 const response = await groqClient.chat.completions.create({
                     model: model.name,
                     messages: [
                         { role: "system", content: systemInstruction },
-                        { role: "user", content: message },
+                        ...toGroqMessages(message)
                     ],
                     ...(groqTools.length > 0 && {
                         tools: groqTools,
