@@ -10,21 +10,20 @@ Customers can create a quotation request to receive proposals from relevant ente
 
 **Steps:**
 
-1. Log in to your Dealio customer account.
-2. Open **My Quotation Requests** from the customer dashboard/sidebar.
-3. Click **Create Quotation**.
-4. Fill in the required information:
+1. Open **My Quotation Requests** from the customer navigation.
+2. Click **Create Quotation**.
+3. Fill in the required information:
    - Product Name
    - Category
    - Subcategory
    - Quantity
    - Description / Detailed Requirements
-5. Optionally provide your budget and preferred location.
-6. Click **Submit Quotation Request**.
+4. Optionally provide your budget and preferred location.
+5. Click **Submit Quotation Request**.
 
 After submission, the request appears under My Quotation Requests.
 
-Relevant enterprises are matched based on the selected category and subcategory. You will receive notifications when enterprises submit proposals.
+After submitting your quotation request, relevant enterprises can review it and send you proposals. You will receive notifications when proposals are submitted.
 
 ## 2. Viewing Quotation Requests
 

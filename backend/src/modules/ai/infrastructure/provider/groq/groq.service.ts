@@ -19,6 +19,10 @@ export class GroqService implements IAiProvider {
             function: {
                 name: tool.name,
                 description: tool.description,
+                parameters: {
+                    type: "object",
+                    properties: {},
+                },
             },
         }));
         for (const model of GROQ_MODELS) {

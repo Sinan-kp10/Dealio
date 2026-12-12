@@ -54,7 +54,7 @@ If you do not want to respond to a quotation request:
 
 **Important:** This action cannot be undone. Once a request is marked as not interested, you cannot restore it or submit a proposal for that request.
 
-## 3. Submitting a Commercial Proposal
+## 3. Submitting a Proposal
 
 If you can fulfil the customer's requirements, you can submit a proposal.
 
