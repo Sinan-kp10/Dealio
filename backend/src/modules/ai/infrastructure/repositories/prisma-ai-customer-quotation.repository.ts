@@ -26,13 +26,13 @@ export class PrismaAiCustomerQuotationRepository implements IAiCustomerQuotation
                 orderBy: {
                     created_at: "desc",
                 },
-                take: 3,
+                take: 2,
             }),
         ]);
 
         return {
             totalCount,
-            hasMore: totalCount > 3,
+            hasMore: totalCount > 2,
             quotationRequests: quotationRequests.map((request) => ({
                 id: request.id,
                 quotationCode: request.quotation_code,

@@ -42,6 +42,7 @@ export function AiChatWidget() {
   const [hasLoadedInitial, setHasLoadedInitial] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const shouldScrollToBottomRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen || hasLoadedInitial) return;
@@ -56,11 +57,7 @@ export function AiChatWidget() {
         setNextCursor(res.nextCursor);
         setHasMore(res.hasMore);
         setHasLoadedInitial(true);
-        requestAnimationFrame(() => {
-          if (messagesContainerRef.current) {
-            messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-          }
-        });
+        shouldScrollToBottomRef.current = true;
       } catch {
         setError("Failed to load chat history.");
       } finally {
@@ -70,6 +67,17 @@ export function AiChatWidget() {
 
     loadInitialMessages();
   }, [isOpen, hasLoadedInitial]);
+
+  useEffect(() => {
+    if (!isOpen || !hasLoadedInitial) return;
+    shouldScrollToBottomRef.current = true;
+  }, [isOpen, hasLoadedInitial]);
+
+  useEffect(() => {
+    if (!isOpen || !shouldScrollToBottomRef.current || !messagesContainerRef.current) return;
+    messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    shouldScrollToBottomRef.current = false;
+  }, [messages.length, isLoading, isOpen]);
 
   const handleScroll = async () => {
     const el = messagesContainerRef.current;
@@ -112,11 +120,11 @@ export function AiChatWidget() {
       content: trimmed,
     };
 
+    shouldScrollToBottomRef.current = true;
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setError(null);
     setIsLoading(true);
-
     try {
       const response = await generateAiResponse({
         message: trimmed,
@@ -128,6 +136,7 @@ export function AiChatWidget() {
         content: response,
       };
 
+      shouldScrollToBottomRef.current = true;
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
       setError("Unable to get a response. Please try again.");

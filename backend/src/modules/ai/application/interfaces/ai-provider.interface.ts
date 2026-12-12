@@ -1,6 +1,7 @@
 export interface AiProviderToolCall {
     id: string;
     providerId?: string;
+    providerThoughtSignature?: string;
     name: string;
     arguments: Record<string, unknown>;
 }

@@ -31,15 +31,15 @@ export class PrismaAiEnterpriseQuotationRepository implements IAiEnterpriseQuota
                 orderBy: {
                     created_at: "desc",
                 },
-                take: 3,
+                take: 2,
                 select: {
+                    status: true,
                     quotation: {
                         select: {
                             id: true,
                             quotation_code: true,
                             product_name: true,
                             quantity: true,
-                            status: true,
                             created_at: true,
                         },
                     },
@@ -49,13 +49,13 @@ export class PrismaAiEnterpriseQuotationRepository implements IAiEnterpriseQuota
 
         return {
             totalCount,
-            hasMore : totalCount > 3,
-            quotationRequests: requests.map(({ quotation }) => ({
+            hasMore : totalCount > 2,
+            quotationRequests: requests.map(({ status, quotation }) => ({
                 id: quotation.id,
                 quotationCode: quotation.quotation_code,
                 productName: quotation.product_name,
                 quantity: quotation.quantity,
-                status: quotation.status,
+                status,
                 createdAt: quotation.created_at.toISOString(),
             })),
         };

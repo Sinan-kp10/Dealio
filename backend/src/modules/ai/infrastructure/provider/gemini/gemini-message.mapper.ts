@@ -19,14 +19,19 @@ export const toGeminiContents = (messages: AiProviderMessage[]) => {
                 return {
                     role: "model" as const,
                     parts: message.toolCalls.map((toolCall) => ({
+                        ...(toolCall.providerThoughtSignature && {
+                            thoughtSignature: toolCall.providerThoughtSignature,
+                        }),
                         functionCall: {
-                            id: toolCall.id,
+                            ...(toolCall.providerId && {
+                                id: toolCall.providerId,
+                            }),
                             name: toolCall.name,
                             args: toolCall.arguments,
                         },
                     })),
                 };
-
+                
             case "tool_result":
                 return {
                     role: "user" as const,

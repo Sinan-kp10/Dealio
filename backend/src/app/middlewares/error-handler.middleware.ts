@@ -14,7 +14,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req: Request,
         });
         return;
     }
-
+    console.error("Global error handler:", error);
     res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
         success: false,
         message: "Something went wrong.",

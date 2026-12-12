@@ -37,14 +37,23 @@ export class GeminiService implements IAiProvider {
                     },
                 });
 
-                const toolCalls = (response.functionCalls ?? []).map(
-                    (functionCall, index) => ({
+                const toolCallParts = response.candidates?.[0]?.content?.parts ?? [];
+
+                const toolCalls = toolCallParts.flatMap((part, index) => {
+                    if (!part.functionCall) {
+                        return [];
+                    }
+
+                    const functionCall = part.functionCall;
+
+                    return [{
                         id: functionCall.id ?? `${functionCall.name}-${index}`,
                         providerId: functionCall.id,
+                        providerThoughtSignature: part.thoughtSignature,
                         name: functionCall.name ?? "",
                         arguments: functionCall.args ?? {},
-                    }),
-                );
+                    }];
+                });
 
                 const generatedText = toolCalls.length > 0 ? undefined : response.text?.trim();
 
