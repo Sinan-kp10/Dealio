@@ -4,12 +4,11 @@ import type { AiToolExecutionContext } from "./ai-tool-execution-context.interfa
 export interface AiToolDefinition {
     name: string;
     description: string;
-    parameters: Record<string, unknown>;
 }
 
 export interface IAiTool {
     definition: AiToolDefinition;
     allowedRoles: readonly AiKnowledgeRole[];
 
-    execute( args: Record<string, unknown>,context: AiToolExecutionContext): Promise<unknown>;
+    execute(context: AiToolExecutionContext): Promise<unknown>;
 }

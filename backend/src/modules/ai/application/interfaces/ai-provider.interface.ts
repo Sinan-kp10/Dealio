@@ -3,7 +3,6 @@ export interface AiProviderToolCall {
     providerId?: string;
     providerThoughtSignature?: string;
     name: string;
-    arguments: Record<string, unknown>;
 }
 
 export interface AiProviderResponse {
@@ -14,7 +13,6 @@ export interface AiProviderResponse {
 export interface AiProviderTool {
     name: string;
     description: string;
-    parameters: Record<string, unknown>;
 }
 
 export type AiProviderMessage =

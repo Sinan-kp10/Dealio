@@ -20,7 +20,7 @@ export class AiToolRegistry {
         return Array.from(this.tools.values()).filter((tool) => tool.allowedRoles.includes(role)).map((tool) => tool.definition);
     }
 
-    execute(toolName: string,args: Record<string, unknown>,context: AiToolExecutionContext): Promise<unknown> {
+    execute(toolName: string,context: AiToolExecutionContext): Promise<unknown> {
         const tool = this.tools.get(toolName);
 
         if (!tool) {
@@ -31,6 +31,6 @@ export class AiToolRegistry {
             throw new ForbiddenError("You are not allowed to use this AI tool.",);
         }
 
-        return tool.execute(args, context);
+        return tool.execute(context);
     }
 }

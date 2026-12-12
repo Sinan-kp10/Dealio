@@ -19,7 +19,6 @@ export class GroqService implements IAiProvider {
             function: {
                 name: tool.name,
                 description: tool.description,
-                parameters: tool.parameters,
             },
         }));
         for (const model of GROQ_MODELS) {
@@ -45,9 +44,6 @@ export class GroqService implements IAiProvider {
                     (toolCall) => ({
                         id: toolCall.id,
                         name: toolCall.function.name,
-                        arguments: this.parseToolArguments(
-                            toolCall.function.arguments,
-                        ),
                     }),
                 );
 
@@ -76,23 +72,5 @@ export class GroqService implements IAiProvider {
         }
 
         throw new BadGatewayError("All Groq models are currently unavailable.");
-    }
-
-    private parseToolArguments(argumentsString: string): Record<string, unknown> {
-        try {
-            const parsed: unknown = JSON.parse(argumentsString);
-
-            if (
-                typeof parsed !== "object" ||
-                parsed === null ||
-                Array.isArray(parsed)
-            ) {
-                throw new BadGatewayError("Tool arguments must be an object.");
-            }
-
-            return parsed as Record<string, unknown>;
-        } catch {
-            throw new BadGatewayError("Groq returned invalid tool arguments.");
-        }
     }
 }

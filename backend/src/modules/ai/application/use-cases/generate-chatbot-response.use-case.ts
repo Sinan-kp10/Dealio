@@ -67,7 +67,6 @@ export class GenerateChatbotResponseUseCase implements IUseCase<GenerateChatbotR
         response.toolCalls.map(async (toolCall) => {
             const result = await this.aiToolRegistry.execute(
               toolCall.name,
-              toolCall.arguments,
               executionContext,
             );
 

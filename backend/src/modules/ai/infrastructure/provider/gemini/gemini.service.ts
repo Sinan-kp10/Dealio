@@ -19,7 +19,6 @@ export class GeminiService implements IAiProvider {
         const functionDeclarations : FunctionDeclaration[] = tools.map((tool)=> ({
             name : tool.name,
             description : tool.description,
-            parameters: tool.parameters as FunctionDeclaration["parameters"],
         }))
 
         for (const model of GEMINI_MODELS) {
@@ -51,7 +50,6 @@ export class GeminiService implements IAiProvider {
                         providerId: functionCall.id,
                         providerThoughtSignature: part.thoughtSignature,
                         name: functionCall.name ?? "",
-                        arguments: functionCall.args ?? {},
                     }];
                 });
 

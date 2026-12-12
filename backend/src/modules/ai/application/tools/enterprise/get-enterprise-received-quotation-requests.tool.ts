@@ -7,11 +7,6 @@ export class GetEnterpriseReceivedQuotationRequestsTool implements IAiTool {
         name: "get_enterprise_received_quotation_requests",
         description:
             "Get the authenticated enterprise manager's latest received quotation requests and total count. Use when an enterprise manager asks to view or check their received quotation requests.",
-        parameters: {
-            type: "object",
-            properties: {},
-            required: [],
-        },
     };
 
     readonly allowedRoles = ["ENTERPRISE_MANAGER"] as const;
@@ -20,7 +15,7 @@ export class GetEnterpriseReceivedQuotationRequestsTool implements IAiTool {
         private readonly quotationRepository: IAiEnterpriseQuotationRepository,
     ) {}
 
-    execute = async (_args: Record<string, unknown>,context: AiToolExecutionContext,): Promise<unknown> => {
+    execute = async (context: AiToolExecutionContext,): Promise<unknown> => {
         return this.quotationRepository.getLatestReceivedQuotationRequests(context.userId)
     };
 }

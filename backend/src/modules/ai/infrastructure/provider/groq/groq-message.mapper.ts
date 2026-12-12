@@ -25,7 +25,7 @@ export const toGroqMessages = (messages: AiProviderMessage[]): ChatCompletionMes
                         type: "function",
                         function: {
                             name: toolCall.name,
-                            arguments: JSON.stringify(toolCall.arguments),
+                            arguments: "{}",
                         },
                     })),
                 };

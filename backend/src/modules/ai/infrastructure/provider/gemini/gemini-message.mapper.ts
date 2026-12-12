@@ -27,7 +27,7 @@ export const toGeminiContents = (messages: AiProviderMessage[]) => {
                                 id: toolCall.providerId,
                             }),
                             name: toolCall.name,
-                            args: toolCall.arguments,
+                            args: {},
                         },
                     })),
                 };
