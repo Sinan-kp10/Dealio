@@ -33,7 +33,9 @@ export const toGeminiContents = (messages: AiProviderMessage[]) => {
                     parts: [
                         {
                             functionResponse: {
-                                id: message.toolCallId,
+                                ...(message.providerToolCallId && {
+                                    id: message.providerToolCallId,
+                                }),
                                 name: message.name,
                                 response: {
                                     result: message.content,

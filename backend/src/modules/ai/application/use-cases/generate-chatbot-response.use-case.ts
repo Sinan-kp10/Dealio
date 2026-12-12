@@ -34,7 +34,12 @@ export class GenerateChatbotResponseUseCase implements IUseCase<GenerateChatbotR
 
     const availableTools = this.aiToolRegistry.getAvailableTools(role);
 
-    const messages: AiProviderMessage[] = [{ type: "user", content: message }];
+    const conversationHistory = await this.aiConversationRepository.getMessages(conversation.id,undefined,10)
+
+    const messages: AiProviderMessage[] =conversationHistory.messages.map((item) => ({
+      type: item.role === "USER" ? "user" : "assistant",
+      content: item.content,
+    }));
 
     const executionContext: AiToolExecutionContext = {userId,role};
 
@@ -69,6 +74,7 @@ export class GenerateChatbotResponseUseCase implements IUseCase<GenerateChatbotR
             return {
               type: "tool_result" as const,
               toolCallId: toolCall.id,
+              providerToolCallId: toolCall.providerId,
               name: toolCall.name,
               content: JSON.stringify(result) ?? "null",
             };

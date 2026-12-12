@@ -40,12 +40,13 @@ export class GeminiService implements IAiProvider {
                 const toolCalls = (response.functionCalls ?? []).map(
                     (functionCall, index) => ({
                         id: functionCall.id ?? `${functionCall.name}-${index}`,
+                        providerId: functionCall.id,
                         name: functionCall.name ?? "",
                         arguments: functionCall.args ?? {},
                     }),
                 );
 
-                const generatedText = response.text?.trim();
+                const generatedText = toolCalls.length > 0 ? undefined : response.text?.trim();
 
                 if (!generatedText && toolCalls.length === 0) {
                     throw new BadGatewayError("Gemini returned an empty response.");

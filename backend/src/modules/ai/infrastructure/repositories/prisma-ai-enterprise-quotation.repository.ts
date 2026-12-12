@@ -31,7 +31,7 @@ export class PrismaAiEnterpriseQuotationRepository implements IAiEnterpriseQuota
                 orderBy: {
                     created_at: "desc",
                 },
-                take: 4,
+                take: 3,
                 select: {
                     quotation: {
                         select: {
@@ -50,7 +50,7 @@ export class PrismaAiEnterpriseQuotationRepository implements IAiEnterpriseQuota
         return {
             totalCount,
             hasMore : totalCount > 3,
-            quotationRequests: requests.slice(0, 3).map(({ quotation }) => ({
+            quotationRequests: requests.map(({ quotation }) => ({
                 id: quotation.id,
                 quotationCode: quotation.quotation_code,
                 productName: quotation.product_name,
