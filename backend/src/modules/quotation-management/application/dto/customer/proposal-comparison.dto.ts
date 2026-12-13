@@ -25,3 +25,8 @@ export interface ProposalComparisonDataDto {
     };
     proposals: ProposalComparisonItemDto[];
 }
+
+export interface CompareQuotationProposalsResultDto {
+    recommendedProposalId: string;
+    explanation: string;
+}

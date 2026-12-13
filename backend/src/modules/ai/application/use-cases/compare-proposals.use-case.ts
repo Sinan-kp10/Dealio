@@ -2,7 +2,7 @@ import { BadGatewayError } from "../../../../shared/errors/app-error.js";
 import type { IAiProvider } from "../interfaces/ai-provider.interface.js";
 import type {ProposalComparisonDataDto,ProposalComparisonResultDto} from "../dto/proposal-comparison.dto.js";
 import { PROPOSAL_COMPARISON_PROMPT } from "../prompts/proposal-comparison/proposal-comparison.prompt.js";
-import { IProposalComparisonService } from "../../domain/services/proposal-comparison.service.js";
+import type { IProposalComparisonService } from "../../domain/services/proposal-comparison.service.js";
 
 export class CompareProposalsUseCase implements IProposalComparisonService {
     constructor(private readonly aiProvider: IAiProvider) {}
@@ -27,11 +27,9 @@ export class CompareProposalsUseCase implements IProposalComparisonService {
             throw new BadGatewayError("AI returned an invalid proposal comparison response.");
         }
 
-        if (
-            (result.recommendedProposalId !== null &&
-                !data.proposals.some((proposal) => proposal.id === result.recommendedProposalId)) ||
-            typeof result.explanation !== "string"
-        ) {
+        const isValidProposal = data.proposals.some((proposal) => proposal.id === result.recommendedProposalId)
+
+        if (!isValidProposal || typeof result.explanation !== "string") {
             throw new BadGatewayError("AI returned an invalid proposal comparison response.");
         }
 

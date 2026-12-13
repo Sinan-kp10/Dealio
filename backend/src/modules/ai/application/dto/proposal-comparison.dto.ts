@@ -25,6 +25,6 @@ export interface ProposalComparisonDataDto {
 }
 
 export interface ProposalComparisonResultDto {
-    recommendedProposalId: string | null;
+    recommendedProposalId: string
     explanation: string;
 }
