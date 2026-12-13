@@ -19,6 +19,17 @@ export class PlatformSettingsController {
         }
     };
 
+    getCommissionRate = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const settings = await this.getPlatformSettingsUseCase.execute();
+            sendResponse(res, "Commission rate retrieved successfully", {
+                commissionRate: settings.commissionRate,
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+
     getPlatformSettings = async (_req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {
             const settings = await this.getPlatformSettingsUseCase.execute();

@@ -11,3 +11,8 @@ export const updateAdminPlatformSettings = async (payload: UpdatePlatformSetting
     const response = await axiosInstance.patch<ApiResponse<PlatformSettings>>("/admin/settings", payload);
     return response.data.data;
 };
+
+export const getPublicCommissionRate = async (): Promise<{ commissionRate: number }> => {
+    const response = await axiosInstance.get<ApiResponse<{ commissionRate: number }>>("/platform-settings/commission-rate");
+    return response.data.data;
+};

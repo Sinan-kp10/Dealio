@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 const SECTIONS = [
@@ -64,6 +64,7 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPolicyPage() {
+  const navigate = useNavigate();
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -72,13 +73,14 @@ export default function PrivacyPolicyPage() {
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F1D2F]">
       <div className="w-full px-4 sm:px-8 lg:px-14 py-8 sm:py-12 space-y-8">
         <div className="flex items-center justify-between border-b border-slate-200 pb-5">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#244673] hover:underline"
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#244673] hover:underline cursor-pointer"
           >
             <ArrowLeft size={15} />
-            <span>Back to Home</span>
-          </Link>
+            <span>Back</span>
+          </button>
           <Link to="/" className="shrink-0">
             <img src="/dealio-logo.png" alt="Dealio" className="h-8 w-auto object-contain" />
           </Link>

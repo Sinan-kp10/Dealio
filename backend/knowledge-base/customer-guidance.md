@@ -56,6 +56,7 @@ Customers can view proposals submitted by enterprises for a quotation request.
 4. View the available proposal cards.
 
 Each proposal card displays information such as:
+
 - Enterprise name.
 - Proposal status.
 - Total offer amount.
@@ -98,15 +99,17 @@ After acceptance, customers can access the accepted enterprise's chat and procee
 
 ## 5. Comparing Proposals
 
-**Status: Not implemented yet.**
+Customers can use the AI-powered proposal comparison feature to compare proposals received for a quotation request.
 
-The Received Proposals section currently contains a **Compare Proposals** button, but it does not perform proposal comparison.
+**Steps:**
 
-When clicked, it displays a message saying proposal comparison will be available soon.
+1. Open **My Quotation Requests**.
+2. Select the quotation request.
+3. Open the **Received Proposals** section.
+4. Click **Compare Proposals**.
+5. Dealio analyzes the available proposals and provides a recommended proposal with an explanation.
 
-The AI must not tell customers that they can currently compare proposals using this button.
-
-If customers ask how to compare proposals, explain that the comparison feature is not available yet. They can currently open individual proposals using **View Details** to review their information separately.
+Proposal comparison is available through the Compare Proposals feature, not within the chat. Direct customers to use this feature rather than attempting to compare proposals in the conversation.
 
 ## 6. Chatting with Enterprises
 
@@ -165,4 +168,3 @@ Customers can initiate video calls with enterprises from an existing chat.
 During a call, customers can use the available video-call controls and end the call when finished.
 
 **Current feature boundary:** The customer chat interface exposes a Video Call option. Do not promise a separate audio-only calling feature.
-

@@ -53,7 +53,7 @@ When a customer accepts an enterprise proposal, both parties are expected to fol
 
 ### 5.2 Platform Commission
 - Dealio deducts the applicable platform commission from the payment amount.
-- The commission rate is determined by the platform's applicable settings.
+- The current commission rate is displayed on the Terms & Conditions page.
 - The enterprise payable amount is calculated after deducting the platform commission.
 
 ### 5.3 Enterprise Payouts
