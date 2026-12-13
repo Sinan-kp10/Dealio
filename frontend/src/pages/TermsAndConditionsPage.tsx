@@ -1,6 +1,7 @@
-import { useLayoutEffect } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { getPublicCommissionRate } from "../features/settings/services/platform-settings.service";
 
 const SECTIONS = [
   {
@@ -75,21 +76,31 @@ const SECTIONS = [
 ];
 
 export default function TermsAndConditionsPage() {
+  const navigate = useNavigate();
+  const [commissionRate, setCommissionRate] = useState<number | null>(null);
+
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+
+  useEffect(() => {
+    getPublicCommissionRate()
+      .then((res) => setCommissionRate(res.commissionRate))
+      .catch(() => {});
   }, []);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F1D2F]">
       <div className="w-full px-4 sm:px-8 lg:px-14 py-8 sm:py-12 space-y-8">
         <div className="flex items-center justify-between border-b border-slate-200 pb-5">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#244673] hover:underline"
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#244673] hover:underline cursor-pointer"
           >
             <ArrowLeft size={15} />
-            <span>Back to Home</span>
-          </Link>
+            <span>Back</span>
+          </button>
           <Link to="/" className="shrink-0">
             <img src="/dealio-logo.png" alt="Dealio" className="h-8 w-auto object-contain" />
           </Link>
@@ -117,7 +128,11 @@ export default function TermsAndConditionsPage() {
               {section.points && section.points.length > 0 && (
                 <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600 leading-relaxed max-w-5xl">
                   {section.points.map((point) => (
-                    <li key={point}>{point}</li>
+                    <li key={point}>
+                      {point === "Dealio deducts the applicable platform commission rate from the deal amount." && commissionRate !== null
+                        ? `Dealio deducts a ${commissionRate}% platform commission rate from the deal amount.`
+                        : point}
+                    </li>
                   ))}
                 </ul>
               )}

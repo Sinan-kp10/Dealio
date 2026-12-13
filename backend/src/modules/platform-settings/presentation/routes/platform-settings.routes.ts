@@ -7,8 +7,9 @@ import { updatePlatformSettingsSchema } from "../validators/update-platform-sett
 
 const router = Router();
 
-// Public maintenance status
+// Public routes
 router.get("/maintenance/status", platformSettingsController.getMaintenanceStatus);
+router.get("/platform-settings/commission-rate", platformSettingsController.getCommissionRate);
 
 // Admin platform settings
 router.get("/admin/settings",authMiddleware,requireRole("ADMIN"),platformSettingsController.getPlatformSettings);
