@@ -5,6 +5,8 @@ import { GetReceivedProposalsQueryDto, PaginatedCustomerReceivedProposalsDto, Re
 import { ReceivedProposalDetailsDto } from "../../../application/dto/customer/received-proposal-details.dto";
 import { customerProposalListItemSelect, customerProposalDetailsSelect, CustomerProposalMapper } from "../../mappers/customer/customer-proposal.mapper";
 import { receivedProposalWithQuotationSelect, ReceivedProposalWithQuotationMapper } from "../../mappers/customer/received-proposal-with-quotation.mapper";
+import { ProposalComparisonMapper, proposalComparisonSelect } from "../../mappers/customer/customer-proposal-comparison.mapper";
+import { ProposalComparisonDataDto } from "../../../application/dto/customer/proposal-comparison.dto";
 
 export class PrismaCustomerProposalRepository implements ICustomerProposalRepository {
     findById = async (id: string): Promise<ReceivedProposalWithQuotationDto | null> => {
@@ -130,5 +132,18 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
 
             return manager?.id ?? null;
         });
+    };
+
+    findProposalComparisonData = async (quotationId: string, userId: string): Promise<ProposalComparisonDataDto | null> => {
+        const quotation = await prisma.quotation_requests.findUnique({
+            where: {
+                id: quotationId,
+                customer_id: userId,
+                status: "PENDING",
+            },
+            select: proposalComparisonSelect,
+        });
+
+        return quotation ? ProposalComparisonMapper.toDto(quotation) : null;
     };
 }
