@@ -22,7 +22,7 @@ export class CompareQuotationProposalsUseCase {
         const result = await this.proposalComparisonService.execute(comparisonData);
 
         return {
-            recommendedProposal : result.recommendedProposalId,
+            recommendedProposalId: result.recommendedProposalId,
             explanation: result.explanation,
         };
     };
