@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { HttpStatusCode } from "../../../../shared/enums/http-status-code.enum";
-import { UnauthorizedError } from "../../../../shared/errors/app-error";
 import { sendResponse } from "../../../../shared/presentation/api-response";
 import { CheckoutSummaryDto, GetCheckoutInputDto } from "../../application/dto/checkout.dto";
 import {CustomerPaymentHistoryQueryDto,CustomerPaymentHistoryResponseDto,PaymentHistoryFilterStatus,} from "../../application/dto/payment-history.dto";
@@ -27,7 +26,7 @@ export class PaymentController {
 
     getPaymentHistory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const customerId = req.auth?.userId!;
+            const customerId = req.auth?.userId as string;
             const { page, limit, search, status } = req.query as {
                 page?: string;
                 limit?: string;
@@ -51,7 +50,7 @@ export class PaymentController {
 
     getCheckoutSummary = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
 
             const quotationId = String(req.params.quotationId);
             const summary = await this.getCheckoutSummaryUseCase.execute({
@@ -67,7 +66,7 @@ export class PaymentController {
 
     createPayment = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
 
             const { quotationId, amount } = req.body as {quotationId: string; amount: number;};
 
@@ -85,7 +84,7 @@ export class PaymentController {
 
     verifyPayment = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
 
             const { razorpayReferenceId, razorpayPaymentId, razorpaySignature } = req.body
 
@@ -104,7 +103,7 @@ export class PaymentController {
 
     failPayment = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
 
             const { razorpayReferenceId, razorpayPaymentId } = req.body;
 
@@ -122,7 +121,7 @@ export class PaymentController {
 
     downloadReceipt = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
             const paymentId = String(req.params.paymentId);
 
             const { filename, buffer } = await this.getPaymentReceiptUseCase.execute({

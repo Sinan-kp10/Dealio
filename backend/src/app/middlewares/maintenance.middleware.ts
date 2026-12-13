@@ -2,7 +2,6 @@ import type { NextFunction, Request, Response } from "express";
 import { jwtTokenService } from "../../modules/auth/infrastructure/container/infrastructure.container";
 import { getMaintenanceStatusUseCase } from "../../modules/platform-settings/infrastructure/container/platform-settings.container";
 import { AppError } from "../../shared/errors/app-error";
-import { error } from "node:console";
 
 const ALLOWED_PATHS = new Set([
     "/api/maintenance/status",

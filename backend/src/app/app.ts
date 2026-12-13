@@ -23,6 +23,7 @@ import enterprisePaymentRoutes from "../modules/payment/presentation/routes/ente
 import enterpriseDashboardRoutes from "../modules/dashboard/presentation/routes/enterprise-dashboard.routes";
 import adminDashboardRoutes from "../modules/dashboard/presentation/routes/admin-dashboard.routes";
 import platformSettingsRoutes from "../modules/platform-settings/presentation/routes/platform-settings.routes";
+import aiRoutes from "../modules/ai/presentation/routes/ai.routes.js";
 import cookieParser from "cookie-parser";
 import { env } from "../config/env";
 const app = express();
@@ -61,6 +62,7 @@ app.use("/api/enterprise/quotations", enterpriseQuotationRoutes);
 app.use("/api/profile", profilePictureRouter);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/api", platformSettingsRoutes);
 app.use("/api", categoryRoutes);
 

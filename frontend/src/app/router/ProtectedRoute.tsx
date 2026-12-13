@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 import useAuthStore from "../../stores/auth.store";
 import FullPageSpinner from "../../components/common/loading/FullPageSpinner";
+import { AiChatWidget } from "../../features/ai/components/AiChatWidget";
 
 interface ProtectedRouteProps {
   allowedRoles: ("ADMIN" | "ENTERPRISE_MANAGER" | "CUSTOMER")[];
@@ -24,7 +25,12 @@ function ProtectedRoute({allowedRoles} : ProtectedRouteProps){
         return <Navigate to="/forbidden" replace />;
     }
 
-    return <Outlet />;
+    return (
+        <>
+            <Outlet />
+            <AiChatWidget />
+        </>
+    );
 }
 
 export default ProtectedRoute

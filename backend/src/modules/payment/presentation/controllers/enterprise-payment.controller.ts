@@ -12,7 +12,7 @@ export class EnterprisePaymentController {
 
     getFinancialOverview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
             const { page, limit, search, status } = req.query as Partial<EnterpriseFinancialOverviewQueryDto>;
 
             const result = await this.getEnterpriseFinancialOverviewUseCase.execute({
@@ -33,7 +33,7 @@ export class EnterprisePaymentController {
 
     exportFinancialOverviewPdf = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const userId = req.auth?.userId!;
+            const userId = req.auth?.userId as string;
             const { search, status } = req.query as Partial<EnterpriseExportPdfQueryDto>;
 
             const { filename, buffer } = await this.exportEnterpriseFinancialPdfUseCase.execute({
