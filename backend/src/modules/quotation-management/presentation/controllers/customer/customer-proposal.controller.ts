@@ -2,14 +2,15 @@ import type { Request, Response, NextFunction } from "express";
 import { HttpStatusCode } from "../../../../../shared/enums/http-status-code.enum";
 import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { sendResponse } from "../../../../../shared/presentation/api-response";
-import { GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto, AcceptReceivedProposalInputDto } from "../../../application/dto/customer/customer-received-proposal.dto";
+import { GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto, AcceptReceivedProposalInputDto, CompareQuotationProposalsInputDto } from "../../../application/dto/customer/customer-received-proposal.dto";
 import { ReceivedProposalDetailsDto, GetReceivedProposalDetailsInputDto } from "../../../application/dto/customer/received-proposal-details.dto";
 
 export class CustomerProposalController {
     constructor(
         private readonly getReceivedProposalsUseCase: IUseCase<GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto>,
         private readonly getReceivedProposalDetailsUseCase: IUseCase<GetReceivedProposalDetailsInputDto, ReceivedProposalDetailsDto>,
-        private readonly acceptReceivedProposalUseCase: IUseCase<AcceptReceivedProposalInputDto, void>
+        private readonly acceptReceivedProposalUseCase: IUseCase<AcceptReceivedProposalInputDto, void>,
+        private readonly compareQuotationProposalsUseCase: IUseCase<CompareQuotationProposalsInputDto, unknown>
     ) {}
 
     getReceivedProposals = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -64,6 +65,19 @@ export class CustomerProposalController {
             });
 
             sendResponse(res, "Proposal accepted successfully", null, HttpStatusCode.OK);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    compareQuotationProposals = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const userId = req.auth?.userId as string;
+            const quotationId = req.params.quotationId as string;
+
+            const result = await this.compareQuotationProposalsUseCase.execute({ quotationId, userId });
+
+            sendResponse(res, "Proposals compared successfully", result, HttpStatusCode.OK);
         } catch (error) {
             next(error);
         }

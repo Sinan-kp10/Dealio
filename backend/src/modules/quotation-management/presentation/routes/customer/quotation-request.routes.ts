@@ -24,11 +24,6 @@ router.get("/:quotationId/proposals/:proposalId", validateRequest(getReceivedPro
 router.patch("/:quotationId/proposals/:proposalId/accept", validateRequest(getReceivedProposalDetailsSchema, "params"), customerProposalController.acceptReceivedProposal);
 router.post("/", validateRequest(createQuotationRequestSchema), quotationRequestController.createQuotationRequest);
 router.patch("/:quotationId", validateRequest(getQuotationRequestSchema, "params"), quotationRequestController.cancelQuotationRequest);
-router.post(
-    "/:quotationId/respond-completion",
-    validateRequest(getQuotationRequestSchema, "params"),
-    validateRequest(respondQuotationCompletionSchema, "body"),
-    quotationRequestController.respondToCompletion
-);
-
+router.post("/:quotationId/respond-completion",validateRequest(getQuotationRequestSchema, "params"),validateRequest(respondQuotationCompletionSchema, "body"),quotationRequestController.respondToCompletion);
+router.post( "/:quotationId/proposals/compare",validateRequest(getQuotationRequestSchema, "params"),customerProposalController.compareQuotationProposals);
 export default router;

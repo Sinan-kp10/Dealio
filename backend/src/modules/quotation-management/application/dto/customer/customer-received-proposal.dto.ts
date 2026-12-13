@@ -52,3 +52,8 @@ export interface ReceivedProposalWithQuotationDto {
     productName: string;
     quotationStatus: string;
 }
+
+export interface CompareQuotationProposalsInputDto {
+    quotationId: string;
+    userId: string;
+}
