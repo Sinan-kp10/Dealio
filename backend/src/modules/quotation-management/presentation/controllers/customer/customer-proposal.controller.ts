@@ -4,13 +4,14 @@ import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { sendResponse } from "../../../../../shared/presentation/api-response";
 import { GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto, AcceptReceivedProposalInputDto, CompareQuotationProposalsInputDto } from "../../../application/dto/customer/customer-received-proposal.dto";
 import { ReceivedProposalDetailsDto, GetReceivedProposalDetailsInputDto } from "../../../application/dto/customer/received-proposal-details.dto";
+import { CompareQuotationProposalsResultDto } from "../../../application/dto/customer/proposal-comparison.dto";
 
 export class CustomerProposalController {
     constructor(
         private readonly getReceivedProposalsUseCase: IUseCase<GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto>,
         private readonly getReceivedProposalDetailsUseCase: IUseCase<GetReceivedProposalDetailsInputDto, ReceivedProposalDetailsDto>,
         private readonly acceptReceivedProposalUseCase: IUseCase<AcceptReceivedProposalInputDto, void>,
-        private readonly compareQuotationProposalsUseCase: IUseCase<CompareQuotationProposalsInputDto, unknown>
+        private readonly compareQuotationProposalsUseCase: IUseCase<CompareQuotationProposalsInputDto, CompareQuotationProposalsResultDto>
     ) {}
 
     getReceivedProposals = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
