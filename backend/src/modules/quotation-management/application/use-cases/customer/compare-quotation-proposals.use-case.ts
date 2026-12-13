@@ -21,14 +21,8 @@ export class CompareQuotationProposalsUseCase {
 
         const result = await this.proposalComparisonService.execute(comparisonData);
 
-        const recommendedProposal = comparisonData.proposals.find((proposal) => proposal.id === result.recommendedProposalId);
-
-        if (!recommendedProposal) {
-            throw new NotFoundError("Not found recommended Proposal ID");
-        }
-
         return {
-            recommendedProposal,
+            recommendedProposal : result.recommendedProposalId,
             explanation: result.explanation,
         };
     };
