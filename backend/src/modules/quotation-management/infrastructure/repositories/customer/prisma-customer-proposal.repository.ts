@@ -139,7 +139,7 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
             where: {
                 id: quotationId,
                 customer_id: userId,
-                status: "PENDING",
+                status: "PROPOSAL_RECEIVED",
             },
             select: proposalComparisonSelect,
         });

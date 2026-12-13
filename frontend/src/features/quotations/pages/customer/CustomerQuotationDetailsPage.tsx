@@ -366,6 +366,7 @@ export function CustomerQuotationDetailsPage() {
         <div className={activeTab === "PROPOSALS" ? "block" : "hidden"}>
           <CustomerReceivedProposalsSection
             quotationId={quotation.id}
+            quotationStatus={quotation.status}
             onProposalAccepted={handleProposalAccepted}
           />
         </div>

@@ -1,5 +1,5 @@
 import axiosInstance from "../../../app/lib/axios";
-import type { CustomerReceivedProposalsResponse, ReceivedProposalDetailsResponse, GetReceivedProposalsParams } from "../types/customer-received-proposal.types";
+import type { CustomerReceivedProposalsResponse, ReceivedProposalDetailsResponse, GetReceivedProposalsParams, CompareProposalsResponse } from "../types/customer-received-proposal.types";
 import type { QuotationDetailsResponse } from "../types/quotation-details";
 import type {CreateQuotationRequestPayload,CreateQuotationResponse,QuotationListParams,QuotationListResponse,} from "../types/quotation.types";
 
@@ -39,4 +39,9 @@ export const acceptReceivedProposal = async (quotationId: string, proposalId: st
 
 export const respondToQuotationCompletion = async (quotationId: string,payload: { action: "ACCEPT" | "REJECT"; reason?: string }): Promise<void> => {
     await axiosInstance.post<void>(`/customer/quotations/${quotationId}/respond-completion`, payload);
+};
+
+export const compareCustomerProposals = async (quotationId: string): Promise<CompareProposalsResponse> => {
+    const response = await axiosInstance.post<CompareProposalsResponse>(`/customer/quotations/${quotationId}/proposals/compare`,undefined,{timeout: 60000});
+    return response.data;
 };

@@ -1,23 +1,24 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeftRight, Search, RotateCcw } from "lucide-react";
-import { toast } from "react-toastify";
+import { Sparkles, Search, RotateCcw } from "lucide-react";
 import { CustomerReceivedProposalCard } from "./CustomerReceivedProposalCard";
 import { CustomerReceivedProposalSkeleton } from "./loading/CustomerReceivedProposalSkeleton";
 import { CustomerReceivedProposalDetailsDrawer } from "./CustomerReceivedProposalDetailsDrawer";
+import { CompareProposalsModal } from "./CompareProposalsModal";
 import { Pagination } from "../../../../components/common/pagination/Pagination";
-import { getCustomerReceivedProposals } from "../../services/quotation.service";
+import { compareCustomerProposals, getCustomerReceivedProposals } from "../../services/quotation.service";
 import { handleApiError } from "../../../../utils/errorHandler";
 import useDebounce from "../../../../hook/useDebounce";
-import type { CustomerReceivedProposal } from "../../types/customer-received-proposal.types";
+import type { CustomerReceivedProposal, ProposalComparisonResult } from "../../types/customer-received-proposal.types";
 
 interface CustomerReceivedProposalsSectionProps {
   quotationId: string;
+  quotationStatus?: string;
   onProposalAccepted?: () => void;
 }
 const PAGE_LIMIT = 9;
 
-export function CustomerReceivedProposalsSection({quotationId, onProposalAccepted}: CustomerReceivedProposalsSectionProps) {
+export function CustomerReceivedProposalsSection({quotationId, quotationStatus, onProposalAccepted}: CustomerReceivedProposalsSectionProps) {
   const navigate = useNavigate();
   const [proposals, setProposals] = useState<CustomerReceivedProposal[]>([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -26,6 +27,9 @@ export function CustomerReceivedProposalsSection({quotationId, onProposalAccepte
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [isComparing, setIsComparing] = useState(false);
+  const [compareResult, setCompareResult] = useState<ProposalComparisonResult | null>(null);
 
   const debouncedSearch = useDebounce(search, 400);
 
@@ -62,8 +66,20 @@ export function CustomerReceivedProposalsSection({quotationId, onProposalAccepte
     };
   }, [quotationId, debouncedSearch, currentPage, refreshKey]);
 
-  const handleCompareProposals = () => {
-    toast.info("Proposal comparison will be available here soon");
+  const handleCompareProposals = async () => {
+    setIsCompareOpen(true);
+    setIsComparing(true);
+    setCompareResult(null);
+
+    try {
+      const response = await compareCustomerProposals(quotationId);
+      setCompareResult(response.data);
+    } catch (error) {
+      setIsCompareOpen(false);
+      handleApiError(error, "Failed to compare proposals");
+    } finally {
+      setIsComparing(false);
+    }
   };
   
   const handleChat = (proposal: CustomerReceivedProposal) => {
@@ -91,14 +107,16 @@ export function CustomerReceivedProposalsSection({quotationId, onProposalAccepte
           />
         </div>
 
-        <button
-          type="button"
-          onClick={handleCompareProposals}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1e3a5f] bg-[#edf4fb] hover:bg-[#e0effa] border border-[#b8d6f2] hover:border-[#8bbce8] active:scale-[0.98] rounded-xl transition-all shadow-2xs cursor-pointer shrink-0 self-stretch sm:self-auto"
-        >
-          <ArrowLeftRight size={15} strokeWidth={2.4} className="text-[#204066]" />
-          <span>Compare Proposals</span>
-        </button>
+        {quotationStatus === "PROPOSAL_RECEIVED" && proposals.length > 1 && (
+          <button
+            type="button"
+            onClick={handleCompareProposals}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#244673] hover:bg-[#1c375b] active:scale-[0.98] rounded-xl transition-all shadow-xs cursor-pointer shrink-0 self-stretch sm:self-auto"
+          >
+            <Sparkles size={15} strokeWidth={2.2} className="text-white" />
+            <span>Compare Proposals</span>
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -177,6 +195,25 @@ export function CustomerReceivedProposalsSection({quotationId, onProposalAccepte
         onProposalAccepted={() => {
           setRefreshKey((prev) => prev + 1);
           onProposalAccepted?.();
+        }}
+      />
+
+      <CompareProposalsModal
+        isOpen={isCompareOpen}
+        isLoading={isComparing}
+        result={compareResult}
+        recommendedProposal={
+          proposals.find((p) => p.id === compareResult?.recommendedProposalId) ?? null
+        }
+        onClose={() => setIsCompareOpen(false)}
+        onViewDetails={(proposalId) => {
+          const proposal = proposals.find((p) => p.id === proposalId);
+          setIsCompareOpen(false);
+          if (proposal) handleChat(proposal);
+        }}
+        onAcceptProposal={(proposalId) => {
+          setIsCompareOpen(false);
+          setSelectedProposalId(proposalId);
         }}
       />
     </div>

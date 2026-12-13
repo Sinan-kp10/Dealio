@@ -63,3 +63,14 @@ export interface ReceivedProposalDetailsResponse {
   message: string;
   data: ReceivedProposalDetails;
 }
+
+export interface ProposalComparisonResult {
+  recommendedProposalId: string;
+  explanation: string;
+}
+
+export interface CompareProposalsResponse {
+  success: boolean;
+  message: string;
+  data: ProposalComparisonResult;
+}
