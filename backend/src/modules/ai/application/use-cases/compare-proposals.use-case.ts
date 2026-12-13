@@ -2,8 +2,9 @@ import { BadGatewayError } from "../../../../shared/errors/app-error.js";
 import type { IAiProvider } from "../interfaces/ai-provider.interface.js";
 import type {ProposalComparisonDataDto,ProposalComparisonResultDto} from "../dto/proposal-comparison.dto.js";
 import { PROPOSAL_COMPARISON_PROMPT } from "../prompts/proposal-comparison/proposal-comparison.prompt.js";
+import { IProposalComparisonService } from "../../domain/services/proposal-comparison.service.js";
 
-export class CompareProposalsUseCase {
+export class CompareProposalsUseCase implements IProposalComparisonService {
     constructor(private readonly aiProvider: IAiProvider) {}
 
     execute = async (data: ProposalComparisonDataDto): Promise<ProposalComparisonResultDto> => {

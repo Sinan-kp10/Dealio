@@ -1,5 +1,5 @@
-import { ProposalComparisonDataDto } from "../../../quotation-management/application/dto/customer/proposal-comparison.dto";
+import type {ProposalComparisonDataDto,ProposalComparisonResultDto} from "../../application/dto/proposal-comparison.dto.js";
 
 export interface IProposalComparisonService {
-    execute(data: ProposalComparisonDataDto): Promise<{recommendedProposalId: string; explanation: string}>;
+    execute(data: ProposalComparisonDataDto): Promise<ProposalComparisonResultDto>;
 }
