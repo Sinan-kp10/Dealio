@@ -6,7 +6,7 @@ export const loginSchema = z.object({
 
     password: z
         .string()
-        .min(6, "Password must contain at least 6 characters")
-        .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-        .regex(/[A-Z]/, "Password must contain at least one uppercase letter"),
+        .min(6, "Invalid email or password")
+        .regex(/[a-z]/, "Invalid email or password")
+        .regex(/[A-Z]/, "Invalid email or password"),
 })
