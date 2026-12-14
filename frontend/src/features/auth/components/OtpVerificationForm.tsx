@@ -139,13 +139,15 @@ export function OtpVerificationForm({ email, title, countdownKey, onSubmit, onRe
                 />
               </Link>
             </div>
-            <h1 className="text-2xl sm:text-[1.85rem] font-extrabold text-[#0e2238] mb-1.5 tracking-[-0.03em] leading-tight text-center lg:text-left">
+            <h1 className="text-2xl sm:text-[1.85rem] font-extrabold text-[#0e2238] mb-1.5 tracking-[-0.03em] leading-tight text-center">
               {title}
             </h1>
-            <p className="text-sm sm:text-[0.9375rem] text-slate-500 leading-relaxed m-0 text-center lg:text-left">
-              Enter the 6-digit code sent to{" "}
-              <span className="font-semibold text-slate-800 break-all">{email}</span>
-            </p>
+            <div className="flex justify-center">
+              <p className="text-sm sm:text-[0.9375rem] text-slate-500 leading-relaxed m-0 text-center sm:whitespace-nowrap">
+                Enter the 6-digit code sent to{" "}
+                <span className="font-semibold text-slate-800 inline-block">{email}</span>
+              </p>
+            </div>
           </header>
 
           <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
