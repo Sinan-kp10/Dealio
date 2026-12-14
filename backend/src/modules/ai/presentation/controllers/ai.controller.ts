@@ -1,13 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
+import type { IUseCase } from "../../../../shared/application/base.usecase.js";
 import { sendResponse } from "../../../../shared/presentation/api-response.js";
-import type { GenerateChatbotResponseUseCase } from "../../application/use-cases/generate-chatbot-response.use-case.js";
-import type { GetAiMessagesUseCase } from "../../application/use-cases/get-ai-messages.use-case.js";
+import type { GenerateChatbotResponseDto } from "../../application/dto/generate-chatbot-response.dto.js";
+import type {GetAiMessagesRequestDto,GetAiMessagesResponseDto} from "../../application/dto/ai-conversation.dto.js";
 import { AiKnowledgeRole } from "../../domain/entities/ai-knowledge.entity.js";
 
 export class AiController {
     constructor(
-        private readonly generateChatbotResponseUseCase: GenerateChatbotResponseUseCase,
-        private readonly getAiMessagesUseCase: GetAiMessagesUseCase
+        private readonly generateChatbotResponseUseCase: IUseCase<GenerateChatbotResponseDto, string>,
+        private readonly getAiMessagesUseCase: IUseCase<GetAiMessagesRequestDto, GetAiMessagesResponseDto>
     ) {}
 
     generateChatbotResponse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
