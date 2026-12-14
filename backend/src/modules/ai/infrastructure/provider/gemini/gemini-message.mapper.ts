@@ -19,9 +19,7 @@ export const toGeminiContents = (messages: AiProviderMessage[]) => {
                 return {
                     role: "model" as const,
                     parts: message.toolCalls.map((toolCall) => ({
-                        ...(toolCall.providerThoughtSignature && {
-                            thoughtSignature: toolCall.providerThoughtSignature,
-                        }),
+                        thoughtSignature: toolCall.providerThoughtSignature ?? "skip_thought_signature_validator",
                         functionCall: {
                             ...(toolCall.providerId && {
                                 id: toolCall.providerId,
