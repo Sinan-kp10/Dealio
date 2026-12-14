@@ -19,7 +19,7 @@ export function AdminMonthlyRevenueChart({monthlyRevenue,selectedYear}: AdminMon
         </h2>
         <p className="text-xs text-slate-400 mt-0.5">
           January to December commission revenue earned
-        </p>z
+        </p>
       </div>
 
       <div className="h-72 w-full [&_*]:focus:outline-none">

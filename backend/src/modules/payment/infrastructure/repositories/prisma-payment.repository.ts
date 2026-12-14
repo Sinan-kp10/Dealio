@@ -99,7 +99,7 @@ export class PrismaPaymentRepository implements IPaymentRepository {
                     commission_rate: data.commissionRate,
                     platform_revenue: data.platformRevenue,
                     enterprise_payable: data.enterprisePayable,
-                    created_month: new Date(now.getFullYear(), now.getMonth(), 1),
+                    created_month: new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1)),
                 },
             });
 

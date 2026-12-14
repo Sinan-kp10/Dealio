@@ -7,7 +7,6 @@ import useDebounce from "../../../hook/useDebounce";
 import { formatDateTime } from "../../../utils/dateFormatter";
 import { handleApiError } from "../../../utils/errorHandler";
 import { formatCount } from "../../../utils/numberFormatter";
-import { PaymentHistorySkeleton } from "../components/PaymentHistorySkeleton";
 import { downloadPaymentReceipt,getCustomerPaymentHistory,} from "../services/payment.service";
 import type {PaymentHistoryFilterStatus,PaymentHistoryItem,PaymentHistorySummary} from "../types/payment-history.types";
 import { formatINR } from "../utils/formatCurrency";
@@ -103,10 +102,6 @@ export default function PaymentHistoryPage() {
         }
     };
 
-    if (loading && !summary) {
-        return <PaymentHistorySkeleton />;
-    }
-
     return (
         <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
             <div>
@@ -128,7 +123,11 @@ export default function PaymentHistoryPage() {
                             Total Spent
                         </span>
                         <span className="block text-xl sm:text-2xl font-extrabold text-[#0F1D2F] mt-0.5 truncate">
-                            {formatINR(summary?.totalSpent ?? 0)}
+                            {loading && !summary ? (
+                                <Loader2 size={20} className="animate-spin text-slate-400 my-1" />
+                            ) : (
+                                formatINR(summary?.totalSpent ?? 0)
+                            )}
                         </span>
                         <span className="block text-xs text-slate-500 mt-0.5">
                             Net completed payments
@@ -145,7 +144,11 @@ export default function PaymentHistoryPage() {
                             Total Payments
                         </span>
                         <span className="block text-xl sm:text-2xl font-extrabold text-[#0F1D2F] mt-0.5">
-                            {formatCount(summary?.totalPayments ?? 0)}
+                            {loading && !summary ? (
+                                <Loader2 size={20} className="animate-spin text-slate-400 my-1" />
+                            ) : (
+                                formatCount(summary?.totalPayments ?? 0)
+                            )}
                         </span>
                         <span className="block text-xs text-slate-500 mt-0.5">
                             All payment records
@@ -162,7 +165,11 @@ export default function PaymentHistoryPage() {
                             Completed
                         </span>
                         <span className="block text-xl sm:text-2xl font-extrabold text-[#0F1D2F] mt-0.5">
-                            {formatCount(summary?.completedPayments ?? 0)}
+                            {loading && !summary ? (
+                                <Loader2 size={20} className="animate-spin text-slate-400 my-1" />
+                            ) : (
+                                formatCount(summary?.completedPayments ?? 0)
+                            )}
                         </span>
                         <span className="block text-xs text-slate-500 mt-0.5">
                             Successfully processed
@@ -179,7 +186,11 @@ export default function PaymentHistoryPage() {
                             Failed
                         </span>
                         <span className="block text-xl sm:text-2xl font-extrabold text-[#0F1D2F] mt-0.5">
-                            {formatCount(summary?.failedPayments ?? 0)}
+                            {loading && !summary ? (
+                                <Loader2 size={20} className="animate-spin text-slate-400 my-1" />
+                            ) : (
+                                formatCount(summary?.failedPayments ?? 0)
+                            )}
                         </span>
                         <span className="block text-xs text-slate-500 mt-0.5">
                             Declined or incomplete
