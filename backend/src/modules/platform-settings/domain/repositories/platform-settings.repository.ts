@@ -1,8 +1,12 @@
-import {MaintenanceStatusDto,PlatformSettingsDto,UpdatePlatformSettingsInputDto,} from "../../application/dto/platform-settings.dto";
+import type {
+  MaintenanceStatusEntity,
+  PlatformSettingsEntity,
+  UpdatePlatformSettingsData,
+} from "../entities/platform-settings.entity";
 
 export interface IPlatformSettingsRepository {
-    getMaintenanceStatus(): Promise<MaintenanceStatusDto>;
-    getPlatformSettings(): Promise<PlatformSettingsDto>;
-    updatePlatformSettings(input: UpdatePlatformSettingsInputDto): Promise<PlatformSettingsDto>;
-    getActiveEnterpriseUserIds(): Promise<string[]>;
+  getMaintenanceStatus(): Promise<MaintenanceStatusEntity>;
+  getPlatformSettings(): Promise<PlatformSettingsEntity>;
+  updatePlatformSettings(input: UpdatePlatformSettingsData): Promise<PlatformSettingsEntity>;
+  getActiveEnterpriseUserIds(): Promise<string[]>;
 }

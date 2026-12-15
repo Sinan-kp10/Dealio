@@ -1,13 +1,13 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import {
-    MaintenanceStatusDto,
-    PlatformSettingsDto,
-    UpdatePlatformSettingsInputDto,
-} from "../../application/dto/platform-settings.dto";
+import type {
+    MaintenanceStatusEntity,
+    PlatformSettingsEntity,
+    UpdatePlatformSettingsData,
+} from "../../domain/entities/platform-settings.entity";
 import { IPlatformSettingsRepository } from "../../domain/repositories/platform-settings.repository";
 
 export class PrismaPlatformSettingsRepository implements IPlatformSettingsRepository {
-    getMaintenanceStatus = async (): Promise<MaintenanceStatusDto> => {
+    getMaintenanceStatus = async (): Promise<MaintenanceStatusEntity> => {
         const settings = await prisma.platform_settings.findFirstOrThrow({
             orderBy: { created_at: "asc" },
             select: {
@@ -18,13 +18,13 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
         });
 
         return {
-            enabled: settings.maintenance_enabled,
-            message: settings.maintenance_message,
-            updatedAt: settings.updated_at.toISOString(),
+            maintenanceEnabled: settings.maintenance_enabled,
+            maintenanceMessage: settings.maintenance_message,
+            updatedAt: settings.updated_at,
         };
     };
 
-    getPlatformSettings = async (): Promise<PlatformSettingsDto> => {
+    getPlatformSettings = async (): Promise<PlatformSettingsEntity> => {
         const settings = await prisma.platform_settings.findFirstOrThrow({
             orderBy: { created_at: "asc" },
             select: {
@@ -39,11 +39,11 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
             maintenanceEnabled: settings.maintenance_enabled,
             maintenanceMessage: settings.maintenance_message,
             commissionRate: Number(settings.commission_rate),
-            updatedAt: settings.updated_at.toISOString(),
+            updatedAt: settings.updated_at,
         };
     };
 
-    updatePlatformSettings = async (input: UpdatePlatformSettingsInputDto): Promise<PlatformSettingsDto> => {
+    updatePlatformSettings = async (input: UpdatePlatformSettingsData): Promise<PlatformSettingsEntity> => {
         const settings = await prisma.platform_settings.findFirstOrThrow({
             orderBy: { created_at: "asc" },
             select: { id: true },
@@ -68,7 +68,7 @@ export class PrismaPlatformSettingsRepository implements IPlatformSettingsReposi
             maintenanceEnabled: updated.maintenance_enabled,
             maintenanceMessage: updated.maintenance_message,
             commissionRate: Number(updated.commission_rate),
-            updatedAt: updated.updated_at.toISOString(),
+            updatedAt: updated.updated_at,
         };
     };
 
