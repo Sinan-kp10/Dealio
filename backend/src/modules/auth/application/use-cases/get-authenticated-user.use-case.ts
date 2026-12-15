@@ -1,6 +1,7 @@
 import { UnauthorizedError, ForbiddenError } from "../../../../shared/errors/app-error";
 import type { IUserRepository } from "../../domain/repositories/user.repository";
 import type { AuthUserDto } from "../dto/user.dto";
+import { AuthDtoMapper } from "../mappers/auth-dto.mapper";
 import type { IUseCase } from "../../../../shared/application/base.usecase";
 import type { IStorageService } from "../../../../shared/interfaces/IStorageService";
 
@@ -32,15 +33,7 @@ export class GetAuthenticatedUserUseCase implements IUseCase<string, AuthUserDto
             }
         }
 
-        return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            phone: user.phone,
-            phoneVerified: user.phone_verified ?? false,
-            profilePictureUrl,
-        };
+        return AuthDtoMapper.toAuthUserDto(user, profilePictureUrl);
     };
 }
 

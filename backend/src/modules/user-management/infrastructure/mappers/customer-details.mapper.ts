@@ -1,9 +1,7 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import {
-    CustomerDetailsPaymentDto,
-    CustomerDetailsQuotationDto,
-    CustomerDetailsResponseDto,
-} from "../../application/dto/customer-details.dto";
+    CustomerDetailsEntity,
+} from "../../domain/entities/user-management.entity";
 
 export const customerDetailsSelect = {
     id: true,
@@ -37,7 +35,7 @@ export type CustomerQuotationRecord = Prisma.quotation_requestsGetPayload<{selec
 export type CustomerPaymentRecord = Prisma.paymentsGetPayload<{ select: typeof customerPaymentSelect }>;
 
 export class CustomerDetailsMapper {
-    static toDto(record: CustomerDetailsRecord): Omit<CustomerDetailsResponseDto, "stats" | "recentQuotations" | "recentPayments"> {
+    static toEntity(record: CustomerDetailsRecord): Omit<CustomerDetailsEntity, "stats" | "recentQuotations" | "recentPayments"> {
         return {
             id: record.id,
             name: record.name,
@@ -51,7 +49,7 @@ export class CustomerDetailsMapper {
         };
     }
 
-    static toQuotationDto(q: CustomerQuotationRecord): CustomerDetailsQuotationDto {
+    static toQuotationEntity(q: CustomerQuotationRecord): CustomerDetailsEntity["recentQuotations"][number] {
         return {
             id: q.id,
             quotationCode: q.quotation_code,
@@ -60,7 +58,7 @@ export class CustomerDetailsMapper {
         };
     }
 
-    static toPaymentDto(p: CustomerPaymentRecord): CustomerDetailsPaymentDto {
+    static toPaymentEntity(p: CustomerPaymentRecord): CustomerDetailsEntity["recentPayments"][number] {
         return {
             id: p.id,
             transactionCode: p.transaction_code,

@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
 import type { QuotationRequestDetailsEntity } from "../../../domain/entities/customer/customer-quotation-request.entity";
-import { QuotationRequestStatus } from "../../../application/dto/customer/quotation-request-list.dto";
+import { QuotationRequestStatus } from "../../../domain/entities/customer/customer-quotation-request.entity";
 
 export const quotationRequestDetailsSelect = {
     id: true,

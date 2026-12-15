@@ -276,14 +276,14 @@ export class PrismaUserManagementRepository implements IUserManagementRepository
         }
 
         return {
-            ...CustomerDetailsMapper.toDto(customer),
+            ...CustomerDetailsMapper.toEntity(customer),
             stats: {
                 totalQuotationsRequested,
                 totalQuotationsCompleted,
                 totalPaidAmount: Number(paidTotals._sum.amount ?? 0),
             },
-            recentQuotations: recentQuotations.map(CustomerDetailsMapper.toQuotationDto),
-            recentPayments: recentPayments.map(CustomerDetailsMapper.toPaymentDto),
+            recentQuotations: recentQuotations.map(CustomerDetailsMapper.toQuotationEntity),
+            recentPayments: recentPayments.map(CustomerDetailsMapper.toPaymentEntity),
         };
     };
 }

@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
 import type { EnterpriseAcceptedProposalDetailsEntity } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
-import { EnterpriseAcceptedProposalStatus } from "../../../application/dto/enterprise/enterprise-accepted-proposal-list.dto";
+import { EnterpriseAcceptedProposalStatus } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
 
 export const enterpriseAcceptedProposalDetailsSelect = {
   id: true,
