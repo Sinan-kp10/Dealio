@@ -1,5 +1,5 @@
-import { AdminDashboardRawDataDto } from "../../application/dto/admin-dashboard.dto";
+import type { AdminDashboardDataEntity } from "../entities/admin-dashboard.entity";
 
 export interface IAdminDashboardRepository {
-    findDashboardData(year?: number): Promise<AdminDashboardRawDataDto>;
+  findDashboardData(year?: number): Promise<AdminDashboardDataEntity>;
 }

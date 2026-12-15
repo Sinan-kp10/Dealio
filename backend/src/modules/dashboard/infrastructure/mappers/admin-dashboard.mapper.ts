@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { AdminPendingApprovalDto } from "../../application/dto/admin-dashboard.dto";
+import type { AdminDashboardDataEntity } from "../../domain/entities/admin-dashboard.entity";
 
 export const adminPendingApprovalSelect = {
     id: true,
@@ -10,7 +10,7 @@ export const adminPendingApprovalSelect = {
 export type AdminPendingApprovalRecord = Prisma.enterprisesGetPayload<{select: typeof adminPendingApprovalSelect}>;
 
 export class AdminDashboardMapper {
-    static toPendingApprovalDto(record: AdminPendingApprovalRecord): AdminPendingApprovalDto {
+    static toPendingApprovalEntity(record: AdminPendingApprovalRecord): AdminDashboardDataEntity["pendingApprovals"][number] {
         return {
             id: record.id,
             companyName: record.enterprise_name,

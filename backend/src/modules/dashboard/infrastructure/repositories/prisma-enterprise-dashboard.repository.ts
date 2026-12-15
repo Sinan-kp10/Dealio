@@ -1,5 +1,5 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { EnterpriseDashboardRawDataDto } from "../../application/dto/enterprise-dashboard.dto";
+import type { EnterpriseDashboardDataEntity } from "../../domain/entities/enterprise-dashboard.entity";
 import { IEnterpriseDashboardRepository } from "../../domain/repositories/enterprise-dashboard.repository";
 import { EnterpriseDashboardMapper, enterpriseOpenQuotationSelect } from "../mappers/enterprise-dashboard.mapper";
 
@@ -12,7 +12,7 @@ export class PrismaEnterpriseDashboardRepository implements IEnterpriseDashboard
         return user?.enterprise_id ?? null;
     };
 
-    findDashboardData = async (enterpriseId: string, year?: number): Promise<EnterpriseDashboardRawDataDto> => {
+    findDashboardData = async (enterpriseId: string, year?: number): Promise<EnterpriseDashboardDataEntity> => {
         const chartYear = year ?? new Date().getFullYear();
         const startOfChartYear = new Date(chartYear, 0, 1, 0, 0, 0, 0);
         const endOfChartYear = new Date(chartYear, 11, 31, 23, 59, 59, 999);
@@ -71,7 +71,7 @@ export class PrismaEnterpriseDashboardRepository implements IEnterpriseDashboard
                 createdAt: p.created_at,
                 paidAmount: p.payments.reduce((sum, pay) => sum + Number(pay.amount), 0),
             })),
-            openQuotations: openQuotations.map(EnterpriseDashboardMapper.toOpenQuotationDto),
+            openQuotations: openQuotations.map(EnterpriseDashboardMapper.toOpenQuotationEntity),
         };
     };
 }

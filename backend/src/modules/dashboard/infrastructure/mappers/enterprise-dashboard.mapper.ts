@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { EnterpriseOpenQuotationDto } from "../../application/dto/enterprise-dashboard.dto";
+import type { EnterpriseDashboardDataEntity } from "../../domain/entities/enterprise-dashboard.entity";
 
 export const enterpriseOpenQuotationSelect = {
     id: true,
@@ -12,7 +12,7 @@ export const enterpriseOpenQuotationSelect = {
 export type EnterpriseOpenQuotationRecord = Prisma.quotation_requestsGetPayload<{select: typeof enterpriseOpenQuotationSelect;}>;
 
 export class EnterpriseDashboardMapper {
-    static toOpenQuotationDto(record: EnterpriseOpenQuotationRecord): EnterpriseOpenQuotationDto {
+    static toOpenQuotationEntity(record: EnterpriseOpenQuotationRecord): EnterpriseDashboardDataEntity["openQuotations"][number] {
         return {
             id: record.id,
             quotationCode: record.quotation_code,
