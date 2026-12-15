@@ -2,6 +2,7 @@ import type { IUseCase } from "../../../../shared/application/base.usecase.js";
 import { ForbiddenError, NotFoundError } from "../../../../shared/errors/app-error.js";
 import type { IStorageService } from "../../../../shared/interfaces/IStorageService.js";
 import type { IChatRepository } from "../../domain/repositories/chat.repository.js";
+import { ChatDtoMapper } from "../mappers/chat-dto.mapper.js";
 import type { ChatListItemDto, StartChatDto } from "../dto/chat.dto.js";
 
 export class StartChatUseCase implements IUseCase<StartChatDto, ChatListItemDto> {
@@ -40,10 +41,10 @@ export class StartChatUseCase implements IUseCase<StartChatDto, ChatListItemDto>
     const existingChat = await this.chatRepository.findChatByParticipants(customerId,enterpriseId,role);
 
     if (existingChat) {
-      return {
+      return ChatDtoMapper.toChatListItemDto({
         ...existingChat,
         avatarUrl: await this.resolveAvatarUrl(existingChat.avatarUrl),
-      };
+      });
     }
 
     const hasSharedQuotation = await this.chatRepository.hasSharedQuotation(customerId,enterpriseId);
@@ -54,9 +55,9 @@ export class StartChatUseCase implements IUseCase<StartChatDto, ChatListItemDto>
 
     const createdChat = await this.chatRepository.createChat(customerId, enterpriseId, role);
 
-    return {
+    return ChatDtoMapper.toChatListItemDto({
       ...createdChat,
       avatarUrl: await this.resolveAvatarUrl(createdChat.avatarUrl),
-    };
+    });
   };
 }

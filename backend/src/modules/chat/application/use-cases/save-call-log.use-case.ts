@@ -2,6 +2,7 @@ import type { IUseCase } from "../../../../shared/application/base.usecase.js";
 import { NotFoundError } from "../../../../shared/errors/app-error.js";
 import { getSocketServer } from "../../../../infrastructure/socket/socket-server.js";
 import type { IChatRepository } from "../../domain/repositories/chat.repository.js";
+import { ChatDtoMapper } from "../mappers/chat-dto.mapper.js";
 import type { MessageDto, MessageSenderRole, SaveCallLogDto } from "../dto/message.dto.js";
 import { formatCallContent } from "../utils/call-log.utils.js";
 
@@ -34,7 +35,7 @@ export class SaveCallLogUseCase implements IUseCase<SaveCallLogDto, MessageDto> 
 
     this.emitCallLogToSocket(chatId, message, content, recipientUserId);
 
-    return message;
+    return ChatDtoMapper.toMessageDto(message);
   };
 
   private emitCallLogToSocket = (chatId: string,message: MessageDto,lastMessagePreview: string,recipientUserId: string | null): void => {
