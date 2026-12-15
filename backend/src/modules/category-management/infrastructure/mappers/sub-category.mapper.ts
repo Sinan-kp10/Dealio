@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { SubCategoryDto, SubCategoryListItemDto } from "../../application/dto/sub-category.dto";
+import type { SubCategoryEntity, SubCategoryListItemEntity } from "../../domain/entities/category.entity";
 
 export const subCategorySelect = {
   id: true,
@@ -28,7 +28,7 @@ export type subCategoryListRecord = Prisma.subcategoriesGetPayload<{ select: typ
 
 export class SubCategoryMapper {
 
-  static toDto(subCategory: subCategoryRecord): SubCategoryDto {
+  static toEntity(subCategory: subCategoryRecord): SubCategoryEntity {
     return {
       id: subCategory.id,
       categoryId : subCategory.category_id,
@@ -37,7 +37,7 @@ export class SubCategoryMapper {
     };
   }
 
-  static toListItemDto(subCategory: subCategoryListRecord): SubCategoryListItemDto {
+  static toListItemEntity(subCategory: subCategoryListRecord): SubCategoryListItemEntity {
     return {
       id: subCategory.id,
       categoryId: subCategory.category_id,

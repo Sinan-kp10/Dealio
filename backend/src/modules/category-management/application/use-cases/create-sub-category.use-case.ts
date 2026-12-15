@@ -1,5 +1,6 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { ConflictError, NotFoundError } from "../../../../shared/errors/app-error";
+import { CategoryDtoMapper } from "../mappers/category-dto.mapper";
 import { ISubCategoryRepository } from "../../domain/repositories/sub-category.repository";
 import { ICategoryRepository } from "../../domain/repositories/category.repository";
 import { CreateSubCategoryDto, SubCategoryDto } from "../dto/sub-category.dto";
@@ -28,7 +29,7 @@ export class CreateSubCategoryUseCase implements IUseCase<CreateSubCategoryDto, 
 
         const subCategory = await this.subCategoryRepository.createSubCategory(subCategoryName,input.categoryId, input.status)
 
-        return subCategory
+        return CategoryDtoMapper.toSubCategoryDto(subCategory);
 
     }
 }

@@ -1,11 +1,5 @@
-import type {
-  NotificationEntity,
-  PaginatedNotificationsEntity,
-} from "../../domain/entities/notification.entity.js";
-import type {
-  NotificationDto,
-  PaginatedNotificationsDto,
-} from "../dto/notification.dto.js";
+import type {NotificationEntity,PaginatedNotificationsEntity,} from "../../domain/entities/notification.entity.js";
+import type {NotificationDto,PaginatedNotificationsDto,} from "../dto/notification.dto.js";
 
 export class NotificationDtoMapper {
   static toDto(entity: NotificationEntity): NotificationDto {
