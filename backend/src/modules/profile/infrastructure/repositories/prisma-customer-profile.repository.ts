@@ -1,21 +1,24 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { CustomerProfileDto, UpdatedCustomerProfileFieldsDto } from "../../application/dto/customer-profile.dto";
+import type {
+    CustomerProfileEntity,
+    UpdatedCustomerProfileData,
+} from "../../domain/entities/customer-profile.entity";
 import { ICustomerProfileRepository } from "../../domain/repositories/customer-profile.repository";
 import { CustomerProfileMapper, customerProfileSelect } from "../mapper/customer-profile.mapper";
 
 
 export class PrismaCustomerProfileRepository implements ICustomerProfileRepository {
 
-    findById = async (id: string): Promise<CustomerProfileDto | null> => {
+    findById = async (id: string): Promise<CustomerProfileEntity | null> => {
         const user = await prisma.users.findUnique({
             where: {id: id},
             select: customerProfileSelect,
         });
 
-        return user ? CustomerProfileMapper.toDto(user) : null;
+        return user ? CustomerProfileMapper.toEntity(user) : null;
     };
 
-    findCustomerProfile = async (userId: string): Promise<CustomerProfileDto | null> => {
+    findCustomerProfile = async (userId: string): Promise<CustomerProfileEntity | null> => {
         const user = await prisma.users.findFirst({
             where: {
                 id: userId,
@@ -23,10 +26,10 @@ export class PrismaCustomerProfileRepository implements ICustomerProfileReposito
             select: customerProfileSelect,
         });
 
-        return user ? CustomerProfileMapper.toDto(user) : null;
+        return user ? CustomerProfileMapper.toEntity(user) : null;
     };
 
-    updateCustomerProfile = async (userId: string, data: UpdatedCustomerProfileFieldsDto): Promise<UpdatedCustomerProfileFieldsDto> => {
+    updateCustomerProfile = async (userId: string, data: UpdatedCustomerProfileData): Promise<UpdatedCustomerProfileData> => {
         await prisma.users.update({
             where: { id: userId },
             data: { name: data.name },

@@ -1,12 +1,16 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { business_type, document_type } from "../../../../../generated/prisma/client";
-import { ActiveKycDto, KycRequestDto, SaveEnterpriseKycRequestDto } from "../../application/dto/enterprise-kyc.dto";
+import type {
+    ActiveKycEntity,
+    KycRequestEntity,
+    SaveEnterpriseKycRequestData,
+} from "../../domain/entities/enterprise-kyc.entity";
+import type { EnterpriseUserEntity } from "../../domain/entities/enterprise-profile.entity";
 import { IEnterpriseKycRepository } from "../../domain/repositories/enterprise-kyc.repository";
 import { EnterpriseKycMapper } from "../mapper/enterprise-kyc-mapper";
-import { EnterpriseUserDto } from "../../application/dto/enterprise-profile.dto";
 
 export class PrismaEnterpriseKycRepository implements IEnterpriseKycRepository {
-    findById = async (userId: string): Promise<EnterpriseUserDto | null> => {
+    findById = async (userId: string): Promise<EnterpriseUserEntity | null> => {
         const user = await prisma.users.findUnique({
             where: { id: userId },
             select: { id: true, enterprise_id: true },
@@ -20,7 +24,7 @@ export class PrismaEnterpriseKycRepository implements IEnterpriseKycRepository {
         };
     };
 
-    getKycDetails = async (enterpriseId: string): Promise<{ activeKyc: ActiveKycDto | null; pendingRequest: KycRequestDto | null }> => {
+    getKycDetails = async (enterpriseId: string): Promise<{ activeKyc: ActiveKycEntity | null; pendingRequest: KycRequestEntity | null }> => {
         const [activeKyc, latestRequest] = await Promise.all([
             prisma.enterprise_kyc.findUnique({ where: { enterprise_id: enterpriseId } }),
             prisma.enterprise_kyc_requests.findFirst({
@@ -30,12 +34,12 @@ export class PrismaEnterpriseKycRepository implements IEnterpriseKycRepository {
         ]);
 
         return {
-            activeKyc: activeKyc ? EnterpriseKycMapper.toActiveKycDto(activeKyc) : null,
-            pendingRequest: latestRequest && latestRequest.status !== "VERIFIED" ? EnterpriseKycMapper.toRequestDto(latestRequest) : null,
+            activeKyc: activeKyc ? EnterpriseKycMapper.toActiveKycEntity(activeKyc) : null,
+            pendingRequest: latestRequest && latestRequest.status !== "VERIFIED" ? EnterpriseKycMapper.toRequestEntity(latestRequest) : null,
         };
     };
 
-    createKycRequest = async (enterpriseId: string, data: SaveEnterpriseKycRequestDto): Promise<KycRequestDto> => {
+    createKycRequest = async (enterpriseId: string, data: SaveEnterpriseKycRequestData): Promise<KycRequestEntity> => {
         return await prisma.$transaction(async (tx) => {
             const kyc = await tx.enterprise_kyc_requests.create({
                 data: {
@@ -53,7 +57,7 @@ export class PrismaEnterpriseKycRepository implements IEnterpriseKycRepository {
                 data: { kyc_status: "PENDING" },
             });
 
-            return EnterpriseKycMapper.toRequestDto(kyc);
+            return EnterpriseKycMapper.toRequestEntity(kyc);
         });
     };
 }

@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { EnterpriseProfileDto, VerificationStatusType } from "../../application/dto/enterprise-profile.dto.js";
+import type { EnterpriseProfileEntity, VerificationStatusType } from "../../domain/entities/enterprise-profile.entity.js";
 
 export const enterpriseProfileSelect = {
   id: true,
@@ -39,7 +39,7 @@ export const enterpriseProfileSelect = {
 export type EnterpriseProfileRecord = Prisma.usersGetPayload<{ select: typeof enterpriseProfileSelect }>;
 
 export class EnterpriseProfileMapper {
-  static toDto(user: EnterpriseProfileRecord): EnterpriseProfileDto {
+  static toEntity(user: EnterpriseProfileRecord): EnterpriseProfileEntity {
     const enterprise = user.enterprise;
 
     const category = enterprise?.category
