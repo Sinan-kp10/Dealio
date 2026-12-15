@@ -1,17 +1,17 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import type { AiMessageRole, GetAiMessagesResponseDto } from "../../application/dto/ai-conversation.dto.js";
+import type {AiMessageRole,GetAiMessagesEntity} from "../../domain/entities/ai-conversation.entity.js";
 import type { IAiConversationRepository } from "../../domain/repositories/ai-conversation.repository.js";
 
 export class PrismaAiConversationRepository implements IAiConversationRepository {
-  async findConversationByUserId(userId: string): Promise<{ id: string } | null> {
-    return prisma.ai_conversations.findUnique({
+  findConversationByUserId = async (userId: string): Promise<{ id: string } | null> =>{
+    return await prisma.ai_conversations.findUnique({
       where: { user_id: userId },
       select: { id: true },
     });
   }
 
-  async upsertConversation(userId: string): Promise<{ id: string }> {
-    return prisma.ai_conversations.upsert({
+  upsertConversation = async (userId: string): Promise<{ id: string }> =>{
+    return await prisma.ai_conversations.upsert({
       where: { user_id: userId },
       update: {},
       create: { user_id: userId },
@@ -19,7 +19,7 @@ export class PrismaAiConversationRepository implements IAiConversationRepository
     });
   }
 
-  async saveMessage(conversationId: string, role: AiMessageRole, content: string): Promise<void> {
+  saveMessage = async(conversationId: string, role: AiMessageRole, content: string): Promise<void> =>{
     await prisma.ai_messages.create({
       data: {
         conversation_id: conversationId,
@@ -29,7 +29,7 @@ export class PrismaAiConversationRepository implements IAiConversationRepository
     });
   }
 
-  async getMessages(conversationId: string, cursor?: string, limit = 20): Promise<GetAiMessagesResponseDto> {
+  getMessages = async(conversationId: string, cursor?: string, limit = 20): Promise<GetAiMessagesEntity> =>{
     const rows = await prisma.ai_messages.findMany({
       where: { conversation_id: conversationId },
       orderBy: [{ created_at: "desc" }, { id: "desc" }],
