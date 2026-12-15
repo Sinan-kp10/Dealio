@@ -1,6 +1,9 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { CustomerReceivedProposalItemDto, ProposalStatus } from "../../../application/dto/customer/customer-received-proposal.dto";
-import { ReceivedProposalDetailsDto } from "../../../application/dto/customer/received-proposal-details.dto";
+import type {
+    CustomerProposalStatus,
+    CustomerReceivedProposalItemEntity,
+    ReceivedProposalDetailsEntity,
+} from "../../../domain/entities/customer/customer-proposal.entity";
 
 export const customerProposalListItemSelect = {
     id: true,
@@ -52,7 +55,7 @@ export type CustomerProposalListItemRecord = Prisma.proposalsGetPayload<{ select
 export type CustomerProposalDetailsRecord = Prisma.proposalsGetPayload<{ select: typeof customerProposalDetailsSelect }>;
 
 export class CustomerProposalMapper {
-    static toItemDto(data: CustomerProposalListItemRecord): CustomerReceivedProposalItemDto {
+    static toItemEntity(data: CustomerProposalListItemRecord): CustomerReceivedProposalItemEntity {
         return {
             id: data.id,
             quotationId: data.quotation_id,
@@ -66,12 +69,12 @@ export class CustomerProposalMapper {
             unitPrice: Number(data.unit_price),
             totalAmount: Number(data.total_amount),
             deliveryTimeline: data.delivery_timeline,
-            status: data.status as ProposalStatus,
+            status: data.status as CustomerProposalStatus,
             createdAt: data.created_at,
         };
     }
 
-    static toDetailsDto(data: CustomerProposalDetailsRecord): ReceivedProposalDetailsDto {
+    static toDetailsEntity(data: CustomerProposalDetailsRecord): ReceivedProposalDetailsEntity {
         return {
             id: data.id,
             quotationId: data.quotation_id,
@@ -89,7 +92,7 @@ export class CustomerProposalMapper {
             warrantyCoverage: data.warranty_coverage,
             replacementPolicy: data.replacement_policy,
             additionalNotes: data.additional_notes,
-            status: data.status as ProposalStatus,
+            status: data.status as CustomerProposalStatus,
             createdAt: data.created_at,
         };
     }

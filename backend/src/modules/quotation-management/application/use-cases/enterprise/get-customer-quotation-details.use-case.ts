@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../../shared/errors/app-error";
 import { IEnterpriseQuotationRepository } from "../../../domain/repositories/enterprise/enterprise-quotation.repository.dto";
 import { AvailableQuotationDetailsDto, GetAvailableQuotationDetailsDto } from "../../dto/enterprise/enterprise-available-quotation-details.dto";
+import { QuotationDtoMapper } from "../../mappers/quotation-dto.mapper";
 
 export class GetCustomerQuotationDetailsUseCase implements IUseCase<GetAvailableQuotationDetailsDto, AvailableQuotationDetailsDto> {
   constructor(
@@ -19,6 +20,6 @@ export class GetCustomerQuotationDetailsUseCase implements IUseCase<GetAvailable
       throw new NotFoundError("Quotation not found");
     }
 
-    return quotation;
+    return QuotationDtoMapper.toAvailableQuotationDetailsDto(quotation);
   };
 }

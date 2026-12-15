@@ -6,17 +6,12 @@ import type { EnterpriseFinancialOverviewEntity } from "../../domain/entities/en
 import type {
   CheckoutSummaryEntity,
   CustomerPaymentHistoryEntity,
-  FailPaymentEntity,
-  PaymentReceiptEntity,
-  VerifyPaymentEntity,
 } from "../../domain/entities/payment.entity";
 import type { AdminPaymentDetailsResponseDto } from "../dto/admin-payment-details.dto";
 import type { AdminPaymentListResponseDto } from "../dto/admin-payment.dto";
 import type { CheckoutSummaryDto } from "../dto/checkout.dto";
 import type { EnterpriseFinancialOverviewResponseDto } from "../dto/enterprise-financial-overview.dto";
 import type { CustomerPaymentHistoryResponseDto } from "../dto/payment-history.dto";
-import type { PaymentReceiptDataDto } from "../dto/payment-receipt.dto";
-import type { FailPaymentResponseDto, VerifyPaymentResponseDto } from "../dto/payment.dto";
 
 export class PaymentDtoMapper {
   static toAdminPaymentListDto(entity: AdminPaymentListEntity): AdminPaymentListResponseDto {
@@ -112,30 +107,6 @@ export class PaymentDtoMapper {
     };
   }
 
-  static toVerifyPaymentDto(entity: VerifyPaymentEntity): VerifyPaymentResponseDto {
-    return {
-      paymentId: entity.paymentId,
-      transactionCode: entity.transactionCode,
-      quotationCode: entity.quotationCode,
-      proposalCode: entity.proposalCode,
-      status: entity.status,
-      amount: entity.amount,
-      paidAt: entity.paidAt,
-    };
-  }
-
-  static toFailPaymentDto(entity: FailPaymentEntity): FailPaymentResponseDto {
-    return {
-      paymentId: entity.paymentId,
-      transactionCode: entity.transactionCode,
-      quotationId: entity.quotationId,
-      quotationCode: entity.quotationCode,
-      proposalCode: entity.proposalCode,
-      status: entity.status,
-      amount: entity.amount,
-    };
-  }
-
   static toCustomerPaymentHistoryDto(entity: CustomerPaymentHistoryEntity): CustomerPaymentHistoryResponseDto {
     return {
       items: entity.items.map((item) => ({
@@ -164,28 +135,6 @@ export class PaymentDtoMapper {
         limit: entity.pagination.limit,
         totalPages: entity.pagination.totalPages,
       },
-    };
-  }
-
-  static toPaymentReceiptDto(entity: PaymentReceiptEntity): PaymentReceiptDataDto {
-    return {
-      paymentId: entity.paymentId,
-      customerId: entity.customerId,
-      transactionCode: entity.transactionCode,
-      status: entity.status,
-      amount: entity.amount,
-      razorpayPaymentId: entity.razorpayPaymentId,
-      paidAt: entity.paidAt,
-      quotationCode: entity.quotationCode,
-      proposalCode: entity.proposalCode,
-      itemName: entity.itemName,
-      quantity: entity.quantity,
-      unitPrice: entity.unitPrice,
-      proposalTotalAmount: entity.proposalTotalAmount,
-      enterpriseName: entity.enterpriseName,
-      enterpriseEmail: entity.enterpriseEmail,
-      customerName: entity.customerName,
-      customerEmail: entity.customerEmail,
     };
   }
 }

@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../../shared/errors/app-error";
 import { IEnterpriseAcceptedProposalRepository } from "../../../domain/repositories/enterprise/enterprise-accepted-proposal.repository";
 import {GetEnterpriseAcceptedProposalsDto,PaginatedEnterpriseAcceptedProposalsDto,} from "../../dto/enterprise/enterprise-accepted-proposal-list.dto";
+import { QuotationDtoMapper } from "../../mappers/quotation-dto.mapper";
 
 export class GetAcceptedProposalsUseCase implements IUseCase<GetEnterpriseAcceptedProposalsDto, PaginatedEnterpriseAcceptedProposalsDto>{
   constructor(
@@ -14,6 +15,7 @@ export class GetAcceptedProposalsUseCase implements IUseCase<GetEnterpriseAccept
       throw new NotFoundError("Enterprise not found");
     }
 
-    return await this.enterpriseAcceptedProposalRepository.findAcceptedProposals(enterpriseId, input.filter);
+    const result = await this.enterpriseAcceptedProposalRepository.findAcceptedProposals(enterpriseId, input.filter);
+    return QuotationDtoMapper.toPaginatedAcceptedProposalsDto(result);
   };
 }

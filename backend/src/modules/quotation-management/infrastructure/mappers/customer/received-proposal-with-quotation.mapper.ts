@@ -1,5 +1,8 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { ReceivedProposalWithQuotationDto, ProposalStatus } from "../../../application/dto/customer/customer-received-proposal.dto";
+import type {
+    CustomerProposalStatus,
+    ReceivedProposalWithQuotationEntity,
+} from "../../../domain/entities/customer/customer-proposal.entity";
 
 export const receivedProposalWithQuotationSelect = {
     id: true,
@@ -18,12 +21,12 @@ export const receivedProposalWithQuotationSelect = {
 export type ReceivedProposalWithQuotationRecord = Prisma.proposalsGetPayload<{ select: typeof receivedProposalWithQuotationSelect }>;
 
 export class ReceivedProposalWithQuotationMapper {
-    static toDto(data: ReceivedProposalWithQuotationRecord): ReceivedProposalWithQuotationDto {
+    static toEntity(data: ReceivedProposalWithQuotationRecord): ReceivedProposalWithQuotationEntity {
         return {
             id: data.id,
             quotationId: data.quotation_id,
             enterpriseId: data.enterprise_id,
-            status: data.status as ProposalStatus,
+            status: data.status as CustomerProposalStatus,
             customerId: data.quotation.customer_id,
             productName: data.quotation.product_name,
             quotationStatus: data.quotation.status,

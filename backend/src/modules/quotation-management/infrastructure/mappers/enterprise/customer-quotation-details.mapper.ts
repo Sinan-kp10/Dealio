@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { EnterpriseProposalDetailsDto } from "../../../application/dto/enterprise/enterprise-proposal.dto";
-import { AvailableQuotationDetailsDto } from "../../../application/dto/enterprise/enterprise-available-quotation-details.dto";
+import type { AvailableQuotationDetailsEntity } from "../../../domain/entities/enterprise/enterprise-quotation.entity";
+import type { EnterpriseProposalDetailsEntity } from "../../../domain/entities/enterprise/enterprise-proposal.entity";
 
 export const customerQuotationDetailsSelect = {
   id: true,
@@ -52,7 +52,7 @@ export type CustomerQuotationDetailsRecord = Prisma.enterprise_quotation_request
 export type EnterpriseProposalDetailsRecord = Prisma.proposalsGetPayload<{select: typeof enterpriseProposalDetailsSelect}>;
 
 export class CustomerQuotationDetailsMapper {
-  static toProposalDto(proposal: EnterpriseProposalDetailsRecord): EnterpriseProposalDetailsDto {
+  static toProposalEntity(proposal: EnterpriseProposalDetailsRecord): EnterpriseProposalDetailsEntity {
     return {
       id: proposal.id,
       itemName: proposal.item_name,
@@ -69,7 +69,7 @@ export class CustomerQuotationDetailsMapper {
     };
   }
 
-  static toDetailsDto(data: CustomerQuotationDetailsRecord, proposal?: EnterpriseProposalDetailsRecord | null): AvailableQuotationDetailsDto {
+  static toDetailsEntity(data: CustomerQuotationDetailsRecord, proposal?: EnterpriseProposalDetailsRecord | null): AvailableQuotationDetailsEntity {
     return {
       id: data.quotation_id,
       customerId: data.quotation.customer_id,
@@ -88,7 +88,7 @@ export class CustomerQuotationDetailsMapper {
       description: data.quotation.description,
       status: data.status,
       createdAt: data.created_at,
-      proposal: proposal ? CustomerQuotationDetailsMapper.toProposalDto(proposal) : null,
+      proposal: proposal ? CustomerQuotationDetailsMapper.toProposalEntity(proposal) : null,
     };
   }
 }

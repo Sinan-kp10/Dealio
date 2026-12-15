@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../shared/application/base.usecase";
 import { ForbiddenError, NotFoundError } from "../../../../shared/errors/app-error";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import { CheckoutSummaryDto, GetCheckoutInputDto } from "../dto/checkout.dto";
+import { PaymentDtoMapper } from "../mappers/payment-dto.mapper";
 
 export class GetCheckoutSummaryUseCase implements IUseCase<GetCheckoutInputDto, CheckoutSummaryDto> {
     constructor(private readonly paymentRepository: IPaymentRepository) {}
@@ -18,6 +19,6 @@ export class GetCheckoutSummaryUseCase implements IUseCase<GetCheckoutInputDto, 
             throw new ForbiddenError("You are not authorized to access this checkout.");
         }
 
-        return checkout;
+        return PaymentDtoMapper.toCheckoutSummaryDto(checkout);
     };
 }

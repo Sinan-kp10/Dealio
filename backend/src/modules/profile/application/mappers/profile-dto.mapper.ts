@@ -1,13 +1,9 @@
 import type { CustomerProfileEntity } from "../../domain/entities/customer-profile.entity.js";
-import type {ActiveBankRecordEntity,BankRecordRequestEntity} from "../../domain/entities/enterprise-bank-record.entity.js";
-import type {ActiveKycEntity,KycRequestEntity,} from "../../domain/entities/enterprise-kyc.entity.js";
 import type { EnterpriseProfileEntity } from "../../domain/entities/enterprise-profile.entity.js";
-import type {EnterpriseApprovalDetailsEntity,PaginatedPendingEnterprisesEntity} from "../../domain/entities/profile-verification.entity.js";
+import type {EnterpriseApprovalDetailsEntity,PaginatedPendingEnterprisesEntity,} from "../../domain/entities/profile-verification.entity.js";
 import type { CustomerProfileDto } from "../dto/customer-profile.dto.js";
-import type {ActiveBankRecordDto,BankRecordRequestDto} from "../dto/enterprise-bank-details.dto.js";
-import type {ActiveKycDto,KycRequestDto,} from "../dto/enterprise-kyc.dto.js";
 import type { EnterpriseProfileDto } from "../dto/enterprise-profile.dto.js";
-import type {EnterpriseApprovalDetailsDto,PaginatedPendingEnterprisesDto,} from "../dto/profile-verification.dto.js";
+import type {EnterpriseApprovalDetailsDto,PaginatedPendingEnterprisesDto} from "../dto/profile-verification.dto.js";
 
 export class ProfileDtoMapper {
   static toCustomerProfileDto(entity: CustomerProfileEntity): CustomerProfileDto {
@@ -37,58 +33,6 @@ export class ProfileDtoMapper {
       subcategories: entity.subcategories,
       kycStatus: entity.kycStatus,
       bankRecordStatus: entity.bankRecordStatus,
-    };
-  }
-
-  static toActiveBankRecordDto(entity: ActiveBankRecordEntity): ActiveBankRecordDto {
-    return {
-      id: entity.id,
-      accountHolderName: entity.accountHolderName,
-      bankAccountNumber: entity.bankAccountNumber,
-      ifscCode: entity.ifscCode,
-      accountType: entity.accountType,
-      upiId: entity.upiId,
-      verifiedAt: entity.verifiedAt,
-    };
-  }
-
-  static toBankRecordRequestDto(entity: BankRecordRequestEntity): BankRecordRequestDto {
-    return {
-      id: entity.id,
-      accountHolderName: entity.accountHolderName,
-      bankAccountNumber: entity.bankAccountNumber,
-      ifscCode: entity.ifscCode,
-      accountType: entity.accountType,
-      upiId: entity.upiId,
-      verifiedAt: entity.verifiedAt,
-      status: entity.status,
-      rejectionReason: entity.rejectionReason,
-    };
-  }
-
-  static toActiveKycDto(entity: ActiveKycEntity): ActiveKycDto {
-    return {
-      id: entity.id,
-      businessType: entity.businessType,
-      fullLegalName: entity.fullLegalName,
-      documentType: entity.documentType,
-      documentStorageKey: entity.documentStorageKey,
-      documentUrl: entity.documentUrl,
-      verifiedAt: entity.verifiedAt,
-    };
-  }
-
-  static toKycRequestDto(entity: KycRequestEntity): KycRequestDto {
-    return {
-      id: entity.id,
-      businessType: entity.businessType,
-      fullLegalName: entity.fullLegalName,
-      documentType: entity.documentType,
-      documentStorageKey: entity.documentStorageKey,
-      documentUrl: entity.documentUrl,
-      verifiedAt: entity.verifiedAt,
-      status: entity.status,
-      rejectionReason: entity.rejectionReason,
     };
   }
 

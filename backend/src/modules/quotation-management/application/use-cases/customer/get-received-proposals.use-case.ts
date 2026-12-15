@@ -1,6 +1,7 @@
 import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { ICustomerProposalRepository } from "../../../domain/repositories/customer/customer-proposal.repository";
 import { GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto } from "../../dto/customer/customer-received-proposal.dto";
+import { QuotationDtoMapper } from "../../mappers/quotation-dto.mapper";
 
 export class GetReceivedProposalsUseCase implements IUseCase<GetReceivedProposalsDto, PaginatedCustomerReceivedProposalsDto> {
     constructor(
@@ -8,10 +9,11 @@ export class GetReceivedProposalsUseCase implements IUseCase<GetReceivedProposal
     ) {}
 
     execute = async (input: GetReceivedProposalsDto): Promise<PaginatedCustomerReceivedProposalsDto> => {
-        return await this.customerProposalRepository.findProposalsByQuotationId(
+        const result = await this.customerProposalRepository.findProposalsByQuotationId(
             input.quotationId,
             input.userId,
             input.query
         );
+        return QuotationDtoMapper.toPaginatedReceivedProposalsDto(result);
     };
 }

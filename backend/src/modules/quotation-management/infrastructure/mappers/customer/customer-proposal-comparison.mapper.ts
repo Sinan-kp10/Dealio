@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { ProposalComparisonDataDto } from "../../../application/dto/customer/proposal-comparison.dto";
+import type { ProposalComparisonDataEntity } from "../../../domain/entities/customer/customer-proposal.entity";
 
 export const proposalComparisonSelect = {
     id: true,
@@ -36,7 +36,7 @@ export const proposalComparisonSelect = {
 export type ProposalComparisonRecord = Prisma.quotation_requestsGetPayload<{select: typeof proposalComparisonSelect}>;
 
 export class ProposalComparisonMapper {
-    static toDto(data: ProposalComparisonRecord): ProposalComparisonDataDto {
+    static toEntity(data: ProposalComparisonRecord): ProposalComparisonDataEntity {
         return {
             quotation: {
                 productName: data.product_name,

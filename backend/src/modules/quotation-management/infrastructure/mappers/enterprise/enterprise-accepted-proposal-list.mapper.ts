@@ -1,8 +1,7 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import {
-  EnterpriseAcceptedProposalListItemDto,
-  EnterpriseAcceptedProposalStatus,
-} from "../../../application/dto/enterprise/enterprise-accepted-proposal-list.dto";
+import type { EnterpriseAcceptedProposalItemEntity } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
+
+type EnterpriseAcceptedProposalStatus = "ACCEPTED" | "PAID" | "COMPLETED";
 
 export const enterpriseAcceptedProposalListItemSelect = {
   id: true,
@@ -26,7 +25,7 @@ export const enterpriseAcceptedProposalListItemSelect = {
 export type EnterpriseAcceptedProposalListItemRecord = Prisma.proposalsGetPayload<{select: typeof enterpriseAcceptedProposalListItemSelect;}>;
 
 export class EnterpriseAcceptedProposalListMapper {
-  static toListItemDto(data: EnterpriseAcceptedProposalListItemRecord): EnterpriseAcceptedProposalListItemDto {
+  static toListItemEntity(data: EnterpriseAcceptedProposalListItemRecord): EnterpriseAcceptedProposalItemEntity {
     return {
       id: data.id,
       quotationId: data.quotation_id,
