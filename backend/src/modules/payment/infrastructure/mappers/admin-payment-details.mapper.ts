@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
+import type { AdminPaymentDetailsEntity } from "../../domain/entities/admin-payment.entity";
 
 export const adminPaymentDetailsSelect = {
     id: true,
@@ -55,7 +55,7 @@ export const adminPaymentDetailsSelect = {
 export type AdminPaymentDetailsRecord = Prisma.paymentsGetPayload<{select: typeof adminPaymentDetailsSelect}>
 
 export class AdminPaymentDetailsMapper {
-    static toDto(record: AdminPaymentDetailsRecord): AdminPaymentDetailsResponseDto {
+    static toEntity(record: AdminPaymentDetailsRecord): AdminPaymentDetailsEntity {
         const enterprise = record.proposal.enterprise;
         const bank = enterprise.bank_accounts[0];
         const payout = record.payout!;

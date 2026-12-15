@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
+import type { CheckoutSummaryEntity, PaymentBasicEntity } from "../../domain/entities/payment.entity";
 
 export const paymentBasicSelect = {
     id: true,
@@ -37,7 +37,7 @@ export const checkoutProposalSelect = {
 export type CheckoutProposalRecord = Prisma.proposalsGetPayload<{select: typeof checkoutProposalSelect}>;
 
 export class PaymentMapper {
-    static toBasicDto(payment: PaymentBasicRecord): PaymentBasicDto {
+    static toBasicEntity(payment: PaymentBasicRecord): PaymentBasicEntity {
         return {
             id: payment.id,
             transactionCode: payment.transaction_code,
@@ -50,7 +50,7 @@ export class PaymentMapper {
         };
     }
 
-    static toCheckoutSummaryDto(proposal: CheckoutProposalRecord): CheckoutSummaryDto {
+    static toCheckoutSummaryEntity(proposal: CheckoutProposalRecord): CheckoutSummaryEntity {
         return {
             quotationId: proposal.quotation.id,
             customerId: proposal.quotation.customer_id,

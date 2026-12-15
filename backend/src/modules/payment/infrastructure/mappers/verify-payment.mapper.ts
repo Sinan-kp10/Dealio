@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { VerifyPaymentResponseDto } from "../../application/dto/payment.dto";
+import type { VerifyPaymentEntity } from "../../domain/entities/payment.entity";
 
 export const verifyPaymentSelect = {
     id: true,
@@ -22,7 +22,7 @@ export const verifyPaymentSelect = {
 export type VerifyPaymentRecord = Prisma.paymentsGetPayload<{select: typeof verifyPaymentSelect}>;
 
 export class VerifyPaymentMapper {
-    static toDto(payment: VerifyPaymentRecord): VerifyPaymentResponseDto {
+    static toEntity(payment: VerifyPaymentRecord): VerifyPaymentEntity {
         return {
             paymentId: payment.id,
             transactionCode: payment.transaction_code,

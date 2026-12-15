@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { PaymentHistoryFilterStatus, PaymentHistoryItemDto } from "../../application/dto/payment-history.dto";
+import type { CustomerPaymentHistoryEntity, PaymentHistoryStatus } from "../../domain/entities/payment.entity";
 
 export const paymentHistorySelect = {
     id: true,
@@ -31,7 +31,7 @@ export const paymentHistorySelect = {
 export type PaymentHistoryRecord = Prisma.paymentsGetPayload<{select: typeof paymentHistorySelect}>;
 
 export class PaymentHistoryMapper {
-    static toItemDto(record: PaymentHistoryRecord): PaymentHistoryItemDto {
+    static toEntity(record: PaymentHistoryRecord): CustomerPaymentHistoryEntity["items"][number] {
         return {
             paymentId: record.id,
             transactionCode: record.transaction_code,
@@ -42,7 +42,7 @@ export class PaymentHistoryMapper {
             enterpriseName: record.enterprise.enterprise_name,
             amount: Number(record.amount),
             proposalTotalAmount: Number(record.proposal.total_amount),
-            status: record.status as PaymentHistoryFilterStatus,
+            status: record.status as PaymentHistoryStatus,
             paidAt: record.paid_at ? record.paid_at.toISOString() : null,
             createdAt: record.created_at.toISOString(),
         };

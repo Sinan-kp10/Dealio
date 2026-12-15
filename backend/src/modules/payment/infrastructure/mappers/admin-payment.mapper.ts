@@ -1,5 +1,8 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { AdminPaymentListItemDto, AdminPayoutFilterStatus } from "../../application/dto/admin-payment.dto";
+import type {
+    AdminPaymentListItemEntity,
+    AdminPayoutStatus,
+} from "../../domain/entities/admin-payment.entity";
 
 export const adminPaymentSelect = {
     id: true,
@@ -37,7 +40,7 @@ export const adminPaymentSelect = {
 export type AdminPaymentRecord = Prisma.enterprise_payoutsGetPayload<{select: typeof adminPaymentSelect}>;
 
 export class AdminPaymentMapper {
-    static toItemDto(record: AdminPaymentRecord): AdminPaymentListItemDto {
+    static toEntity(record: AdminPaymentRecord): AdminPaymentListItemEntity {
         return {
             payoutId: record.id,
             paymentId: record.payment_id,
@@ -50,7 +53,7 @@ export class AdminPaymentMapper {
             enterprisePayable: Number(record.enterprise_payable),
             platformRevenue: Number(record.platform_revenue),
             commissionRate: Number(record.commission_rate),
-            payoutStatus: record.status as AdminPayoutFilterStatus,
+            payoutStatus: record.status as AdminPayoutStatus,
             isPayoutEligible: record.payment.proposal.status === "COMPLETED",
             createdAt: record.created_at.toISOString(),
         };

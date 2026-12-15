@@ -1,15 +1,17 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { CheckoutSummaryDto, PaymentBasicDto } from "../../application/dto/checkout.dto";
-import { CustomerPaymentHistoryQueryDto,CustomerPaymentHistoryResponseDto,} from "../../application/dto/payment-history.dto";
-import { PaymentReceiptDataDto } from "../../application/dto/payment-receipt.dto";
-import {
-    CreatePaymentRecordDto,
-    FailPaymentResponseDto,
-    MarkPaymentPaidDto,
-    PaymentNotificationContextDto,
-    VerifyPaymentResponseDto,
-} from "../../application/dto/payment.dto";
+import type {
+    CheckoutSummaryEntity,
+    CreatePaymentRecordData,
+    CustomerPaymentHistoryEntity,
+    CustomerPaymentHistoryQueryData,
+    FailPaymentEntity,
+    MarkPaymentPaidData,
+    PaymentBasicEntity,
+    PaymentNotificationContextEntity,
+    PaymentReceiptEntity,
+    VerifyPaymentEntity,
+} from "../../domain/entities/payment.entity";
 import { IPaymentRepository } from "../../domain/repositories/payment.repository";
 import { FailPaymentMapper, failPaymentSelect } from "../mappers/fail-payment.mapper";
 import { PaymentHistoryMapper, paymentHistorySelect } from "../mappers/payment-history.mapper";
@@ -19,7 +21,7 @@ import { checkoutProposalSelect, paymentBasicSelect, PaymentMapper } from "../ma
 import { VerifyPaymentMapper, verifyPaymentSelect } from "../mappers/verify-payment.mapper";
 
 export class PrismaPaymentRepository implements IPaymentRepository {
-    findCheckoutDetailsByQuotationId = async (quotationId: string): Promise<CheckoutSummaryDto | null> => {
+    findCheckoutDetailsByQuotationId = async (quotationId: string): Promise<CheckoutSummaryEntity | null> => {
         const proposal = await prisma.proposals.findFirst({
             where: {
                 quotation_id: quotationId,
@@ -31,10 +33,10 @@ export class PrismaPaymentRepository implements IPaymentRepository {
             select: checkoutProposalSelect,
         });
 
-        return proposal ? PaymentMapper.toCheckoutSummaryDto(proposal) : null;
+        return proposal ? PaymentMapper.toCheckoutSummaryEntity(proposal) : null;
     };
 
-    createPayment = async (data: CreatePaymentRecordDto): Promise<PaymentBasicDto> => {
+    createPayment = async (data: CreatePaymentRecordData): Promise<PaymentBasicEntity> => {
         const payment = await prisma.payments.create({
             data: {
                 transaction_code: data.transactionCode,
@@ -48,19 +50,19 @@ export class PrismaPaymentRepository implements IPaymentRepository {
             select: paymentBasicSelect,
         });
 
-        return PaymentMapper.toBasicDto(payment);
+        return PaymentMapper.toBasicEntity(payment);
     };
 
-    findByRazorpayReferenceId = async (razorpayReferenceId: string): Promise<PaymentBasicDto | null> => {
+    findByRazorpayReferenceId = async (razorpayReferenceId: string): Promise<PaymentBasicEntity | null> => {
         const payment = await prisma.payments.findUnique({
             where: { razorpay_reference_id: razorpayReferenceId },
             select: paymentBasicSelect,
         });
 
-        return payment ? PaymentMapper.toBasicDto(payment) : null;
+        return payment ? PaymentMapper.toBasicEntity(payment) : null;
     };
 
-    markPaymentAsPaid = async (data: MarkPaymentPaidDto): Promise<VerifyPaymentResponseDto> => {
+    markPaymentAsPaid = async (data: MarkPaymentPaidData): Promise<VerifyPaymentEntity> => {
         const paidAt = new Date();
 
         const updatedPayment = await prisma.$transaction(async (tx) => {
@@ -106,10 +108,10 @@ export class PrismaPaymentRepository implements IPaymentRepository {
             return payment;
         });
 
-        return VerifyPaymentMapper.toDto(updatedPayment);
+        return VerifyPaymentMapper.toEntity(updatedPayment);
     };
 
-    markPaymentAsFailed = async (paymentId: string,razorpayPaymentId?: string): Promise<FailPaymentResponseDto> => {
+    markPaymentAsFailed = async (paymentId: string,razorpayPaymentId?: string): Promise<FailPaymentEntity> => {
         const failedPayment = await prisma.payments.update({
             where: { id: paymentId },
             data: {
@@ -119,10 +121,10 @@ export class PrismaPaymentRepository implements IPaymentRepository {
             select: failPaymentSelect,
         });
 
-        return FailPaymentMapper.toDto(failedPayment);
+        return FailPaymentMapper.toEntity(failedPayment);
     };
 
-    findCustomerPaymentHistory = async (query: CustomerPaymentHistoryQueryDto): Promise<CustomerPaymentHistoryResponseDto> => {
+    findCustomerPaymentHistory = async (query: CustomerPaymentHistoryQueryData): Promise<CustomerPaymentHistoryEntity> => {
         const { customerId, page, limit, search, status } = query;
         const searchTerm = search?.trim();
 
@@ -178,7 +180,7 @@ export class PrismaPaymentRepository implements IPaymentRepository {
             ]);
 
         return {
-            items: records.map(PaymentHistoryMapper.toItemDto),
+            items: records.map(PaymentHistoryMapper.toEntity),
             summary: {
                 totalPayments: completedCount + failedCount,
                 completedPayments: completedCount,
@@ -194,16 +196,16 @@ export class PrismaPaymentRepository implements IPaymentRepository {
         };
     };
 
-    findReceiptDetailsById = async (paymentId: string): Promise<PaymentReceiptDataDto | null> => {
+    findReceiptDetailsById = async (paymentId: string): Promise<PaymentReceiptEntity | null> => {
         const payment = await prisma.payments.findUnique({
             where: { id: paymentId },
             select: paymentReceiptSelect,
         });
 
-        return payment ? PaymentReceiptMapper.toDto(payment) : null;
+        return payment ? PaymentReceiptMapper.toEntity(payment) : null;
     };
 
-    findPaymentNotificationContext = async (paymentId: string): Promise<PaymentNotificationContextDto | null> => {
+    findPaymentNotificationContext = async (paymentId: string): Promise<PaymentNotificationContextEntity | null> => {
         const [payment, admin] = await Promise.all([
             prisma.payments.findUnique({
                 where: { id: paymentId },
@@ -215,6 +217,6 @@ export class PrismaPaymentRepository implements IPaymentRepository {
             }),
         ]);
 
-        return PaymentNotificationMapper.toContextDto(payment, admin?.id);
+        return PaymentNotificationMapper.toContextEntity(payment, admin?.id);
     };
 }

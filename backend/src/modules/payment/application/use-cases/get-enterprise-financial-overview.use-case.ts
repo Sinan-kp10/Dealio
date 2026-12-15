@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../shared/errors/app-error";
 import { IEnterprisePaymentRepository } from "../../domain/repositories/enterprise-payment.repository";
 import {EnterpriseFinancialOverviewResponseDto,GetEnterpriseFinancialOverviewInputDto,} from "../dto/enterprise-financial-overview.dto";
+import { PaymentDtoMapper } from "../mappers/payment-dto.mapper";
 
 export class GetEnterpriseFinancialOverviewUseCase implements IUseCase<GetEnterpriseFinancialOverviewInputDto, EnterpriseFinancialOverviewResponseDto>{
     constructor(private readonly enterprisePaymentRepository: IEnterprisePaymentRepository) {}
@@ -12,6 +13,7 @@ export class GetEnterpriseFinancialOverviewUseCase implements IUseCase<GetEnterp
             throw new NotFoundError("Enterprise not found");
         }
 
-        return this.enterprisePaymentRepository.findFinancialOverview(enterpriseId, input.query);
+        const result = await this.enterprisePaymentRepository.findFinancialOverview(enterpriseId, input.query);
+        return PaymentDtoMapper.toEnterpriseFinancialOverviewDto(result);
     };
 }
