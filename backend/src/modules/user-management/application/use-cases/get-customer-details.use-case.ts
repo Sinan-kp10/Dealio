@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../shared/errors/app-error";
 import { IStorageService } from "../../../../shared/interfaces/IStorageService";
 import { IUserManagementRepository } from "../../domain/repositories/user-management.repository";
+import { UserManagementDtoMapper } from "../mappers/user-management-dto.mapper";
 import { CustomerDetailsResponseDto } from "../dto/customer-details.dto";
 
 export class GetCustomerDetailsUseCase implements IUseCase<string, CustomerDetailsResponseDto> {
@@ -21,6 +22,6 @@ export class GetCustomerDetailsUseCase implements IUseCase<string, CustomerDetai
             customer.avatarUrl = await this.storageService.getFileUrl(customer.avatarUrl);
         }
 
-        return customer;
+        return UserManagementDtoMapper.toCustomerDetailsDto(customer);
     };
 }
