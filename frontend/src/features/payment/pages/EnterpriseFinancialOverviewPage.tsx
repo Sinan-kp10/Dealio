@@ -137,7 +137,7 @@ export default function EnterpriseFinancialOverviewPage() {
               {loading ? (
                 <Loader2 size={18} className="animate-spin text-slate-400 my-1" />
               ) : (
-                formatINR(summary?.totalDealRevenue)
+                formatINR(summary?.totalDealRevenue ?? 0)
               )}
             </p>
           </div>
@@ -155,7 +155,7 @@ export default function EnterpriseFinancialOverviewPage() {
               {loading ? (
                 <Loader2 size={18} className="animate-spin text-slate-400 my-1" />
               ) : (
-                formatINR(summary?.receivedFromAdmin)
+                formatINR(summary?.receivedFromAdmin ?? 0)
               )}
             </p>
           </div>
@@ -173,7 +173,7 @@ export default function EnterpriseFinancialOverviewPage() {
               {loading ? (
                 <Loader2 size={18} className="animate-spin text-slate-400 my-1" />
               ) : (
-                formatINR(summary?.pendingPayouts)
+                formatINR(summary?.pendingPayouts ?? 0)
               )}
             </p>
           </div>
@@ -191,7 +191,7 @@ export default function EnterpriseFinancialOverviewPage() {
               {loading ? (
                 <Loader2 size={18} className="animate-spin text-slate-400 my-1" />
               ) : (
-                formatINR(summary?.eligibleForPayout)
+                formatINR(summary?.eligibleForPayout ?? 0)
               )}
             </p>
           </div>
