@@ -1,5 +1,6 @@
 import { ArrowRight, Home, ReceiptText } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { formatDateTime } from "../../../utils/dateFormatter";
 import { PaymentSuccessAnimation } from "../components/PaymentSuccessAnimation";
 import type { VerifyPaymentResponse } from "../types/payment.types";
@@ -10,7 +11,7 @@ export default function PaymentSuccessPage() {
     const payment = (location.state as VerifyPaymentResponse | null) ?? null;
 
     if (!payment) {
-        return <Navigate to="/customer" replace />;
+        return <Navigate to={APP_ROUTES.CUSTOMER.HOME} replace />;
     }
 
     const { date, time } = formatDateTime(payment.paidAt);
@@ -79,7 +80,7 @@ export default function PaymentSuccessPage() {
 
                 <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5">
                     <Link
-                        to="/customer"
+                        to={APP_ROUTES.CUSTOMER.HOME}
                         className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[#1d4d7c] bg-[#edf5fd] hover:bg-[#e2f0fc] border border-[#b8d6f2] hover:border-[#9ec4ec] text-sm font-semibold transition-all shadow-2xs no-underline"
                     >
                         <Home size={16} />
@@ -87,7 +88,7 @@ export default function PaymentSuccessPage() {
                     </Link>
 
                     <Link
-                        to="/customer/payments"
+                        to={APP_ROUTES.CUSTOMER.PAYMENTS}
                         className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#244673] hover:bg-[#1b3659] text-white text-sm font-semibold shadow-sm hover:shadow-md transition-all no-underline"
                     >
                         <span>View Payment History</span>

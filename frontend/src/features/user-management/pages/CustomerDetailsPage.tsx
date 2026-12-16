@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import {AlertTriangle,ArrowLeft,Ban,Calendar,CheckCircle2,FileText,IndianRupee,Mail,Phone,RotateCcw,ShieldCheck,} from "lucide-react";
 import { toast } from "react-toastify";
 import { StatusBadge } from "../../../components/common/badge/StatusBadge";
@@ -35,7 +36,7 @@ export default function CustomerDetailsPage() {
             } catch (error) {
                 if (!cancelled) {
                     handleApiError(error, "Failed to load customer details");
-                    navigate("/admin/customers");
+                    navigate(APP_ROUTES.ADMIN.CUSTOMERS);
                 }
             } finally {
                 if (!cancelled) {
@@ -92,7 +93,7 @@ export default function CustomerDetailsPage() {
         <div className="w-full space-y-5 pb-12">
             <button
                 type="button"
-                onClick={() => navigate("/admin/customers")}
+                onClick={() => navigate(APP_ROUTES.ADMIN.CUSTOMERS)}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#244673] transition-colors cursor-pointer"
             >
                 <ArrowLeft size={16} />

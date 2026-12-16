@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Tag, Package, Clock, Eye, MessageCircleMore } from "lucide-react";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import type { AvailableQuotation } from "../../types/enterprise-available-quotation.types";
@@ -21,7 +22,7 @@ export function EnterpriseAvailableQuotationCard({ item, onChat }: EnterpriseAva
         <div className="space-y-1">
           <div className="flex items-start justify-between gap-2.5">
             <h2
-              onClick={() => !isInactive && navigate(`/enterprise/quotations/${item.id}`)}
+              onClick={() => !isInactive && navigate(APP_ROUTES.ENTERPRISE.QUOTATION_DETAILS_PATH(item.id))}
               className={`text-base font-bold text-[#0e2238] tracking-tight line-clamp-2 leading-snug m-0 flex-1 ${isInactive ? "" : "hover:text-[#355982] cursor-pointer"} transition-colors`}
               title={item.productName}
             >
@@ -75,7 +76,7 @@ export function EnterpriseAvailableQuotationCard({ item, onChat }: EnterpriseAva
 
             <button
               type="button"
-              onClick={() => navigate(`/enterprise/quotations/${item.id}`)}
+              onClick={() => navigate(APP_ROUTES.ENTERPRISE.QUOTATION_DETAILS_PATH(item.id))}
               className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold text-white bg-[#355982] hover:bg-[#284566] active:scale-[0.99] rounded-xl transition-all shadow-xs cursor-pointer"
             >
               <Eye size={14} />

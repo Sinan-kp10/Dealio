@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import {CheckCircle2,Clock,Eye,FileDown,FileSpreadsheet,IndianRupee,Landmark,Loader2,Search,X,} from "lucide-react";
 import { Pagination } from "../../../components/common/pagination/Pagination";
 import { Select } from "../../../components/common/select/Select";
@@ -426,7 +427,7 @@ export default function AdminPaymentsPage() {
                             <td className="py-4 px-6 text-center whitespace-nowrap">
                                 <button
                                     type="button"
-                                    onClick={() => navigate(`/admin/payments/${payment.paymentId}`)}
+                                    onClick={() => navigate(APP_ROUTES.ADMIN.PAYMENT_DETAILS_PATH(payment.paymentId))}
                                     className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer"
                                 >
                                     <Eye size={13} className="text-[#244673]" />

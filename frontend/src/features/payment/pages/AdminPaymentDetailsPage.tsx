@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { ArrowLeft, Check,Clock, Copy, ExternalLink, Eye, EyeOff} from "lucide-react";
 import { BANK_ACCOUNT_TYPE_LABELS, type BankAccountType } from "../../../constants/enterprise.constants";
 import { useCopyToClipboard } from "../../../hook/useCopyToClipboard";
@@ -33,7 +34,7 @@ export default function AdminPaymentDetailsPage() {
                 setPayment(data);
             } catch (error) {
                 handleApiError(error, "Failed to load payment details");
-                navigate("/admin/payments", { replace: true });
+                navigate(APP_ROUTES.ADMIN.PAYMENTS, { replace: true });
             } finally {
                 setLoading(false);
             }
@@ -55,7 +56,7 @@ export default function AdminPaymentDetailsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button
                     type="button"
-                    onClick={() => navigate("/admin/payments")}
+                    onClick={() => navigate(APP_ROUTES.ADMIN.PAYMENTS)}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#244673] transition-colors cursor-pointer self-start"
                 >
                     <ArrowLeft size={16} />
@@ -89,7 +90,7 @@ export default function AdminPaymentDetailsPage() {
 
                         <button
                             type="button"
-                            onClick={() => navigate(`/admin/customers/${payment.customerId}`)}
+                            onClick={() => navigate(APP_ROUTES.ADMIN.CUSTOMER_DETAILS_PATH(payment.customerId))}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dce8f5] bg-[#edf4fb] hover:bg-[#e1edf8] text-xs font-semibold text-[#244673] transition-colors cursor-pointer shrink-0"
                         >
                             <span>View Profile</span>
@@ -218,7 +219,7 @@ export default function AdminPaymentDetailsPage() {
 
                         <button
                             type="button"
-                            onClick={() => navigate(`/admin/enterprises/${payment.enterpriseId}`)}
+                            onClick={() => navigate(APP_ROUTES.ADMIN.ENTERPRISE_DETAILS_PATH(payment.enterpriseId))}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dce8f5] bg-[#edf4fb] hover:bg-[#e1edf8] text-xs font-semibold text-[#244673] transition-colors cursor-pointer shrink-0"
                         >
                             <span>View Profile</span>

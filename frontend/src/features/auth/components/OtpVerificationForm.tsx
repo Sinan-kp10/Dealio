@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { ArrowRight } from "lucide-react";
 import { otpSchema,} from "../schemas/otp.schema";
 import OtpInput from "./OTPinput";
@@ -88,7 +89,7 @@ export function OtpVerificationForm({ email, title, countdownKey, onSubmit, onRe
 
         <div className="relative z-10">
           <Link
-            to="/"
+            to={APP_ROUTES.PUBLIC.HOME}
             className="inline-flex items-center gap-2 transition-transform duration-200 hover:scale-[1.02]"
             aria-label="Dealio home"
           >
@@ -128,7 +129,7 @@ export function OtpVerificationForm({ email, title, countdownKey, onSubmit, onRe
           <header className="mb-7">
             <div className="flex lg:hidden justify-center mb-5">
               <Link
-                to="/"
+                to={APP_ROUTES.PUBLIC.HOME}
                 className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
                 aria-label="Dealio home"
               >

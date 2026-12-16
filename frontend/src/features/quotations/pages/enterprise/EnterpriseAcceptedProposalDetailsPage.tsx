@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { ArrowLeft } from "lucide-react";
 import { EnterpriseAcceptedProposalOverviewCard } from "../../components/enterprise/EnterpriseAcceptedProposalOverviewCard";
 import { EnterpriseAcceptedProposalPaymentCard } from "../../components/enterprise/EnterpriseAcceptedProposalPaymentCard";
@@ -30,7 +31,7 @@ export function EnterpriseAcceptedProposalDetailsPage() {
       } catch (error) {
         if (!cancelled) {
           handleApiError(error, "Failed to load accepted proposal details");
-          navigate("/enterprise/accepted-requests");
+          navigate(APP_ROUTES.ENTERPRISE.ACCEPTED_REQUESTS);
         }
       } finally {
         if (!cancelled) {
@@ -62,7 +63,7 @@ export function EnterpriseAcceptedProposalDetailsPage() {
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={() => navigate("/enterprise/accepted-requests")}
+          onClick={() => navigate(APP_ROUTES.ENTERPRISE.ACCEPTED_REQUESTS)}
           className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#355982] transition-colors cursor-pointer group py-1"
         >
           <ArrowLeft size={16} className="text-slate-500 group-hover:text-[#355982]" />

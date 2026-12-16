@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { APP_ROUTES } from "../../constants/routes.constants";
 import useAuthStore from "../../stores/auth.store";
 import FullPageSpinner from "../../components/common/loading/FullPageSpinner";
 import { AiChatWidget } from "../../features/ai/components/AiChatWidget";
@@ -18,11 +19,11 @@ function ProtectedRoute({allowedRoles} : ProtectedRouteProps){
     }
 
     if (!isAuthenticated || !user) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to={APP_ROUTES.AUTH.LOGIN} replace />;
     }
 
     if (!allowedRoles.includes(user.role)) {
-        return <Navigate to="/forbidden" replace />;
+        return <Navigate to={APP_ROUTES.PUBLIC.FORBIDDEN} replace />;
     }
 
     return (

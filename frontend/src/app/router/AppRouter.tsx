@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
+import { APP_ROUTES } from "../../constants/routes.constants";
 import FullPageSpinner from "../../components/common/loading/FullPageSpinner";
 import { PublicRoute } from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
@@ -13,14 +14,14 @@ import NotFoundPage from "../../pages/NotFoundPage";
 import ForbiddenPage from "../../pages/ForbiddenPage";
 import AccountSuspendedPage from "../../pages/AccountSuspendedPage";
 import MaintenancePage from "../../pages/MaintenancePage";
-const PrivacyPolicyPage = lazy(() => import("../../pages/PrivacyPolicyPage"));
-const TermsAndConditionsPage = lazy(() => import("../../pages/TermsAndConditionsPage"));
 import OtpVerificationPage from "../../features/auth/pages/OtpVerificationPage";
 import VerifyPasswordResetOtpPage from "../../features/auth/pages/VerifyPasswordResetOtpPage";
 import CustomerLayout from "../../components/layouts/customer/CustomerLayout";
 import AdminLayout from "../../components/layouts/admin/AdminLayout";
 import EnterpriseManagerLayout from "../../components/layouts/enterpriseManager/EnterpriseManagerLayout";
 import { HomePage } from "../../features/home/pages/common/HomePage";
+const PrivacyPolicyPage = lazy(() => import("../../pages/PrivacyPolicyPage"));
+const TermsAndConditionsPage = lazy(() => import("../../pages/TermsAndConditionsPage"));
 const CustomerHomePage = lazy(()=> import("../../features/home/pages/customer/CustomerHomePage"))
 const CustomerQuotationsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationsPage"))
 const CustomerQuotationDetailsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationDetailsPage"))
@@ -62,73 +63,73 @@ export function AppRouter() {
 
           <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
             <Route element={<AdminLayout />}>
-              <Route path="/admin" element={<AdminDashboardPage />} />
-              <Route path="/admin/enterprise-approvals" element={<EnterpriseApprovalsPage />} />
-              <Route path="/admin/enterprise-approvals/:enterpriseId" element={<EnterpriseApprovalDetailsPage />} />
-              <Route path="/admin/customers" element={<CustomerManagementPage />} />
-              <Route path="/admin/customers/:customerId" element={<CustomerDetailsPage />} />
-              <Route path="/admin/enterprises" element={<EnterpriseManagementPage />} />
-              <Route path="/admin/enterprises/:enterpriseId" element={<EnterpriseDetailsPage />} />
-              <Route path="/admin/categories" element={<CategoryManagementPage />} />
-              <Route path="/admin/payments" element={<AdminPaymentsPage />} />
-              <Route path="/admin/payments/:paymentId" element={<AdminPaymentDetailsPage />} />
-              <Route path="/admin/settings" element={<AdminSettingsPage />} />
+              <Route path={APP_ROUTES.ADMIN.DASHBOARD} element={<AdminDashboardPage />} />
+              <Route path={APP_ROUTES.ADMIN.ENTERPRISE_APPROVALS} element={<EnterpriseApprovalsPage />} />
+              <Route path={APP_ROUTES.ADMIN.ENTERPRISE_APPROVAL_DETAILS} element={<EnterpriseApprovalDetailsPage />} />
+              <Route path={APP_ROUTES.ADMIN.CUSTOMERS} element={<CustomerManagementPage />} />
+              <Route path={APP_ROUTES.ADMIN.CUSTOMER_DETAILS} element={<CustomerDetailsPage />} />
+              <Route path={APP_ROUTES.ADMIN.ENTERPRISES} element={<EnterpriseManagementPage />} />
+              <Route path={APP_ROUTES.ADMIN.ENTERPRISE_DETAILS} element={<EnterpriseDetailsPage />} />
+              <Route path={APP_ROUTES.ADMIN.CATEGORIES} element={<CategoryManagementPage />} />
+              <Route path={APP_ROUTES.ADMIN.PAYMENTS} element={<AdminPaymentsPage />} />
+              <Route path={APP_ROUTES.ADMIN.PAYMENT_DETAILS} element={<AdminPaymentDetailsPage />} />
+              <Route path={APP_ROUTES.ADMIN.SETTINGS} element={<AdminSettingsPage />} />
             </Route>
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
             <Route element={<CustomerLayout />}>
-              <Route path="/customer" element={<CustomerHomePage />} />
-              <Route path="/customer/quotations" element={<CustomerQuotationsPage />} />
-              <Route path="/customer/quotations/create" element={<CreateQuotationPage />} />
-              <Route path="/customer/quotations/:id" element={<CustomerQuotationDetailsPage />} />
-              <Route path="/customer/checkout/:quotationId" element={<CheckoutPage />} />
-              <Route path="/customer/payment/success" element={<PaymentSuccessPage />} />
-              <Route path="/customer/payment/failed" element={<PaymentFailedPage />} />
-              <Route path="/customer/payments" element={<PaymentHistoryPage />} />
-              <Route path="/customer/chat" element={<CustomerChatPage />} />
-              <Route path="/customer/profile" element={<CustomerProfilePage />} />
-              <Route path="/customer/settings" element={<CustomerSettingsPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.HOME} element={<CustomerHomePage />} />
+              <Route path={APP_ROUTES.CUSTOMER.QUOTATIONS} element={<CustomerQuotationsPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.QUOTATION_CREATE} element={<CreateQuotationPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.QUOTATION_DETAILS} element={<CustomerQuotationDetailsPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.CHECKOUT} element={<CheckoutPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.PAYMENT_SUCCESS} element={<PaymentSuccessPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.PAYMENT_FAILED} element={<PaymentFailedPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.PAYMENTS} element={<PaymentHistoryPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.CHAT} element={<CustomerChatPage />} />
+              <Route path={APP_ROUTES.CUSTOMER.PROFILE} element={<CustomerProfilePage />} />
+              <Route path={APP_ROUTES.CUSTOMER.SETTINGS} element={<CustomerSettingsPage />} />
 
             </Route>
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["ENTERPRISE_MANAGER"]} />}>
             <Route element={<EnterpriseManagerLayout />}>
-              <Route path="/enterprise" element={<EnterpriseDashboardPage />} />
-              <Route path="/enterprise/quotations" element={<EnterpriseQuotationsPage />} />
-              <Route path="/enterprise/quotations/:id" element={<EnterpriseQuotationDetailsPage />} />
-              <Route path="/enterprise/quotations/:id/proposal" element={<EnterpriseCreateProposalPage />} />
-              <Route path="/enterprise/accepted-requests" element={<EnterpriseAcceptedProposalsPage />} />
-              <Route path="/enterprise/accepted-requests/:id" element={<EnterpriseAcceptedProposalDetailsPage />} />
-              <Route path="/enterprise/financial-overview" element={<EnterpriseFinancialOverviewPage />} />
-              <Route path="/enterprise/chat" element={<EnterpriseChatPage />} />
-              <Route path="/enterprise/profile" element={<EnterpriseProfilePage />} />
-              <Route path="/enterprise/settings" element={<EnterpriseSettingsPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.DASHBOARD} element={<EnterpriseDashboardPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.QUOTATIONS} element={<EnterpriseQuotationsPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.QUOTATION_DETAILS} element={<EnterpriseQuotationDetailsPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.CREATE_PROPOSAL} element={<EnterpriseCreateProposalPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.ACCEPTED_REQUESTS} element={<EnterpriseAcceptedProposalsPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.ACCEPTED_REQUEST_DETAILS} element={<EnterpriseAcceptedProposalDetailsPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.FINANCIAL_OVERVIEW} element={<EnterpriseFinancialOverviewPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.CHAT} element={<EnterpriseChatPage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.PROFILE} element={<EnterpriseProfilePage />} />
+              <Route path={APP_ROUTES.ENTERPRISE.SETTINGS} element={<EnterpriseSettingsPage />} />
             </Route>
           </Route>
 
 
           <Route element={<PublicRoute />}>
             <Route element={<PublicLayout />}>
-              <Route path="/" element={<HomePage />} />
+              <Route path={APP_ROUTES.PUBLIC.HOME} element={<HomePage />} />
             </Route>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/forgot-password" element={<ForgottenPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/verify-reset-otp" element={<VerifyPasswordResetOtpPage />} />
+            <Route path={APP_ROUTES.AUTH.LOGIN} element={<LoginPage />} />
+            <Route path={APP_ROUTES.AUTH.FORGOT_PASSWORD} element={<ForgottenPasswordPage />} />
+            <Route path={APP_ROUTES.AUTH.RESET_PASSWORD} element={<ResetPassword />} />
+            <Route path={APP_ROUTES.AUTH.VERIFY_RESET_OTP} element={<VerifyPasswordResetOtpPage />} />
 
-            <Route path="/register/customer" element={<CustomerSignupPage />} />
-            <Route path="/register/enterprise" element={<EnterpriseSignupPage />} />
-            <Route path="/verify-email" element={<OtpVerificationPage />} />
+            <Route path={APP_ROUTES.AUTH.REGISTER_CUSTOMER} element={<CustomerSignupPage />} />
+            <Route path={APP_ROUTES.AUTH.REGISTER_ENTERPRISE} element={<EnterpriseSignupPage />} />
+            <Route path={APP_ROUTES.AUTH.VERIFY_EMAIL} element={<OtpVerificationPage />} />
           </Route>
 
-          <Route path="/forbidden" element={<ForbiddenPage />} />
-          <Route path="/account-suspended" element={<AccountSuspendedPage />} />
-          <Route path="/maintenance" element={<MaintenancePage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
-          <Route path="/not-found" element={<NotFoundPage />} />
+          <Route path={APP_ROUTES.PUBLIC.FORBIDDEN} element={<ForbiddenPage />} />
+          <Route path={APP_ROUTES.PUBLIC.ACCOUNT_SUSPENDED} element={<AccountSuspendedPage />} />
+          <Route path={APP_ROUTES.PUBLIC.MAINTENANCE} element={<MaintenancePage />} />
+          <Route path={APP_ROUTES.PUBLIC.PRIVACY_POLICY} element={<PrivacyPolicyPage />} />
+          <Route path={APP_ROUTES.PUBLIC.TERMS_AND_CONDITIONS} element={<TermsAndConditionsPage />} />
+          <Route path={APP_ROUTES.PUBLIC.NOT_FOUND} element={<NotFoundPage />} />
           <Route path="*" element={<NotFoundPage />} />
 
         </Routes>

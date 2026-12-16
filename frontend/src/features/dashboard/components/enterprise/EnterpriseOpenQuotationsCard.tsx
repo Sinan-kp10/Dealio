@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { formatDate } from "../../../../utils/dateFormatter";
 import type { EnterpriseOpenQuotation } from "../../types/enterprise-dashboard.types";
 
@@ -19,7 +20,7 @@ export function EnterpriseOpenQuotationsCard({openQuotations}: EnterpriseOpenQuo
           </p>
         </div>
         <Link
-          to="/enterprise/quotations"
+          to={APP_ROUTES.ENTERPRISE.QUOTATIONS}
           className="text-xs font-semibold text-[#244673] hover:underline"
         >
           View all

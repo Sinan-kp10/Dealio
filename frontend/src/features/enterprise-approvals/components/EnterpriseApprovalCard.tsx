@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { ArrowRight, Clock } from "lucide-react";
 import type { PendingEnterprise } from "../types/enterprise-approvals.types";
 
@@ -62,7 +63,7 @@ export function EnterpriseApprovalCard({ enterprise }: EnterpriseApprovalCardPro
 
             <button
                 type="button"
-                onClick={() => navigate(`/admin/enterprise-approvals/${enterprise.id}`)}
+                onClick={() => navigate(APP_ROUTES.ADMIN.ENTERPRISE_APPROVAL_DETAILS_PATH(enterprise.id))}
                 className="w-full mt-4 py-2.5 px-4 bg-[#204066] hover:bg-[#173252] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs active:scale-[0.99]"
             >
                 <span>View Details</span>

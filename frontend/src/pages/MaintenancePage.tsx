@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MessageSquareText } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes.constants";
 import FullPageSpinner from "../components/common/loading/FullPageSpinner";
 import { getMaintenanceStatus } from "../services/maintainance.service";
 
@@ -21,7 +22,7 @@ export default function MaintenancePage() {
                 if (!isMounted) return;
 
                 if (!status.enabled) {
-                    navigate("/login", { replace: true });
+                    navigate(APP_ROUTES.AUTH.LOGIN, { replace: true });
                     return;
                 }
 
@@ -63,7 +64,7 @@ export default function MaintenancePage() {
             {/* Header */}
             <header className="relative z-10 w-full px-6 sm:px-10 md:px-14 lg:px-16 py-6 flex items-center justify-between">
                 <Link
-                    to="/"
+                    to={APP_ROUTES.PUBLIC.HOME}
                     className="flex items-center no-underline group"
                     aria-label="Dealio home"
                 >
@@ -160,13 +161,13 @@ export default function MaintenancePage() {
                 </p>
                 <div className="flex items-center gap-6">
                     <Link
-                        to="/privacy"
+                        to={APP_ROUTES.PUBLIC.PRIVACY_POLICY}
                         className="text-slate-500 hover:text-[#0F1D2F] transition-colors"
                     >
                         Privacy Policy
                     </Link>
                     <Link
-                        to="/terms"
+                        to={APP_ROUTES.PUBLIC.TERMS_AND_CONDITIONS}
                         className="text-slate-500 hover:text-[#0F1D2F] transition-colors"
                     >
                         Terms &amp; Conditions

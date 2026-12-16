@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Search, FileText } from "lucide-react";
 import { Pagination } from "../../../../components/common/pagination/Pagination";
 import { Select } from "../../../../components/common/select/Select";
@@ -78,7 +79,7 @@ export function EnterpriseAvailableQuotationsPage() {
   };
 
   const handleChat = (item: AvailableQuotation) => {
-    navigate(`/enterprise/chat?targetId=${item.customerId}`);
+    navigate(`${APP_ROUTES.ENTERPRISE.CHAT}?targetId=${item.customerId}`);
   };
 
   return (

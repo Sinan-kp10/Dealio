@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { X, MessageCircleMore, Package, IndianRupee, Clock, Truck, ShieldCheck, RotateCcw, Info, Check, FileText } from "lucide-react";
 import { toast } from "react-toastify";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
@@ -95,7 +96,7 @@ export function CustomerReceivedProposalDetailsDrawer({isOpen,onClose,quotationI
 
   const handleChat = () => {
     if (!proposal) return;
-    navigate(`/customer/chat?targetId=${proposal.enterprise.id}`);
+    navigate(`${APP_ROUTES.CUSTOMER.CHAT}?targetId=${proposal.enterprise.id}`);
   };
 
   const handleConfirmAccept = async () => {

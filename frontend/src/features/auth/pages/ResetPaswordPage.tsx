@@ -4,6 +4,7 @@ import { resetPasswordSchema } from "../schemas/resetPassword.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ResetPasswordFormData } from "../types/resetPassword.types";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { Lock, ShieldCheck, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { toast } from "react-toastify";
 import { resetPassword } from "../services/auth.service";
@@ -24,7 +25,7 @@ function ResetPasswordPage() {
 
   useEffect(() => {
     if (!resetToken) {
-      navigate("/login", { replace: true });
+      navigate(APP_ROUTES.AUTH.LOGIN, { replace: true });
     }
   }, [resetToken, navigate]);
 
@@ -42,7 +43,7 @@ function ResetPasswordPage() {
       });
 
       toast.success(response.message);
-      navigate("/login", { replace: true })
+      navigate(APP_ROUTES.AUTH.LOGIN, { replace: true })
 
     } catch (error) {
       handleApiError(error, "Unable to reset your password");
@@ -71,7 +72,7 @@ function ResetPasswordPage() {
 
         <div className="relative z-10">
           <Link
-            to="/"
+            to={APP_ROUTES.PUBLIC.HOME}
             className="inline-flex items-center gap-2 transition-transform duration-200 hover:scale-[1.02]"
             aria-label="Dealio home"
           >
@@ -111,7 +112,7 @@ function ResetPasswordPage() {
           <header className="mb-7">
             <div className="flex lg:hidden justify-center mb-5">
               <Link
-                to="/"
+                to={APP_ROUTES.PUBLIC.HOME}
                 className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
                 aria-label="Dealio home"
               >
@@ -220,7 +221,7 @@ function ResetPasswordPage() {
             </button>
 
             <Link
-              to="/login"
+              to={APP_ROUTES.AUTH.LOGIN}
               className="w-full h-12 flex items-center justify-center text-[0.95rem] font-semibold text-[#2e4d75] bg-white border border-[#cfdbe7] rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all duration-150 shadow-xs"
             >
               Back to Login

@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 
 export function Footer() {
   const navigate = useNavigate()
@@ -7,7 +8,7 @@ export function Footer() {
       <div className="w-full max-w-[var(--container-wide,1680px)] mx-auto px-[clamp(1rem,3.5vw,3.5rem)]">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-12 border-b border-slate-800">
           <div className="max-w-[24rem]">
-            <Link to="/" className="inline-flex items-center no-underline" aria-label="Dealio home">
+            <Link to={APP_ROUTES.PUBLIC.HOME} className="inline-flex items-center no-underline" aria-label="Dealio home">
               <img
                 src="/dealio-logo-white.png"
                 alt="Dealio"
@@ -54,13 +55,13 @@ export function Footer() {
 
           <div className="flex items-center gap-6">
             <a
-              onClick={() => navigate("/privacy-policy")}
+              onClick={() => navigate(APP_ROUTES.PUBLIC.PRIVACY_POLICY)}
               className="text-slate-400 no-underline transition-colors duration-200 hover:text-slate-300 cursor-pointer"
             >
               Privacy Policy
             </a>
             <a
-              onClick={() => navigate("/terms-and-conditions")}
+              onClick={() => navigate(APP_ROUTES.PUBLIC.TERMS_AND_CONDITIONS)}
               className="text-slate-400 no-underline transition-colors duration-200 hover:text-slate-300 cursor-pointer"
             >
               Terms & Conditions

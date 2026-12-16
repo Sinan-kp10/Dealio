@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 
 export function CallToActionSection() {
   return (
@@ -30,7 +31,7 @@ export function CallToActionSection() {
 
               <div className="mt-8 sm:mt-10 w-full flex justify-center">
                 <Link
-                  to="/register/customer"
+                  to={APP_ROUTES.AUTH.REGISTER_CUSTOMER}
                   className="w-full sm:w-auto px-8 py-3.5 bg-white text-[var(--color-primary-hover)] font-semibold rounded-lg text-sm no-underline shadow-xs transition-all duration-200 text-center cursor-pointer hover:bg-[#eef4fa] hover:text-[var(--color-primary-active)] hover:scale-105 hover:shadow-md active:scale-[0.98]"
                 >
                   Create a Quotation
@@ -53,7 +54,7 @@ export function CallToActionSection() {
 
               <div className="mt-8 sm:mt-10 w-full flex justify-center">
                 <Link
-                  to="/register/enterprise"
+                  to={APP_ROUTES.AUTH.REGISTER_ENTERPRISE}
                   className="w-full sm:w-auto px-8 py-3.5 bg-white text-[var(--color-primary-hover)] font-semibold rounded-lg text-sm no-underline shadow-xs transition-all duration-200 text-center cursor-pointer hover:bg-[#eef4fa] hover:text-[var(--color-primary-active)] hover:scale-105 hover:shadow-md active:scale-[0.98]"
                 >
                   Join as an Enterprise

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes.constants";
 import { ArrowLeft } from "lucide-react";
 import { getPublicCommissionRate } from "../features/settings/services/platform-settings.service";
 
@@ -101,7 +102,7 @@ export default function TermsAndConditionsPage() {
             <ArrowLeft size={15} />
             <span>Back</span>
           </button>
-          <Link to="/" className="shrink-0">
+          <Link to={APP_ROUTES.PUBLIC.HOME} className="shrink-0">
             <img src="/dealio-logo.png" alt="Dealio" className="h-8 w-auto object-contain" />
           </Link>
         </div>

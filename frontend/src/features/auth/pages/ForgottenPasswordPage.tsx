@@ -3,6 +3,7 @@ import type { ForgottenPasswordFormData } from "../types/forgottenPassword.types
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ForgottenPasswordSchema } from "../schemas/forgottenPassword.schema";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { Mail, ArrowRight } from "lucide-react";
 import { forgotPassword } from "../services/auth.service";
 import { handleFormError } from "../../../utils/errorHandler";
@@ -19,7 +20,7 @@ function ForgottenPasswordPage() {
     try {
       await forgotPassword(data);
       toast.success("A password reset code has been sent");
-      navigate("/verify-reset-otp", {
+      navigate(APP_ROUTES.AUTH.VERIFY_RESET_OTP, {
         state: {
           email: data.email.trim().toLowerCase(),
         },
@@ -47,7 +48,7 @@ function ForgottenPasswordPage() {
 
         <div className="relative z-10">
           <Link
-            to="/"
+            to={APP_ROUTES.PUBLIC.HOME}
             className="inline-flex items-center gap-2 transition-transform duration-200 hover:scale-[1.02]"
             aria-label="Dealio home"
           >
@@ -87,7 +88,7 @@ function ForgottenPasswordPage() {
           <header className="mb-7">
             <div className="flex lg:hidden justify-center mb-5">
               <Link
-                to="/"
+                to={APP_ROUTES.PUBLIC.HOME}
                 className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
                 aria-label="Dealio home"
               >
@@ -164,7 +165,7 @@ function ForgottenPasswordPage() {
           <p className="text-center text-sm text-slate-500 mt-6 sm:mt-7 mb-0">
             Remember your password?{" "}
             <Link
-              to="/login"
+              to={APP_ROUTES.AUTH.LOGIN}
               className="font-semibold text-[#0e2238] hover:underline transition-colors ml-1"
             >
               Log in
