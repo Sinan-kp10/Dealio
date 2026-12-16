@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../../shared/constants/route.constants";
 import { authMiddleware } from "../../../../../app/middlewares/auth.middleware";
 import { validateRequest } from "../../../../../app/middlewares/validate-request.middleware";
 import { authLimiter, otpRateLimiter, resendOtpRateLimiter } from "../../../../../app/middlewares/rate-limiter.middleware";
@@ -19,34 +20,34 @@ import { verifyPhoneOtpSchema } from "../validators/verify-phone-otp.schema";
 const authRouter = Router();
 
 //Registration
-authRouter.post("/register/customer", authLimiter, validateRequest(registerCustomerSchema), registrationController.registerCustomer);
-authRouter.post("/register/enterprise", authLimiter, validateRequest(registerEnterpriseSchema), registrationController.registerEnterprise);
+authRouter.post(BACKEND_ROUTES.AUTH.REGISTER_CUSTOMER, authLimiter, validateRequest(registerCustomerSchema), registrationController.registerCustomer);
+authRouter.post(BACKEND_ROUTES.AUTH.REGISTER_ENTERPRISE, authLimiter, validateRequest(registerEnterpriseSchema), registrationController.registerEnterprise);
 
 // Registration Email OTP Verification
-authRouter.post("/customer/verify-email-otp", otpRateLimiter, validateRequest(verifyOtpSchema), otpController.verifyCustomerOtp);
-authRouter.post("/enterprise/verify-email-otp", otpRateLimiter, validateRequest(verifyOtpSchema), otpController.verifyEnterpriseOtp);
-authRouter.post("/resend-email-otp", resendOtpRateLimiter, validateRequest(resendOtpSchema), otpController.resendOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.VERIFY_CUSTOMER_OTP, otpRateLimiter, validateRequest(verifyOtpSchema), otpController.verifyCustomerOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.VERIFY_ENTERPRISE_OTP, otpRateLimiter, validateRequest(verifyOtpSchema), otpController.verifyEnterpriseOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.RESEND_EMAIL_OTP, resendOtpRateLimiter, validateRequest(resendOtpSchema), otpController.resendOtp);
 
 //Authentication
-authRouter.post("/login", validateRequest(loginSchema), loginController.login);
-authRouter.post("/refresh", refreshTokenController.refresh);
-authRouter.post("/logout", authMiddleware, loginController.logout);
-authRouter.get("/me", authMiddleware, authenticatedUserController.getAuthenticatedUser);
+authRouter.post(BACKEND_ROUTES.AUTH.LOGIN, validateRequest(loginSchema), loginController.login);
+authRouter.post(BACKEND_ROUTES.AUTH.REFRESH, refreshTokenController.refresh);
+authRouter.post(BACKEND_ROUTES.AUTH.LOGOUT, authMiddleware, loginController.logout);
+authRouter.get(BACKEND_ROUTES.AUTH.ME, authMiddleware, authenticatedUserController.getAuthenticatedUser);
 
 // Password Reset
-authRouter.post("/forgot-password", validateRequest(emailSchema), passwordResetController.forgotPassword);
-authRouter.post("/verify-password-reset-otp", otpRateLimiter, validateRequest(verifyOtpSchema), passwordResetController.verifyPasswordResetOtp);
-authRouter.post("/reset-password", validateRequest(resetPasswordSchema), passwordResetController.resetPassword);
-authRouter.post("/change-password", authMiddleware, validateRequest(changePasswordSchema), passwordResetController.changePassword);
+authRouter.post(BACKEND_ROUTES.AUTH.FORGOT_PASSWORD, validateRequest(emailSchema), passwordResetController.forgotPassword);
+authRouter.post(BACKEND_ROUTES.AUTH.VERIFY_PASSWORD_RESET_OTP, otpRateLimiter, validateRequest(verifyOtpSchema), passwordResetController.verifyPasswordResetOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.RESET_PASSWORD, validateRequest(resetPasswordSchema), passwordResetController.resetPassword);
+authRouter.post(BACKEND_ROUTES.AUTH.CHANGE_PASSWORD, authMiddleware, validateRequest(changePasswordSchema), passwordResetController.changePassword);
 
 // Email Change
-authRouter.post("/request-email-change", authMiddleware, otpRateLimiter, validateRequest(requestEmailChangeSchema), accountController.requestEmailChange);
-authRouter.post("/verify-email-change", authMiddleware, otpRateLimiter, validateRequest(verifyEmailChangeSchema), accountController.verifyEmailChange);
-authRouter.post("/resend-email-change-otp", authMiddleware, resendOtpRateLimiter, accountController.resendEmailChangeOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.REQUEST_EMAIL_CHANGE, authMiddleware, otpRateLimiter, validateRequest(requestEmailChangeSchema), accountController.requestEmailChange);
+authRouter.post(BACKEND_ROUTES.AUTH.VERIFY_EMAIL_CHANGE, authMiddleware, otpRateLimiter, validateRequest(verifyEmailChangeSchema), accountController.verifyEmailChange);
+authRouter.post(BACKEND_ROUTES.AUTH.RESEND_EMAIL_CHANGE_OTP, authMiddleware, resendOtpRateLimiter, accountController.resendEmailChangeOtp);
 
 // Phone Number Verification
-authRouter.post("/request-phone-otp", authMiddleware, otpRateLimiter, validateRequest(requestPhoneOtpSchema), accountController.requestPhoneOtp);
-authRouter.post("/verify-phone-otp", authMiddleware, otpRateLimiter, validateRequest(verifyPhoneOtpSchema), accountController.verifyPhoneOtp);
-authRouter.post("/resend-phone-otp", authMiddleware, resendOtpRateLimiter, accountController.resendPhoneOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.REQUEST_PHONE_OTP, authMiddleware, otpRateLimiter, validateRequest(requestPhoneOtpSchema), accountController.requestPhoneOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.VERIFY_PHONE_OTP, authMiddleware, otpRateLimiter, validateRequest(verifyPhoneOtpSchema), accountController.verifyPhoneOtp);
+authRouter.post(BACKEND_ROUTES.AUTH.RESEND_PHONE_OTP, authMiddleware, resendOtpRateLimiter, accountController.resendPhoneOtp);
 
 export { authRouter };

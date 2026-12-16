@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../shared/constants/route.constants";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware";
 import { requireRole } from "../../../../app/middlewares/role.middleware";
 import validateImage from "../../../../app/middlewares/validate-image.middleware";
@@ -13,10 +14,10 @@ const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("ADMIN"));
 
-router.get("/", validateRequest(getAdminPaymentsSchema, "query"), adminPaymentController.getAdminPayments);
-router.get("/export-pdf",validateRequest(getAdminPaymentsSchema, "query"),adminPaymentController.exportAdminPaymentsPdf);
-router.get("/export-excel", validateRequest(getAdminPaymentsSchema, "query"), adminPaymentController.exportAdminPaymentsExcel);
-router.get("/:paymentId", validateRequest(getPaymentIdSchema, "params"), adminPaymentController.getAdminPaymentDetails);
-router.post("/:paymentId/record-payout",validateImage,validateRequest(getPaymentIdSchema, "params"),validateRequest(recordPayoutSchema, "body"),adminPaymentController.recordPayout);
+router.get(BACKEND_ROUTES.PAYMENT.ROOT, validateRequest(getAdminPaymentsSchema, "query"), adminPaymentController.getAdminPayments);
+router.get(BACKEND_ROUTES.PAYMENT.EXPORT_PDF,validateRequest(getAdminPaymentsSchema, "query"),adminPaymentController.exportAdminPaymentsPdf);
+router.get(BACKEND_ROUTES.PAYMENT.EXPORT_EXCEL, validateRequest(getAdminPaymentsSchema, "query"), adminPaymentController.exportAdminPaymentsExcel);
+router.get(BACKEND_ROUTES.PAYMENT.DETAILS, validateRequest(getPaymentIdSchema, "params"), adminPaymentController.getAdminPaymentDetails);
+router.post(BACKEND_ROUTES.PAYMENT.RECORD_PAYOUT,validateImage,validateRequest(getPaymentIdSchema, "params"),validateRequest(recordPayoutSchema, "body"),adminPaymentController.recordPayout);
 
 export default router;
