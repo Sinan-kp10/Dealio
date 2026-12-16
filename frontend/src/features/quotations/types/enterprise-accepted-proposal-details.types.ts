@@ -18,6 +18,8 @@ export interface EnterpriseAcceptedProposalDetails {
   acceptedAt: string;
   paidAt: string | null;
   completedAt: string | null;
+  completionRequestedAt: string | null;
+  completionRejectedReason: string | null;
 }
 
 export interface EnterpriseAcceptedProposalDetailsResponse {

@@ -32,7 +32,7 @@ export class LoginUseCase implements IUseCase<LoginDto, LoginResponseDto> {
         }
 
         if (user.status === "SUSPENDED") {
-            throw new ForbiddenError("Your account has been suspended by the administration", "ACCOUNT_SUSPENDED");
+            throw new ForbiddenError(user.suspension_reason || "Your account has been suspended by the administration","ACCOUNT_SUSPENDED");
         }
 
         const payload = {

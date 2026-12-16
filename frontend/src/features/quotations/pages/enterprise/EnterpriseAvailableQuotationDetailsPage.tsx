@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { ArrowLeft } from "lucide-react";
 import { EnterpriseAvailableQuotationDetailsCard } from "../../components/enterprise/EnterpriseAvailableQuotationDetailsCard";
 import { EnterpriseSubmittedProposalCard } from "../../components/enterprise/EnterpriseSubmittedProposalCard";
@@ -30,7 +31,7 @@ export function EnterpriseAvailableQuotationDetailsPage() {
       } catch (error) {
         if (!cancelled) {
           handleApiError(error, "Failed to load quotation details");
-          navigate("/enterprise/quotations");
+          navigate(APP_ROUTES.ENTERPRISE.QUOTATIONS);
         }
       } finally {
         if (!cancelled) {
@@ -62,7 +63,7 @@ export function EnterpriseAvailableQuotationDetailsPage() {
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={() => navigate("/enterprise/quotations")}
+          onClick={() => navigate(APP_ROUTES.ENTERPRISE.QUOTATIONS)}
           className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#355982] transition-colors cursor-pointer group py-1"
         >
           <ArrowLeft size={16} className="text-slate-500 group-hover:text-[#355982]" />

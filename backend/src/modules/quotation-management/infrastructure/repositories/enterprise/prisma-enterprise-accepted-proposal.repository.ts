@@ -1,14 +1,17 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
 import { prisma } from "../../../../../infrastructure/database/prisma/prisma-client";
-import { EnterpriseAcceptedProposalDetailsDto } from "../../../application/dto/enterprise/enterprise-accepted-proposal-details.dto";
-import { EnterpriseAcceptedProposalQuotationDetailsDto } from "../../../application/dto/enterprise/enterprise-accepted-proposal-quotation-details.dto";
-import {EnterpriseAcceptedProposalListFiltersDto,EnterpriseAcceptedProposalStatus,PaginatedEnterpriseAcceptedProposalsDto,} from "../../../application/dto/enterprise/enterprise-accepted-proposal-list.dto";
+import type {
+  EnterpriseAcceptedProposalDetailsEntity,
+  EnterpriseAcceptedProposalListFiltersData,
+  EnterpriseAcceptedProposalQuotationDetailsEntity,
+  PaginatedEnterpriseAcceptedProposalsEntity,
+} from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
 import { IEnterpriseAcceptedProposalRepository } from "../../../domain/repositories/enterprise/enterprise-accepted-proposal.repository";
 import {enterpriseAcceptedProposalDetailsSelect,EnterpriseAcceptedProposalDetailsMapper,} from "../../mappers/enterprise/enterprise-accepted-proposal-details.mapper";
 import {enterpriseAcceptedProposalListItemSelect,EnterpriseAcceptedProposalListMapper,} from "../../mappers/enterprise/enterprise-accepted-proposal-list.mapper";
 import {enterpriseAcceptedProposalQuotationDetailsSelect,EnterpriseAcceptedProposalQuotationDetailsMapper,} from "../../mappers/enterprise/enterprise-accepted-proposal-quotation-details.mapper";
 
-const ACCEPTED_STATUSES: EnterpriseAcceptedProposalStatus[] = ["ACCEPTED", "PAID", "COMPLETED"];
+const ACCEPTED_STATUSES: ("ACCEPTED" | "PAID" | "COMPLETED")[] = ["ACCEPTED", "PAID", "COMPLETED"];
 
 export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAcceptedProposalRepository {
   findById = async (id: string) => {
@@ -26,7 +29,7 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
     return user?.enterprise_id ?? null;
   };
 
-  findAcceptedProposals = async (enterpriseId: string,filter: EnterpriseAcceptedProposalListFiltersDto): Promise<PaginatedEnterpriseAcceptedProposalsDto> => {
+  findAcceptedProposals = async (enterpriseId: string,filter: EnterpriseAcceptedProposalListFiltersData): Promise<PaginatedEnterpriseAcceptedProposalsEntity> => {
     const DEFAULT_LIMIT = 9;
     const { search, limit, page, status } = filter;
     const pageSize = limit || DEFAULT_LIMIT;
@@ -38,9 +41,10 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
       status: status && status !== "ALL" ? status : { in: ACCEPTED_STATUSES },
       ...(trimmedSearch
         ? {
-            quotation: {
-              product_name: { contains: trimmedSearch, mode: "insensitive" },
-            },
+            OR: [
+              { quotation: { product_name: { contains: trimmedSearch, mode: "insensitive" } } },
+              { quotation: { quotation_code: { contains: trimmedSearch, mode: "insensitive" } } },
+            ],
           }
         : {}),
     };
@@ -59,7 +63,7 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
     const totalPages = Math.ceil(total / pageSize);
 
     return {
-      items: records.map(EnterpriseAcceptedProposalListMapper.toListItemDto),
+      items: records.map(EnterpriseAcceptedProposalListMapper.toListItemEntity),
       page: currentPage,
       limit: pageSize,
       total,
@@ -67,7 +71,7 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
     };
   };
 
-  findAcceptedProposalDetails = async (enterpriseId: string,proposalId: string): Promise<EnterpriseAcceptedProposalDetailsDto | null> => {
+  findAcceptedProposalDetails = async (enterpriseId: string,proposalId: string): Promise<EnterpriseAcceptedProposalDetailsEntity | null> => {
     const record = await prisma.proposals.findFirst({
       where: {
         id: proposalId,
@@ -77,10 +81,10 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
       select: enterpriseAcceptedProposalDetailsSelect,
     });
 
-    return record ? EnterpriseAcceptedProposalDetailsMapper.toDetailsDto(record) : null;
+    return record ? EnterpriseAcceptedProposalDetailsMapper.toDetailsEntity(record) : null;
   };
 
-  findAcceptedProposalQuotationDetails = async (enterpriseId: string, proposalId: string): Promise<EnterpriseAcceptedProposalQuotationDetailsDto | null> => {
+  findAcceptedProposalQuotationDetails = async (enterpriseId: string, proposalId: string): Promise<EnterpriseAcceptedProposalQuotationDetailsEntity | null> => {
     const record = await prisma.proposals.findFirst({
       where: {
         id: proposalId,
@@ -90,6 +94,19 @@ export class PrismaEnterpriseAcceptedProposalRepository implements IEnterpriseAc
       select: enterpriseAcceptedProposalQuotationDetailsSelect,
     });
 
-    return record ? EnterpriseAcceptedProposalQuotationDetailsMapper.toDto(record) : null;
+    return record ? EnterpriseAcceptedProposalQuotationDetailsMapper.toEntity(record) : null;
+  };
+
+  requestCompletion = async (enterpriseId: string, proposalId: string): Promise<void> => {
+    await prisma.proposals.updateMany({
+      where: {
+        id: proposalId,
+        enterprise_id: enterpriseId,
+      },
+      data: {
+        completion_requested_at: new Date(),
+        completion_rejected_reason: null,
+      },
+    });
   };
 }

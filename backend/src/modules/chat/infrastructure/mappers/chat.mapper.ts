@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client.js";
-import type { ChatListItemDto } from "../../application/dto/chat.dto.js";
+import type { ChatListItemEntity } from "../../domain/entities/chat.entity.js";
 
 export const chatListSelect = {
   id: true,
@@ -31,7 +31,7 @@ export const chatListSelect = {
 export type ChatListRecord = Prisma.chatsGetPayload<{select: typeof chatListSelect}>;
 
 export class ChatMapper {
-  static toListItemDto(record: ChatListRecord, role: string): ChatListItemDto {
+  static toListItemEntity(record: ChatListRecord, role: string): ChatListItemEntity {
     const isCustomer = role === "CUSTOMER";
 
     return {

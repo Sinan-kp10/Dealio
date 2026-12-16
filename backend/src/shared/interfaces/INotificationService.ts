@@ -5,7 +5,13 @@ export type NotificationType =
     | "BANK_DETAILS_REJECTED"
     | "QUOTATION_RECEIVED"
     | "NEW_PROPOSAL_RECEIVED"
-    | "PROPOSAL_ACCEPTED";
+    | "PROPOSAL_ACCEPTED"
+    | "PAYMENT_RECEIVED"
+    | "COMMISSION_RATE_UPDATED"
+    | "COMPLETION_REQUESTED"
+    | "DEAL_COMPLETED"
+    | "COMPLETION_REJECTED"
+    | "PAYOUT_RELEASED";
 
 export interface SendNotification {
     userId: string;

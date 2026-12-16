@@ -1,29 +1,29 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { EnterpriseProfileDto, UpdatedEnterpriseDetailsDto,} from "../../application/dto/enterprise-profile.dto";
+import type {EnterpriseProfileEntity, UpdatedEnterpriseDetailsData} from "../../domain/entities/enterprise-profile.entity";
 import { IEnterpriseProfileRepository } from "../../domain/repositories/enterprise-profile.repository";
 import { EnterpriseProfileMapper, enterpriseProfileSelect } from "../mapper/enterprise-profile.mapper";
 
 export class PrismaEnterpriseProfileRepository implements IEnterpriseProfileRepository {
 
-    findById = async (id: string): Promise<EnterpriseProfileDto | null> => {
+    findById = async (id: string): Promise<EnterpriseProfileEntity | null> => {
         const user = await prisma.users.findUnique({
             where: { id },
             select: enterpriseProfileSelect,
         });
 
-        return user ? EnterpriseProfileMapper.toDto(user) : null;
+        return user ? EnterpriseProfileMapper.toEntity(user) : null;
     };
 
-    findEnterpriseProfile = async (id: string): Promise<EnterpriseProfileDto | null> => {
+    findEnterpriseProfile = async (id: string): Promise<EnterpriseProfileEntity | null> => {
         const user = await prisma.users.findUnique({
             where: { id },
             select: enterpriseProfileSelect,
         });
 
-        return user ? EnterpriseProfileMapper.toDto(user) : null;
+        return user ? EnterpriseProfileMapper.toEntity(user) : null;
     };
 
-    updateEnterpriseDetails = async (userId: string, enterpriseId: string, data: UpdatedEnterpriseDetailsDto): Promise<EnterpriseProfileDto> => {
+    updateEnterpriseDetails = async (userId: string, enterpriseId: string, data: UpdatedEnterpriseDetailsData): Promise<EnterpriseProfileEntity> => {
         return await prisma.$transaction(async (tx) => {
             if (data.contactPerson) {
                 await tx.users.update({
@@ -63,7 +63,7 @@ export class PrismaEnterpriseProfileRepository implements IEnterpriseProfileRepo
                 select: enterpriseProfileSelect,
             });
 
-            return EnterpriseProfileMapper.toDto(updatedUser);
+            return EnterpriseProfileMapper.toEntity(updatedUser);
         });
     };
 }

@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import type { NotificationDto } from "../../application/dto/notification.dto";
+import type { NotificationEntity } from "../../domain/entities/notification.entity";
 
 export const notificationSelect = {
     id: true,
@@ -13,7 +13,7 @@ export const notificationSelect = {
 export type NotificationRecord = Prisma.notificationsGetPayload<{select: typeof notificationSelect}>
 
 export class NotificationMapper {
-    static toDto(notification: NotificationRecord): NotificationDto {
+    static toEntity(notification: NotificationRecord): NotificationEntity {
         return {
             id: notification.id,
             type: notification.type,

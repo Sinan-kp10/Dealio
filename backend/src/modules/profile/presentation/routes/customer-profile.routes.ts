@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../shared/constants/route.constants.js";
 import { customerProfileController } from "../../infrastructure/container/profile.container.js";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware.js";
 import { requireRole } from "../../../../app/middlewares/role.middleware.js";
@@ -9,7 +10,7 @@ const router = Router();
 
 router.use(authMiddleware);
 router.use(requireRole("CUSTOMER"));
-router.get("/profile", customerProfileController.getProfile);
-router.patch("/profile", validateRequest(UpdateCustomerProfileSchema), customerProfileController.updateProfile);
+router.get(BACKEND_ROUTES.PROFILE.PROFILE, customerProfileController.getProfile);
+router.patch(BACKEND_ROUTES.PROFILE.PROFILE, validateRequest(UpdateCustomerProfileSchema), customerProfileController.updateProfile);
 
 export default router;

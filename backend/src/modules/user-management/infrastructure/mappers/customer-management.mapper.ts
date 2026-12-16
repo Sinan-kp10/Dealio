@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import type { CustomerListItemDto } from "../../application/dto/customer-list-item.dto";
+import type { CustomerListItemEntity } from "../../domain/entities/user-management.entity";
 
 export const customerListSelect = {
   id: true,
@@ -16,7 +16,7 @@ export const customerListSelect = {
 export type CustomerListRecord = Prisma.usersGetPayload<{select: typeof customerListSelect}>
 
 export class CustomerManagementMapper {
-    static toDto(user: CustomerListRecord): CustomerListItemDto {
+    static toEntity(user: CustomerListRecord): CustomerListItemEntity {
         return {
             id: user.id,
             name: user.name,

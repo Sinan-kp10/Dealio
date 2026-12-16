@@ -23,7 +23,7 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <section id="how-it-works" className="bg-[var(--bg-canvas)] py-20 sm:py-24 lg:py-28">
+    <section id="how-it-works" className="bg-white py-20 sm:py-24 lg:py-28">
       <div className="w-full max-w-[var(--container-standard,1440px)] mx-auto px-[clamp(1rem,3.5vw,3.5rem)]">
         <h2 className="text-[clamp(1.875rem,3.5vw,2.25rem)] font-bold text-[var(--text-headline)] text-center tracking-tight m-0">
           How Dealio Works

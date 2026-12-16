@@ -22,6 +22,14 @@ axiosInstance.interceptors.response.use(
             const originalRequest = error.config as (typeof error.config & { _retry?: boolean }) | undefined;
             const { isAuthenticated, clearAuth } = useAuthStore.getState();
 
+            if (status === 503 && errorCode === "MAINTENANCE_MODE") {
+                if (window.location.pathname !== "/maintenance") {
+                    window.history.replaceState(null, "", "/maintenance");
+                    window.dispatchEvent(new PopStateEvent("popstate"));
+                }
+                return Promise.reject(error);
+            }
+
             if (errorCode === "ACCOUNT_SUSPENDED") {
                 if (isAuthenticated) {
                     clearAuth();

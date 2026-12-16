@@ -1,7 +1,10 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
 import { prisma } from "../../../../../infrastructure/database/prisma/prisma-client";
-import { AvailableQuotationDetailsDto } from "../../../application/dto/enterprise/enterprise-available-quotation-details.dto";
-import { AvailableQuotationListFiltersDto, PaginatedAvailableQuotationsDto } from "../../../application/dto/enterprise/enterprise-available-quotation-list.dto";
+import type {
+  AvailableQuotationDetailsEntity,
+  AvailableQuotationListFiltersData,
+  PaginatedAvailableQuotationsEntity,
+} from "../../../domain/entities/enterprise/enterprise-quotation.entity";
 import { IEnterpriseQuotationRepository } from "../../../domain/repositories/enterprise/enterprise-quotation.repository.dto";
 import { CustomerQuotationDetailsMapper, customerQuotationDetailsSelect, enterpriseProposalDetailsSelect } from "../../mappers/enterprise/customer-quotation-details.mapper";
 import { enterpriseQuotationListItemSelect, EnterpriseQuotationListMapper } from "../../mappers/enterprise/enterprise-quotation-list.mapper";
@@ -22,7 +25,7 @@ export class PrismaEnterpriseQuotationRepository implements IEnterpriseQuotation
     return user?.enterprise_id || null;
   };
 
-  findAvailableQuotations = async (enterpriseId: string, filter: AvailableQuotationListFiltersDto): Promise<PaginatedAvailableQuotationsDto> => {
+  findAvailableQuotations = async (enterpriseId: string, filter: AvailableQuotationListFiltersData): Promise<PaginatedAvailableQuotationsEntity> => {
     const DEFAULT_LIMIT = 9;
     const { search, limit, page, status } = filter;
     const pageSize = limit || DEFAULT_LIMIT;
@@ -31,7 +34,16 @@ export class PrismaEnterpriseQuotationRepository implements IEnterpriseQuotation
     const where: Prisma.enterprise_quotation_requestsWhereInput = {
       enterprise_id: enterpriseId,
       ...(status && status !== "ALL" ? { status } : {}),
-      ...(search ? { quotation: { product_name: { contains: search, mode: "insensitive" } } } : {}),
+      ...(search
+        ? {
+            quotation: {
+              OR: [
+                { product_name: { contains: search, mode: "insensitive" } },
+                { quotation_code: { contains: search, mode: "insensitive" } },
+              ],
+            },
+          }
+        : {}),
     };
 
     const [records, total] = await Promise.all([
@@ -48,7 +60,7 @@ export class PrismaEnterpriseQuotationRepository implements IEnterpriseQuotation
     const totalPages = Math.ceil(total / pageSize);
 
     return {
-      items: records.map(EnterpriseQuotationListMapper.toListItemDto),
+      items: records.map(EnterpriseQuotationListMapper.toListItemEntity),
       page: currentPage,
       limit: pageSize,
       total,
@@ -56,7 +68,7 @@ export class PrismaEnterpriseQuotationRepository implements IEnterpriseQuotation
     };
   };
 
-  findQuotationDetails = async (enterpriseId: string, quotationId: string): Promise<AvailableQuotationDetailsDto | null> => {
+  findQuotationDetails = async (enterpriseId: string, quotationId: string): Promise<AvailableQuotationDetailsEntity | null> => {
     const [record, proposal] = await Promise.all([
       prisma.enterprise_quotation_requests.findFirst({
         where: {
@@ -80,7 +92,7 @@ export class PrismaEnterpriseQuotationRepository implements IEnterpriseQuotation
       }),
     ]);
 
-    return record ? CustomerQuotationDetailsMapper.toDetailsDto(record, proposal) : null;
+    return record ? CustomerQuotationDetailsMapper.toDetailsEntity(record, proposal) : null;
   };
 
   markNotInterested = async (enterpriseId: string, quotationId: string): Promise<void> => {

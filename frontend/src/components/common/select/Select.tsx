@@ -79,7 +79,7 @@ export function Select({
             {isOpen && (
                 <div
                     onMouseDown={(e) => e.preventDefault()}
-                    className="absolute left-0 mt-1.5 w-full max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
+                    className="custom-scrollbar absolute left-0 mt-1.5 w-full max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
                 >
                     {options.map((option) => {
                         const isSelected = option.value === value;

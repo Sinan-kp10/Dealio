@@ -1,4 +1,3 @@
-import { IBaseRepository } from "../../../../shared/domian/base.repository";
 import { Enterprise } from "../entities/enterprise.entity";
 import type { User, UserStatus } from "../entities/user.entity";
 
@@ -26,7 +25,8 @@ export type CreatedEnterpriseResult = {
   };
 };
 
-export interface IEnterpriseRepository extends IBaseRepository<Enterprise> {
+export interface IEnterpriseRepository {
+  findById(id: string): Promise<Enterprise | null>;
   findUserByEmail(email: string): Promise<boolean>;
   isPhoneVerified(phone: string): Promise<boolean>;
   create(data: CreateEnterpriseData): Promise<CreatedEnterpriseResult>;

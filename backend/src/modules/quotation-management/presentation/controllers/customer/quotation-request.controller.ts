@@ -5,7 +5,7 @@ import { sendResponse } from "../../../../../shared/presentation/api-response";
 import { CreateQuotationRequestDto } from "../../../application/dto/customer/quotation-request.dto";
 import type { CreateQuotationRequestInput } from "../../validators/customer/create-quotation-request.schema";
 import { GetQuotationRequestsDto, PaginatedQuotationDto, QuotationRequestListItemDto, QuotationRequestStatus } from "../../../application/dto/customer/quotation-request-list.dto";
-import { QuotationRequestDetailsDto } from "../../../application/dto/customer/quoatation-deatails.dto";
+import { QuotationRequestDetailsDto, RespondQuotationCompletionDto } from "../../../application/dto/customer/quoatation-deatails.dto";
 
 export class QuotationRequestController {
     constructor(
@@ -13,7 +13,8 @@ export class QuotationRequestController {
         private readonly getQuotationRequestsUseCase: IUseCase<GetQuotationRequestsDto, PaginatedQuotationDto>,
         private readonly getQuotationRequestDetailsUseCase: IUseCase<string, QuotationRequestDetailsDto>,
         private readonly cancelQuotationRequestUseCase: IUseCase<string, void>,
-        private readonly getRecentQuotationRequestsUseCase: IUseCase<string, QuotationRequestListItemDto[]>
+        private readonly getRecentQuotationRequestsUseCase: IUseCase<string, QuotationRequestListItemDto[]>,
+        private readonly respondQuotationCompletionUseCase: IUseCase<RespondQuotationCompletionDto, void>
     ) {}
 
     createQuotationRequest = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -87,6 +88,25 @@ export class QuotationRequestController {
             const recentQuotations = await this.getRecentQuotationRequestsUseCase.execute(userId!);
 
             sendResponse(res, "Recent quotation requests retrieved successfully", recentQuotations, HttpStatusCode.OK);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    respondToCompletion = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const userId = req.auth?.userId;
+            const { quotationId } = req.params as { quotationId: string };
+            const { action, reason } = req.body as { action: "ACCEPT" | "REJECT"; reason?: string };
+
+            await this.respondQuotationCompletionUseCase.execute({
+                userId: userId!,
+                quotationId,
+                action,
+                reason,
+            });
+
+            sendResponse(res, "Completion response submitted successfully");
         } catch (error) {
             next(error);
         }

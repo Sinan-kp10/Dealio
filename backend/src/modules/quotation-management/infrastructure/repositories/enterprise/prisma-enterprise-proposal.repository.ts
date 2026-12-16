@@ -1,9 +1,14 @@
 import { prisma } from "../../../../../infrastructure/database/prisma/prisma-client";
-import {CreateProposalInputDto,ProposalStatus,ProposalWithQuotationInfoDto,QuotationBasicInfoDto} from "../../../application/dto/enterprise/enterprise-proposal.dto";
+import type {
+    CreateProposalData,
+    EnterpriseProposalStatus,
+    ProposalWithQuotationInfoEntity,
+    QuotationBasicInfoEntity,
+} from "../../../domain/entities/enterprise/enterprise-proposal.entity";
 import { IEnterpriseProposalRepository } from "../../../domain/repositories/enterprise/enterprise-proposal.repository";
 
 export class PrismaEnterpriseProposalRepository implements IEnterpriseProposalRepository {
-    findById = async (id: string): Promise<ProposalWithQuotationInfoDto | null> => {
+    findById = async (id: string): Promise<ProposalWithQuotationInfoEntity | null> => {
         const proposal = await prisma.proposals.findUnique({
             where: { id },
             select: {
@@ -18,7 +23,7 @@ export class PrismaEnterpriseProposalRepository implements IEnterpriseProposalRe
         });
         return proposal
             ? {
-                status: proposal.status as ProposalStatus,
+                status: proposal.status as EnterpriseProposalStatus,
                 enterpriseId: proposal.enterprise_id,
                 quotationStatus: proposal.quotation.status,
               }
@@ -33,7 +38,7 @@ export class PrismaEnterpriseProposalRepository implements IEnterpriseProposalRe
         return user?.enterprise_id ?? null;
     };
 
-    findQuotationById = async (quotationId: string): Promise<QuotationBasicInfoDto | null> => {
+    findQuotationById = async (quotationId: string): Promise<QuotationBasicInfoEntity | null> => {
         const quotation = await prisma.quotation_requests.findUnique({
             where: { id: quotationId },
             select: { customer_id: true, product_name: true, status: true },
@@ -61,10 +66,11 @@ export class PrismaEnterpriseProposalRepository implements IEnterpriseProposalRe
         return proposal;
     };
 
-    createEnterpriseProposal = async (enterpriseId: string, data: CreateProposalInputDto, totalAmount: number): Promise<void> => {
+    createEnterpriseProposal = async (enterpriseId: string, data: CreateProposalData, totalAmount: number, proposalCode: string): Promise<void> => {
         await prisma.$transaction(async (tx) => {
             await tx.proposals.create({
                 data: {
+                    proposal_code: proposalCode,
                     quotation_id: data.quotationId,
                     enterprise_id: enterpriseId,
                     item_name: data.itemName,

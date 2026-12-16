@@ -1,5 +1,6 @@
 import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
@@ -37,7 +38,7 @@ export function CreateQuotationPage() {
       });
 
       toast.success(response.message || "Quotation request submitted successfully");
-      navigate("/customer/quotations");
+      navigate(APP_ROUTES.CUSTOMER.QUOTATIONS);
     } catch (error) {
       handleFormError(error, setError, "Failed to create quotation request");
     }

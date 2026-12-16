@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes.constants";
 import { ArrowLeft } from "lucide-react";
 
 export default function ForbiddenPage() {
@@ -8,21 +9,19 @@ export default function ForbiddenPage() {
         if (window.history.length > 1) {
             navigate(-1);
         } else {
-            navigate("/");
+            navigate(APP_ROUTES.PUBLIC.HOME);
         }
     };
 
     return (
         <div className="min-h-screen w-full flex flex-col justify-between bg-[var(--bg-canvas)] text-[var(--text-headline)]">
             <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 sm:py-12 text-center" role="main">
-                {/* 403 Clean Typography Focal Point */}
                 <div className="leading-none select-none" aria-hidden="true">
                     <div className="text-[7.5rem] sm:text-[10rem] md:text-[12.5rem] lg:text-[14rem] font-black text-[var(--color-primary)] tracking-tight drop-shadow-[0_14px_30px_rgba(53,89,130,0.22)] m-0">
                         403
                     </div>
                 </div>
 
-                {/* Text Details */}
                 <h1 className="mt-5 sm:mt-6 text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] font-extrabold text-[var(--color-dark)] tracking-tight leading-tight">
                     Access Forbidden
                 </h1>
@@ -31,7 +30,6 @@ export default function ForbiddenPage() {
                     You do not have permission to view or access this page.
                 </p>
 
-                {/* Action Button */}
                 <button
                     onClick={handleGoBack}
                     type="button"
@@ -42,16 +40,15 @@ export default function ForbiddenPage() {
                 </button>
             </main>
 
-            {/* Footer */}
             <footer className="w-full px-6 sm:px-10 md:px-14 lg:px-16 py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs sm:text-[13.5px] text-[var(--text-muted)]" role="contentinfo">
                 <p className="m-0 text-center sm:text-left">
                     &copy; 2026 Dealio. All rights reserved.
                 </p>
                 <div className="flex items-center gap-6 sm:gap-8">
-                    <Link to="/privacy" className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
+                    <Link to={APP_ROUTES.PUBLIC.PRIVACY_POLICY} className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
                         Privacy Policy
                     </Link>
-                    <Link to="/terms" className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
+                    <Link to={APP_ROUTES.PUBLIC.TERMS_AND_CONDITIONS} className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
                         Terms &amp; Conditions
                     </Link>
                 </div>

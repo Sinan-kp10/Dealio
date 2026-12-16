@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { ArrowRight, ShieldCheck, Clock, TrendingUp } from "lucide-react";
 
 export function HeroSection() {
@@ -30,14 +31,14 @@ export function HeroSection() {
 
             <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
               <Link
-                to="/register/customer"
+                to={APP_ROUTES.AUTH.REGISTER_CUSTOMER}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[var(--color-secondary)] hover:bg-[var(--color-secondary-hover)] text-white font-semibold rounded-xl text-sm no-underline text-center transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
               >
                 <span>Create a Quotation</span>
                 <ArrowRight size={16} />
               </Link>
               <Link
-                to="/register/enterprise"
+                to={APP_ROUTES.AUTH.REGISTER_ENTERPRISE}
                 className="inline-flex items-center justify-center px-7 py-3.5 text-white font-medium bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl backdrop-blur-xs text-sm no-underline text-center transition-all duration-150 shadow-xs cursor-pointer active:scale-[0.98]"
               >
                 Join as an Enterprise

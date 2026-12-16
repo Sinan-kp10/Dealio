@@ -1,30 +1,36 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { PaginatedSubCategoryDto, SubCategoryDto, SubCategoryListFiltersDto, SubCategoryStatus, UpdatedSubCategoryFieldsDto } from "../../application/dto/sub-category.dto";
+import type {
+    CategoryStatus,
+    PaginatedSubCategoryEntity,
+    SubCategoryEntity,
+    SubCategoryListFiltersData,
+    UpdatedSubCategoryFieldsData,
+} from "../../domain/entities/category.entity";
 import { ISubCategoryRepository } from "../../domain/repositories/sub-category.repository";
 import { SubCategoryMapper, subCategoryListSelect, subCategorySelect } from "../mappers/sub-category.mapper";
 
 export class PrismaSubCategoryRepository implements ISubCategoryRepository {
 
-    findById= async(id: string): Promise<SubCategoryDto | null> => {
+    findById= async(id: string): Promise<SubCategoryEntity | null> => {
         
         const subCategory = await prisma.subcategories.findUnique({
             where : {id},
             select : subCategorySelect
         })
 
-        return subCategory ? SubCategoryMapper.toDto(subCategory) : null
+        return subCategory ? SubCategoryMapper.toEntity(subCategory) : null
     }
 
-    findByName= async(name: string): Promise<SubCategoryDto | null> =>{
+    findByName= async(name: string): Promise<SubCategoryEntity | null> =>{
         const subCategory = await prisma.subcategories.findUnique({
             where : {name : name},
             select : subCategorySelect
         })
 
-        return subCategory ? SubCategoryMapper.toDto(subCategory) : null
+        return subCategory ? SubCategoryMapper.toEntity(subCategory) : null
     }
 
-    createSubCategory= async (name: string, id : string, status: SubCategoryStatus): Promise<SubCategoryDto> => {
+    createSubCategory= async (name: string, id : string, status: CategoryStatus): Promise<SubCategoryEntity> => {
         
         const subCategory = await prisma.subcategories.create({
             data : {
@@ -35,10 +41,10 @@ export class PrismaSubCategoryRepository implements ISubCategoryRepository {
             select : subCategorySelect
         })
 
-        return SubCategoryMapper.toDto(subCategory)    
+        return SubCategoryMapper.toEntity(subCategory)    
     }
 
-    findSubCategories = async (filters: SubCategoryListFiltersDto): Promise<PaginatedSubCategoryDto> => {
+    findSubCategories = async (filters: SubCategoryListFiltersData): Promise<PaginatedSubCategoryEntity> => {
         const DEFAULT_LIMIT = 5;
         const { search, limit, page, status, categoryId } = filters;
         const searchTerm = search?.trim();
@@ -70,7 +76,7 @@ export class PrismaSubCategoryRepository implements ISubCategoryRepository {
         ]);
 
         return {
-            items: subcategories.map(SubCategoryMapper.toListItemDto),
+            items: subcategories.map(SubCategoryMapper.toListItemEntity),
             page: pageNumber,
             limit: pageSize,
             total,
@@ -78,7 +84,7 @@ export class PrismaSubCategoryRepository implements ISubCategoryRepository {
         };
     }
 
-    updateSubCategory = async (id: string, data: UpdatedSubCategoryFieldsDto): Promise<SubCategoryDto> => {
+    updateSubCategory = async (id: string, data: UpdatedSubCategoryFieldsData): Promise<SubCategoryEntity> => {
         const subCategory = await prisma.subcategories.update({
             where: { id },
             data: {
@@ -89,6 +95,6 @@ export class PrismaSubCategoryRepository implements ISubCategoryRepository {
             select: subCategorySelect,
         });
 
-        return SubCategoryMapper.toDto(subCategory);
+        return SubCategoryMapper.toEntity(subCategory);
     };
 }

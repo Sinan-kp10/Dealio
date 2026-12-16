@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../../shared/constants/route.constants";
 import { quotationRequestController } from "../../../infrastructure/container/quotation.container";
 import { customerProposalController } from "../../../infrastructure/container/proposal.container";
 import { authMiddleware } from "../../../../../app/middlewares/auth.middleware";
@@ -9,19 +10,21 @@ import { getQuotationRequestsSchema } from "../../validators/customer/get-quotat
 import { getQuotationRequestSchema } from "../../validators/customer/get-quotation-request-details.schema";
 import { getReceivedProposalsSchema } from "../../validators/customer/get-received-proposals.schema";
 import { getReceivedProposalDetailsSchema } from "../../validators/customer/get-received-proposal-details.schema";
+import { respondQuotationCompletionSchema } from "../../validators/customer/respond-quotation-completion.schema";
 
 const router = Router();
 
 router.use(authMiddleware);
 router.use(requireRole("CUSTOMER"));
 
-router.get("/", validateRequest(getQuotationRequestsSchema, "query"), quotationRequestController.getQuotationRequests);
-router.get("/recent", quotationRequestController.getRecentQuotationRequests);
-router.get("/:quotationId", validateRequest(getQuotationRequestSchema, "params"), quotationRequestController.getQuotationRequestDetails);
-router.get("/:quotationId/proposals", validateRequest(getQuotationRequestSchema, "params"), validateRequest(getReceivedProposalsSchema, "query"), customerProposalController.getReceivedProposals);
-router.get("/:quotationId/proposals/:proposalId", validateRequest(getReceivedProposalDetailsSchema, "params"), customerProposalController.getReceivedProposalDetails);
-router.patch("/:quotationId/proposals/:proposalId/accept", validateRequest(getReceivedProposalDetailsSchema, "params"), customerProposalController.acceptReceivedProposal);
-router.post("/", validateRequest(createQuotationRequestSchema), quotationRequestController.createQuotationRequest);
-router.patch("/:quotationId", validateRequest(getQuotationRequestSchema, "params"), quotationRequestController.cancelQuotationRequest);
-
+router.get(BACKEND_ROUTES.QUOTATION_MANAGEMENT.ROOT, validateRequest(getQuotationRequestsSchema, "query"), quotationRequestController.getQuotationRequests);
+router.get(BACKEND_ROUTES.QUOTATION_MANAGEMENT.RECENT, quotationRequestController.getRecentQuotationRequests);
+router.get(BACKEND_ROUTES.QUOTATION_MANAGEMENT.BY_ID, validateRequest(getQuotationRequestSchema, "params"), quotationRequestController.getQuotationRequestDetails);
+router.get(BACKEND_ROUTES.QUOTATION_MANAGEMENT.PROPOSALS, validateRequest(getQuotationRequestSchema, "params"), validateRequest(getReceivedProposalsSchema, "query"), customerProposalController.getReceivedProposals);
+router.get(BACKEND_ROUTES.QUOTATION_MANAGEMENT.PROPOSAL_BY_ID, validateRequest(getReceivedProposalDetailsSchema, "params"), customerProposalController.getReceivedProposalDetails);
+router.patch(BACKEND_ROUTES.QUOTATION_MANAGEMENT.PROPOSAL_ACCEPT, validateRequest(getReceivedProposalDetailsSchema, "params"), customerProposalController.acceptReceivedProposal);
+router.post(BACKEND_ROUTES.QUOTATION_MANAGEMENT.ROOT, validateRequest(createQuotationRequestSchema), quotationRequestController.createQuotationRequest);
+router.patch(BACKEND_ROUTES.QUOTATION_MANAGEMENT.BY_ID, validateRequest(getQuotationRequestSchema, "params"), quotationRequestController.cancelQuotationRequest);
+router.post(BACKEND_ROUTES.QUOTATION_MANAGEMENT.RESPOND_COMPLETION,validateRequest(getQuotationRequestSchema, "params"),validateRequest(respondQuotationCompletionSchema, "body"),quotationRequestController.respondToCompletion);
+router.post(BACKEND_ROUTES.QUOTATION_MANAGEMENT.COMPARE_PROPOSALS,validateRequest(getQuotationRequestSchema, "params"),customerProposalController.compareQuotationProposals);
 export default router;

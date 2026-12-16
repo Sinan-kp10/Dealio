@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { Bell, Menu, X, LogOut, Settings } from "lucide-react";
 import useAuthStore from "../../../stores/auth.store";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
@@ -41,7 +42,7 @@ export function AdminNavbar({ onToggleSidebar, isSidebarOpen }: AdminNavbarProps
                     </button>
 
                     <Link
-                        to="/admin"
+                        to={APP_ROUTES.ADMIN.DASHBOARD}
                         className="flex items-center gap-2 transition-transform duration-200 hover:scale-[1.01]"
                         aria-label="Dealio home"
                     >
@@ -144,7 +145,7 @@ export function AdminNavbar({ onToggleSidebar, isSidebarOpen }: AdminNavbarProps
                             <div className="py-1.5">
                                 <button
                                     type="button"
-                                    onClick={() => {setIsProfileOpen(false);navigate("/admin/settings")}}
+                                    onClick={() => {setIsProfileOpen(false);navigate(APP_ROUTES.ADMIN.SETTINGS)}}
                                     className="w-full flex items-center gap-3 px-5 py-3 text-[13.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
                                 >
                                     <Settings size={18} className="text-slate-400" />

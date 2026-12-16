@@ -22,6 +22,7 @@ export interface QuotationDetails {
     paidAt?: string | null;
     completedAt?: string | null;
     acceptedEnterpriseId?: string | null;
+    completionRequestedAt?: string | null;
 }
 
 export interface QuotationDetailsResponse {

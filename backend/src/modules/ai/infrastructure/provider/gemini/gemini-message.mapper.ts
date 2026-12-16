@@ -1,0 +1,52 @@
+import { AiProviderMessage } from "../../../application/interfaces/ai-provider.interface";
+
+export const toGeminiContents = (messages: AiProviderMessage[]) => {
+    return messages.map((message) => {
+        switch (message.type) {
+            case "user":
+                return {
+                    role: "user" as const,
+                    parts: [{ text: message.content }],
+                };
+
+            case "assistant":
+                return {
+                    role: "model" as const,
+                    parts: [{ text: message.content }],
+                };
+
+            case "assistant_tool_call":
+                return {
+                    role: "model" as const,
+                    parts: message.toolCalls.map((toolCall) => ({
+                        thoughtSignature: toolCall.providerThoughtSignature ?? "skip_thought_signature_validator",
+                        functionCall: {
+                            ...(toolCall.providerId && {
+                                id: toolCall.providerId,
+                            }),
+                            name: toolCall.name,
+                            args: {},
+                        },
+                    })),
+                };
+                
+            case "tool_result":
+                return {
+                    role: "user" as const,
+                    parts: [
+                        {
+                            functionResponse: {
+                                ...(message.providerToolCallId && {
+                                    id: message.providerToolCallId,
+                                }),
+                                name: message.name,
+                                response: {
+                                    result: message.content,
+                                },
+                            },
+                        },
+                    ],
+                };
+        }
+    });
+}

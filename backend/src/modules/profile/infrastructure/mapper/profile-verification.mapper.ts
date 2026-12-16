@@ -1,5 +1,9 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import type { EnterpriseApprovalDetailsDto, PendingEnterpriseListItemDto, VerificationStatus,} from "../../application/dto/profile-verification.dto.js";
+import type {
+    EnterpriseApprovalDetailsEntity,
+    PendingEnterpriseItemEntity,
+    VerificationStatus,
+} from "../../domain/entities/profile-verification.entity.js";
 
 export const pendingEnterpriseSelect = {
     id: true,
@@ -123,7 +127,7 @@ export const enterpriseApprovalDetailsSelect = {
 export type EnterpriseApprovalDetailsRecord = Prisma.enterprisesGetPayload<{select: typeof enterpriseApprovalDetailsSelect}>;
 
 export class ProfileVerificationMapper {
-    static toDto(enterprise: PendingEnterpriseRecord): PendingEnterpriseListItemDto {
+    static toEntity(enterprise: PendingEnterpriseRecord): PendingEnterpriseItemEntity {
         const manager = enterprise.users[0];
         const categoryName = enterprise.category?.name ?? null;
 
@@ -138,7 +142,7 @@ export class ProfileVerificationMapper {
         };
     }
 
-    static toApprovalDetailsDto(record: EnterpriseApprovalDetailsRecord): EnterpriseApprovalDetailsDto {
+    static toApprovalDetailsEntity(record: EnterpriseApprovalDetailsRecord): EnterpriseApprovalDetailsEntity {
         const manager = record.users[0];
         const latestKycRequest = record.kyc_requests[0];
         const kyc = latestKycRequest ?? record.kyc;

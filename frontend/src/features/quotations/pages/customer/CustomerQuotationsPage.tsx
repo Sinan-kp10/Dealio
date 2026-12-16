@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Search, Plus, Eye, ChevronRight } from "lucide-react";
 import { Select } from "../../../../components/common/select/Select";
 import { Pagination } from "../../../../components/common/pagination/Pagination";
@@ -139,7 +140,7 @@ export function CustomerQuotationsPage() {
 
         <button
           type="button"
-          onClick={() => navigate("/customer/quotations/create")}
+          onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATION_CREATE)}
           className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a5f] hover:bg-[#152a45] text-white text-sm font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer shrink-0 self-start sm:self-auto active:scale-[0.98]"
         >
           <Plus size={16} strokeWidth={2.4} />
@@ -222,7 +223,7 @@ export function CustomerQuotationsPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    navigate(`/customer/quotations/${item.id}`);
+                    navigate(APP_ROUTES.CUSTOMER.QUOTATION_DETAILS_PATH(item.id));
                   }}
                   className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs sm:text-[13px] font-semibold text-[#1e3a5f] bg-[#edf4fb] hover:bg-[#e2effa] border border-[#d3e4f5] rounded-xl transition-colors cursor-pointer active:scale-[0.99]"
                 >

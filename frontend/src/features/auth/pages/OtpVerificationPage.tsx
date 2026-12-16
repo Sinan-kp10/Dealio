@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { toast } from "react-toastify";
 import { handleApiError } from "../../../utils/errorHandler";
 import type { VerifyOtpRequest } from "../types/otp.types";
@@ -17,7 +18,7 @@ function OtpVerificationPage() {
 
     useEffect(() => {
         if (!isValidState) {
-            navigate("/login", { replace: true });
+            navigate(APP_ROUTES.AUTH.LOGIN, { replace: true });
         }
     }, [isValidState, navigate])
 
@@ -37,7 +38,7 @@ function OtpVerificationPage() {
         }
 
         toast.success("Email verified successfully!")
-        navigate("/login", { replace: true })
+        navigate(APP_ROUTES.AUTH.LOGIN, { replace: true })
     };
 
     const handleResendOtp = async () => {

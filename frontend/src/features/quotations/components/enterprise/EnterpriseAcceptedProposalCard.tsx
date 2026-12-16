@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Clock, Package, Truck, MessageCircleMore, Eye } from "lucide-react";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import { formatTimeAgo } from "../../../../utils/dateFormatter";
@@ -18,7 +19,7 @@ export function EnterpriseAcceptedProposalCard({ item, onChat }: EnterpriseAccep
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <h3
-              onClick={() => navigate(`/enterprise/accepted-requests/${item.id}`)}
+              onClick={() => navigate(APP_ROUTES.ENTERPRISE.ACCEPTED_REQUEST_DETAILS_PATH(item.id))}
               className="text-sm font-extrabold text-[#0e2238] hover:text-[#355982] transition-colors truncate cursor-pointer m-0"
               title={item.productName}
             >
@@ -81,7 +82,7 @@ export function EnterpriseAcceptedProposalCard({ item, onChat }: EnterpriseAccep
 
         <button
           type="button"
-          onClick={() => navigate(`/enterprise/accepted-requests/${item.id}`)}
+          onClick={() => navigate(APP_ROUTES.ENTERPRISE.ACCEPTED_REQUEST_DETAILS_PATH(item.id))}
           className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold text-white bg-[#355982] hover:bg-[#284566] active:scale-[0.99] rounded-xl transition-all cursor-pointer shadow-xs"
         >
           <Eye size={14} />

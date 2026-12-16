@@ -13,6 +13,9 @@ export function getErrorMessage( error: unknown, fallbackMessage = "Something we
 }
 
 export function handleApiError( error: unknown, fallbackMessage?: string): void {
+    if (axios.isAxiosError(error) && error.response?.data?.errorCode === "MAINTENANCE_MODE") {
+        return;
+    }
     toast.error(getErrorMessage(error, fallbackMessage));
 }
 

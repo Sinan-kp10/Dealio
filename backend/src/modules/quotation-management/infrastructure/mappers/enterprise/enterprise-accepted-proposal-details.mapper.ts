@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { EnterpriseAcceptedProposalDetailsDto } from "../../../application/dto/enterprise/enterprise-accepted-proposal-details.dto";
-import { EnterpriseAcceptedProposalStatus } from "../../../application/dto/enterprise/enterprise-accepted-proposal-list.dto";
+import type { EnterpriseAcceptedProposalDetailsEntity } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
+import { EnterpriseAcceptedProposalStatus } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
 
 export const enterpriseAcceptedProposalDetailsSelect = {
   id: true,
@@ -9,7 +9,21 @@ export const enterpriseAcceptedProposalDetailsSelect = {
   unit_price: true,
   total_amount: true,
   status: true,
+  completion_requested_at: true,
+  completion_rejected_reason: true,
   updated_at: true,
+  payments: {
+    where: { status: "PAID" },
+    select: {
+      amount: true,
+      payout: {
+        select: {
+          status: true,
+          enterprise_payable: true,
+        },
+      },
+    },
+  },
   quotation: {
     select: {
       customer_id: true,
@@ -29,8 +43,11 @@ export const enterpriseAcceptedProposalDetailsSelect = {
 export type EnterpriseAcceptedProposalDetailsRecord = Prisma.proposalsGetPayload<{select: typeof enterpriseAcceptedProposalDetailsSelect;}>;
 
 export class EnterpriseAcceptedProposalDetailsMapper {
-  static toDetailsDto(data: EnterpriseAcceptedProposalDetailsRecord): EnterpriseAcceptedProposalDetailsDto {
+  static toDetailsEntity(data: EnterpriseAcceptedProposalDetailsRecord): EnterpriseAcceptedProposalDetailsEntity {
     const totalAmount = Number(data.total_amount);
+    const payment = data.payments[0];
+    const customerPaidAmount = payment ? Number(payment.amount) : 0;
+    const enterprisePayoutAmount =  payment?.payout?.status === "PAID" ? Number(payment.payout.enterprise_payable) : 0;
 
     return {
       id: data.id,
@@ -41,14 +58,16 @@ export class EnterpriseAcceptedProposalDetailsMapper {
       quantity: data.quantity,
       unitPrice: Number(data.unit_price),
       totalAmount,
-      customerPaidAmount: data.status === "ACCEPTED" ? 0 : totalAmount,
-      enterprisePayoutAmount: data.status === "COMPLETED" ? totalAmount : 0,
+      customerPaidAmount,
+      enterprisePayoutAmount,
       customer: {
         name: data.quotation.customer.name,
       },
       acceptedAt: data.quotation.accepted_at ?? data.updated_at,
       paidAt: data.quotation.paid_at,
       completedAt: data.quotation.completed_at,
+      completionRequestedAt: data.completion_requested_at,
+      completionRejectedReason: data.completion_rejected_reason,
     };
   }
 }

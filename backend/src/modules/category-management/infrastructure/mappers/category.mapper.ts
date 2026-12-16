@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import type { CategoryListItemDto } from "../../application/dto/category-list.dto";
+import type { CategoryListItemEntity } from "../../domain/entities/category.entity";
 
 export const categorySelect = {
   id: true,
@@ -16,7 +16,7 @@ export const categorySelect = {
 export type CategoryRecord = Prisma.categoriesGetPayload<{ select: typeof categorySelect }>;
 
 export class CategoryMapper {
-  static toDto(category: CategoryRecord): CategoryListItemDto {
+  static toEntity(category: CategoryRecord): CategoryListItemEntity {
     return {
       id: category.id,
       name: category.name,

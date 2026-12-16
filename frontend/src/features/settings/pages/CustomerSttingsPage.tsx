@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import useAuthStore from "../../../stores/auth.store";
-import { SquarePen, Plus, Lock } from "lucide-react";
+import { SquarePen, Plus, Lock, FileText, ShieldCheck } from "lucide-react";
 import ChangeEmailModal from "../components/email/ChangeEmailModal";
 import ChangePasswordModal from "../components/password/ChangePasswordModal";
 import ChangePhoneModal from "../components/phone/ChangePhoneModal";
@@ -88,6 +90,34 @@ function CustomerSettingsPage() {
                         <Lock size={15} className="text-slate-600 shrink-0" />
                         <span>Change</span>
                     </button>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+                <div>
+                    <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                        Legal &amp; Policies
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Review Dealio&apos;s terms of service and privacy practices.
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Link
+                        to={APP_ROUTES.PUBLIC.TERMS_AND_CONDITIONS}
+                        className="inline-flex items-center gap-2 px-4 py-2 border border-slate-200/90 rounded-xl text-xs sm:text-sm font-semibold text-[#244673] hover:bg-slate-50 transition-colors"
+                    >
+                        <FileText size={15} />
+                        <span>Terms &amp; Conditions</span>
+                    </Link>
+                    <Link
+                        to={APP_ROUTES.PUBLIC.PRIVACY_POLICY}
+                        className="inline-flex items-center gap-2 px-4 py-2 border border-slate-200/90 rounded-xl text-xs sm:text-sm font-semibold text-[#244673] hover:bg-slate-50 transition-colors"
+                    >
+                        <ShieldCheck size={15} />
+                        <span>Privacy Policy</span>
+                    </Link>
                 </div>
             </div>
 

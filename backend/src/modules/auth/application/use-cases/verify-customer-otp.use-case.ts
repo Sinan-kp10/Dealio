@@ -3,6 +3,7 @@ import type { IOtpService } from "../../../../shared/interfaces/IOtpService";
 import { BadRequestError, ConflictError } from "../../../../shared/errors/app-error";
 import { CustomerRegistrationData } from "../dto/register-customer.dto";
 import { AuthUserDto } from "../dto/user.dto";
+import { AuthDtoMapper } from "../mappers/auth-dto.mapper";
 import { VerifyOtpDto } from "../dto/verify-otp.dto";
 import type { IUseCase } from "../../../../shared/application/base.usecase";
 
@@ -49,13 +50,6 @@ export class VerifyCustomerOtpuseCase implements IUseCase<VerifyOtpDto, AuthUser
 
         await this.otpService.delete(normalizedEmail);
 
-        return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            phone: user.phone,
-            phoneVerified: user.phone_verified ?? false,
-        };
+        return AuthDtoMapper.toAuthUserDto(user);
     };
 }

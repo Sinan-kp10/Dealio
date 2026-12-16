@@ -1,13 +1,20 @@
 import { prisma } from "../../../../../infrastructure/database/prisma/prisma-client";
 import { Prisma } from "../../../../../../generated/prisma/client";
 import { ICustomerProposalRepository } from "../../../domain/repositories/customer/customer-proposal.repository";
-import { GetReceivedProposalsQueryDto, PaginatedCustomerReceivedProposalsDto, ReceivedProposalWithQuotationDto } from "../../../application/dto/customer/customer-received-proposal.dto";
-import { ReceivedProposalDetailsDto } from "../../../application/dto/customer/received-proposal-details.dto";
+import type {
+    GetReceivedProposalsQueryData,
+    PaginatedCustomerReceivedProposalsEntity,
+    ProposalComparisonDataEntity,
+    ReceivedProposalDetailsEntity,
+    ReceivedProposalWithQuotationEntity,
+} from "../../../domain/entities/customer/customer-proposal.entity";
+
 import { customerProposalListItemSelect, customerProposalDetailsSelect, CustomerProposalMapper } from "../../mappers/customer/customer-proposal.mapper";
 import { receivedProposalWithQuotationSelect, ReceivedProposalWithQuotationMapper } from "../../mappers/customer/received-proposal-with-quotation.mapper";
+import { ProposalComparisonMapper, proposalComparisonSelect } from "../../mappers/customer/customer-proposal-comparison.mapper";
 
 export class PrismaCustomerProposalRepository implements ICustomerProposalRepository {
-    findById = async (id: string): Promise<ReceivedProposalWithQuotationDto | null> => {
+    findById = async (id: string): Promise<ReceivedProposalWithQuotationEntity | null> => {
         const proposal = await prisma.proposals.findFirst({
             where: {
                 id,
@@ -15,10 +22,10 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
             },
             select: receivedProposalWithQuotationSelect,
         });
-        return proposal ? ReceivedProposalWithQuotationMapper.toDto(proposal) : null;
+        return proposal ? ReceivedProposalWithQuotationMapper.toEntity(proposal) : null;
     };
 
-    findProposalsByQuotationId = async (quotationId: string,userId: string,query: GetReceivedProposalsQueryDto): Promise<PaginatedCustomerReceivedProposalsDto> => {
+    findProposalsByQuotationId = async (quotationId: string,userId: string,query: GetReceivedProposalsQueryData): Promise<PaginatedCustomerReceivedProposalsEntity> => {
         const DEFAULT_LIMIT = 6;
         const { search, limit, page } = query;
         const pageSize = limit || DEFAULT_LIMIT;
@@ -52,7 +59,7 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
         const totalPages = Math.ceil(total / pageSize);
 
         return {
-            items: records.map(CustomerProposalMapper.toItemDto),
+            items: records.map(CustomerProposalMapper.toItemEntity),
             page: currentPage,
             limit: pageSize,
             total,
@@ -60,7 +67,7 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
         };
     };
 
-    findReceivedProposalDetails = async (proposalId: string,quotationId: string,userId: string): Promise<ReceivedProposalDetailsDto | null> => {
+    findReceivedProposalDetails = async (proposalId: string,quotationId: string,userId: string): Promise<ReceivedProposalDetailsEntity | null> => {
         const proposal = await prisma.proposals.findFirst({
             where: {
                 id: proposalId,
@@ -73,7 +80,7 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
             select: customerProposalDetailsSelect,
         });
 
-        return proposal ? CustomerProposalMapper.toDetailsDto(proposal) : null;
+        return proposal ? CustomerProposalMapper.toDetailsEntity(proposal) : null;
     };
 
     acceptReceivedProposal = async (proposalId: string, quotationId: string, enterpriseId: string): Promise<string | null> => {
@@ -130,5 +137,18 @@ export class PrismaCustomerProposalRepository implements ICustomerProposalReposi
 
             return manager?.id ?? null;
         });
+    };
+
+    findProposalComparisonData = async (quotationId: string, userId: string): Promise<ProposalComparisonDataEntity | null> => {
+        const quotation = await prisma.quotation_requests.findUnique({
+            where: {
+                id: quotationId,
+                customer_id: userId,
+                status: "PROPOSAL_RECEIVED",
+            },
+            select: proposalComparisonSelect,
+        });
+
+        return quotation ? ProposalComparisonMapper.toEntity(quotation) : null;
     };
 }

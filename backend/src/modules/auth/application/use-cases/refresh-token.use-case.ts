@@ -3,6 +3,7 @@ import type { IJwtTokenService } from "../../../../shared/interfaces/IJwtTokenSe
 import type { IRefreshTokenService } from "../../../../shared/interfaces/IRefreshTokenService";
 import { UnauthorizedError, ForbiddenError } from "../../../../shared/errors/app-error";
 import { AuthUserDto } from "../dto/user.dto";
+import { AuthDtoMapper } from "../mappers/auth-dto.mapper";
 import type { IUseCase } from "../../../../shared/application/base.usecase";
 
 export interface RefreshTokenResponseDto {
@@ -57,14 +58,7 @@ export class RefreshTokenUseCase implements IUseCase<string | undefined, Refresh
         return {
             accessToken: newAccessToken,
             refreshToken: newRefreshToken,
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                phone: user.phone,
-                phoneVerified: user.phone_verified ?? false,
-            },
+            user: AuthDtoMapper.toAuthUserDto(user),
         };
     };
 }

@@ -3,6 +3,7 @@ import { NotFoundError } from "../../../../../shared/errors/app-error";
 import { IStorageService } from "../../../../../shared/interfaces/IStorageService";
 import { ICustomerProfileRepository } from "../../../domain/repositories/customer-profile.repository";
 import { CustomerProfileDto } from "../../dto/customer-profile.dto";
+import { ProfileDtoMapper } from "../../mappers/profile-dto.mapper";
 
 
 export class GetCustomerProfileUseCase implements IUseCase<string, CustomerProfileDto> {
@@ -23,10 +24,10 @@ export class GetCustomerProfileUseCase implements IUseCase<string, CustomerProfi
                 const profilePictureUrl = profile.profilePictureKey.startsWith("http")
                     ? profile.profilePictureKey
                     : await this.storageService.getFileUrl(profile.profilePictureKey);
-                return {
+                return ProfileDtoMapper.toCustomerProfileDto({
                     ...profile,
                     profilePictureKey: profilePictureUrl,
-                };
+                });
             } catch {
                 return {
                     ...profile,

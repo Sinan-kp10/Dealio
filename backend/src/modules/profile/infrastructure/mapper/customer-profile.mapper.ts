@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { CustomerProfileDto } from "../../application/dto/customer-profile.dto.js";
+import type { CustomerProfileEntity } from "../../domain/entities/customer-profile.entity.js";
 
 export const customerProfileSelect = {
   name: true,
@@ -13,7 +13,7 @@ export const customerProfileSelect = {
 export type CustomerProfileRecord = Prisma.usersGetPayload<{ select: typeof customerProfileSelect }>;
 
 export class CustomerProfileMapper {
-  static toDto(user: CustomerProfileRecord): CustomerProfileDto {
+  static toEntity(user: CustomerProfileRecord): CustomerProfileEntity {
     return {
       name: user.name,
       email: user.email,

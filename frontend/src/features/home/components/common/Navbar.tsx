@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 
 export function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-xs">
       <div className="w-full max-w-[var(--container-wide,1680px)] mx-auto px-[clamp(1rem,3.5vw,3.5rem)]">
         <div className="flex items-center justify-between h-[var(--navbar-height,5rem)]">
-          <Link to="/" className="flex items-center no-underline group" aria-label="Dealio home">
+          <Link to={APP_ROUTES.PUBLIC.HOME} className="flex items-center no-underline group" aria-label="Dealio home">
             <img
               src="/dealio-logo.png"
               alt="Dealio"
@@ -36,7 +37,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-3 sm:gap-4">
             <Link
-              to="/login"
+              to={APP_ROUTES.AUTH.LOGIN}
               className="text-sm font-medium text-[var(--text-body)] border border-[var(--color-border)] px-3.5 sm:px-4 py-2 rounded-lg no-underline transition-all duration-200 bg-transparent hover:text-[var(--color-dark)] hover:border-slate-300 hover:bg-slate-50"
             >
               Login

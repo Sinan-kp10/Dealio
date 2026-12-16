@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import type { EnterpriseListItemDto } from "../../application/dto/enterprise-list-item.dto";
+import type { EnterpriseListItemEntity } from "../../domain/entities/user-management.entity";
 
 export const enterpriseListSelect = {
     id: true,
@@ -30,12 +30,13 @@ export const enterpriseListSelect = {
 export type EnterpriseListRecord = Prisma.enterprisesGetPayload<{ select: typeof enterpriseListSelect }>;
 
 export class EnterpriseManagementMapper {
-    static toDto(enterprise: EnterpriseListRecord): EnterpriseListItemDto {
+    static toEntity(enterprise: EnterpriseListRecord): EnterpriseListItemEntity {
         const manager = enterprise.users[0];
         const categoryName = enterprise.category?.name ?? null;
 
         return {
             id: manager?.id ?? enterprise.id,
+            enterpriseId: enterprise.id,
             enterpriseName: enterprise.enterprise_name,
             email: manager?.email ?? "",
             phone: manager?.phone ?? null,

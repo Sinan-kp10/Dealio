@@ -1,5 +1,6 @@
 import { Eye, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
 import { formatDate } from "../../../../utils/dateFormatter";
 import type { CustomerRecentQuotationItem } from "../../types/customer/customer-home.types";
@@ -64,7 +65,7 @@ export function RecentQuotationCard({ quotation }: RecentQuotationCardProps) {
       <div className="pt-3 border-t border-slate-100">
         <button
           type="button"
-          onClick={() => navigate(`/customer/quotations/${quotation.id}`)}
+          onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATION_DETAILS_PATH(quotation.id))}
           className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs sm:text-[13px] font-semibold text-[#1e3a5f] bg-[#edf4fb] hover:bg-[#e2effa] border border-[#d3e4f5] rounded-xl transition-colors cursor-pointer active:scale-[0.99]"
         >
           <Eye size={14} className="text-[#1e3a5f]" />

@@ -1,5 +1,6 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { ConflictError, NotFoundError } from "../../../../shared/errors/app-error";
+import { CategoryDtoMapper } from "../mappers/category-dto.mapper";
 import { ISubCategoryRepository } from "../../domain/repositories/sub-category.repository";
 import { ICategoryRepository } from "../../domain/repositories/category.repository";
 import { SubCategoryDto, UpdateSubCategoryDto, UpdatedSubCategoryFieldsDto } from "../dto/sub-category.dto";
@@ -41,6 +42,7 @@ export class UpdateSubCategoryUseCase implements IUseCase<UpdateSubCategoryDto, 
             dataToUpdate.status = input.status;
         }
 
-        return await this.subCategoryRepository.updateSubCategory(input.id, dataToUpdate);
+        const updated = await this.subCategoryRepository.updateSubCategory(input.id, dataToUpdate);
+        return CategoryDtoMapper.toSubCategoryDto(updated);
     };
 }

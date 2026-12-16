@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { QuotationRequestDetailsDto } from "../../../application/dto/customer/quoatation-deatails.dto";
-import { QuotationRequestStatus } from "../../../application/dto/customer/quotation-request-list.dto";
+import type { QuotationRequestDetailsEntity } from "../../../domain/entities/customer/customer-quotation-request.entity";
+import { QuotationRequestStatus } from "../../../domain/entities/customer/customer-quotation-request.entity";
 
 export const quotationRequestDetailsSelect = {
     id: true,
@@ -32,16 +32,25 @@ export const quotationRequestDetailsSelect = {
             status: { in: ["ACCEPTED", "PAID", "COMPLETED"] },
         },
         select: {
+            id: true,
             enterprise_id: true,
+            completion_requested_at: true,
+            enterprise: {
+                select: {
+                    users: {
+                        where: { role: "ENTERPRISE_MANAGER" },
+                        select: { id: true },
+                    },
+                },
+            },
         },
-        take: 1,
     },
 } satisfies Prisma.quotation_requestsSelect;
 
 export type QuotationRequestDetailsRecord = Prisma.quotation_requestsGetPayload<{ select: typeof quotationRequestDetailsSelect }>;
 
 export class QuotationRequestDetailsMapper {
-  static toDto(data: QuotationRequestDetailsRecord): QuotationRequestDetailsDto {
+  static toEntity(data: QuotationRequestDetailsRecord): QuotationRequestDetailsEntity {
     return {
       id: data.id,
       productName: data.product_name,
@@ -63,7 +72,10 @@ export class QuotationRequestDetailsMapper {
       cancelledAt: data.cancelled_at,
       paidAt: data.paid_at,
       completedAt: data.completed_at,
+      acceptedProposalId: data.proposals[0]?.id ?? null,
       acceptedEnterpriseId: data.proposals[0]?.enterprise_id ?? null,
+      acceptedEnterpriseUserId: data.proposals[0]?.enterprise.users[0]?.id ?? null,
+      completionRequestedAt: data.proposals[0]?.completion_requested_at ?? null,
     };
   }
 }

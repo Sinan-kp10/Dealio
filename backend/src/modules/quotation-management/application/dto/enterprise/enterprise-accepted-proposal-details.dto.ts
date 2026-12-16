@@ -17,9 +17,16 @@ export interface EnterpriseAcceptedProposalDetailsDto {
   acceptedAt: Date;
   paidAt: Date | null;
   completedAt: Date | null;
+  completionRequestedAt: Date | null;
+  completionRejectedReason: string | null;
 }
 
 export interface GetEnterpriseAcceptedProposalDetailsDto {
+  userId: string;
+  proposalId: string;
+}
+
+export interface RequestProposalCompletionDto {
   userId: string;
   proposalId: string;
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Search, SquareCheckBig } from "lucide-react";
 import { Pagination } from "../../../../components/common/pagination/Pagination";
 import { Select } from "../../../../components/common/select/Select";
@@ -80,7 +81,7 @@ export function EnterpriseAcceptedProposalsPage() {
   };
 
   const handleChat = (item: EnterpriseAcceptedProposalListItem) => {
-    navigate(`/enterprise/chat?targetId=${item.customerId}`);
+    navigate(`${APP_ROUTES.ENTERPRISE.CHAT}?targetId=${item.customerId}`);
   };
 
   return (
@@ -104,7 +105,7 @@ export function EnterpriseAcceptedProposalsPage() {
             type="search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search by product name..."
+            placeholder="Search by product name or quotation code..."
             aria-label="Search accepted requests"
             className="w-full h-10 pl-10 pr-3.5 bg-white border border-slate-200/90 rounded-lg text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#355982]/20 focus:border-[#355982] shadow-xs transition-colors [&::-webkit-search-cancel-button]:cursor-pointer"
           />

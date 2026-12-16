@@ -1,17 +1,19 @@
-import { IEnterpriseRepository, type CreatedEnterpriseResult } from "../../domain/repositories/enterprise.repository";
+import { IEnterpriseRepository } from "../../domain/repositories/enterprise.repository";
+import { CreatedEnterpriseDto } from "../dto/user.dto";
+import { AuthDtoMapper } from "../mappers/auth-dto.mapper";
 import type { IOtpService } from "../../../../shared/interfaces/IOtpService";
 import { BadRequestError, ConflictError } from "../../../../shared/errors/app-error";
 import { EnterpriseRegistrationData } from "../dto/register-enterprise.dto";
 import { VerifyOtpDto } from "../dto/verify-otp.dto";
 import type { IUseCase } from "../../../../shared/application/base.usecase";
 
-export class VerifyEnterpriseOtpuseCase implements IUseCase<VerifyOtpDto, CreatedEnterpriseResult> {
+export class VerifyEnterpriseOtpuseCase implements IUseCase<VerifyOtpDto, CreatedEnterpriseDto> {
     constructor(
         private readonly enterpriseRepository : IEnterpriseRepository,
         private readonly otpService : IOtpService
     ){}
 
-    execute = async (input : VerifyOtpDto): Promise<CreatedEnterpriseResult> => {
+    execute = async (input : VerifyOtpDto): Promise<CreatedEnterpriseDto> => {
         const normalizedEmail = input.email.trim().toLowerCase();
 
         const result = await this.otpService.verify(normalizedEmail, input.otp);
@@ -44,7 +46,7 @@ export class VerifyEnterpriseOtpuseCase implements IUseCase<VerifyOtpDto, Create
             }
         }
 
-        return this.enterpriseRepository.create({
+        const created = await this.enterpriseRepository.create({
             enterpriseName: registrationData.enterpriseName.trim(),
             contactPersonName: registrationData.contactPersonName.trim(),
             email : normalizedEmail,
@@ -53,5 +55,7 @@ export class VerifyEnterpriseOtpuseCase implements IUseCase<VerifyOtpDto, Create
             role: "ENTERPRISE_MANAGER",
             emailVerified: true,
         });
+
+        return AuthDtoMapper.toCreatedEnterpriseDto(created);
     };
 }

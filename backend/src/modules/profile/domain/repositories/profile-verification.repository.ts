@@ -1,13 +1,16 @@
 import { IBaseRepository } from "../../../../shared/domian/base.repository.js";
-import { EnterpriseUserDto } from "../../application/dto/enterprise-profile.dto.js";
-import {EnterpriseApprovalDetailsDto,PaginatedPendingEnterprisesDto,PendingEnterpriseFiltersDto,} from "../../application/dto/profile-verification.dto.js";
+import type { EnterpriseUserEntity } from "../entities/enterprise-profile.entity.js";
+import type {
+  EnterpriseApprovalDetailsEntity,
+  PaginatedPendingEnterprisesEntity,
+  PendingEnterpriseFiltersData,
+} from "../entities/profile-verification.entity.js";
 
-export interface IProfileVerficationRepository extends IBaseRepository<EnterpriseUserDto | null> {
-    pendingEnterprises(filters: PendingEnterpriseFiltersDto): Promise<PaginatedPendingEnterprisesDto>;
-    getEnterpriseApprovalDetails(enterpriseId: string): Promise<EnterpriseApprovalDetailsDto | null>;
-    VerfyEnterpriseKyc(enterpriseId: string): Promise<string | null>;
-    rejectEnterpriseKyc(enterpriseId: string, reason: string): Promise<string | null>;
-    verifyEnterpriseBankRecord(enterpriseId: string): Promise<string | null>;
-    rejectEnterpriseBankRecord(enterpriseId: string, reason: string): Promise<string | null>;
+export interface IProfileVerficationRepository extends IBaseRepository<EnterpriseUserEntity | null> {
+  pendingEnterprises(filters: PendingEnterpriseFiltersData): Promise<PaginatedPendingEnterprisesEntity>;
+  getEnterpriseApprovalDetails(enterpriseId: string): Promise<EnterpriseApprovalDetailsEntity | null>;
+  VerfyEnterpriseKyc(enterpriseId: string): Promise<string | null>;
+  rejectEnterpriseKyc(enterpriseId: string, reason: string): Promise<string | null>;
+  verifyEnterpriseBankRecord(enterpriseId: string): Promise<string | null>;
+  rejectEnterpriseBankRecord(enterpriseId: string, reason: string): Promise<string | null>;
 }
-

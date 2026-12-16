@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Tag, Package, IndianRupee, MapPin, Clock, MessageCircleMore, Ban, Send, FileText, ExternalLink } from "lucide-react";
 import { toast } from "react-toastify";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
@@ -26,7 +27,7 @@ export function EnterpriseAvailableQuotationDetailsCard({ quotation }: Enterpris
       await markQuotationNotInterested(quotation.id);
       toast.success("Quotation marked as not interested");
       setIsNotInterestedModalOpen(false);
-      navigate("/enterprise/quotations");
+      navigate(APP_ROUTES.ENTERPRISE.QUOTATIONS);
     } catch (error) {
       handleApiError(error, "Failed to mark quotation as not interested");
     } finally {
@@ -35,7 +36,7 @@ export function EnterpriseAvailableQuotationDetailsCard({ quotation }: Enterpris
   };
 
   const handleChat = () => {
-    navigate(`/enterprise/chat?targetId=${quotation.customerId}`);
+    navigate(`${APP_ROUTES.ENTERPRISE.CHAT}?targetId=${quotation.customerId}`);
   };
 
   return (
@@ -81,7 +82,7 @@ export function EnterpriseAvailableQuotationDetailsCard({ quotation }: Enterpris
             {!quotation.proposal && (
               <button
                 type="button"
-                onClick={() => navigate(`/enterprise/quotations/${quotation.id}/proposal`, { state: { quotation } })}
+                onClick={() => navigate(APP_ROUTES.ENTERPRISE.CREATE_PROPOSAL_PATH(quotation.id), { state: { quotation } })}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#355982] hover:bg-[#284566] rounded-xl transition-all shadow-xs cursor-pointer active:scale-[0.98]"
               >
                 <Send size={13} />

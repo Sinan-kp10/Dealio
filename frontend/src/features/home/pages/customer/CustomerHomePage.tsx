@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Plus, FilePlus, ArrowRight, ShieldCheck, Clock, CheckCircle2 } from "lucide-react";
 import { getCustomerRecentQuotations } from "../../services/customer/customer-home.service";
 import type { CustomerRecentQuotationItem } from "../../types/customer/customer-home.types";
@@ -74,7 +75,7 @@ function CustomerHomePage() {
             <div className="mt-8 sm:mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
               <button
                 type="button"
-                onClick={() => navigate("/customer/quotations/create")}
+                onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATION_CREATE)}
                 className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-semibold text-[#0c2340] bg-[#eef5fc] hover:bg-white border border-[#d2e4f5] rounded-xl shadow-xs transition-all duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap"
               >
                 <span>Create Quotation Request</span>
@@ -83,7 +84,7 @@ function CustomerHomePage() {
 
               <button
                 type="button"
-                onClick={() => navigate("/customer/quotations")}
+                onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATIONS)}
                 className="inline-flex items-center justify-center px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-medium text-white bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl backdrop-blur-xs transition-all duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap"
               >
                 <span>My Quotation Requests</span>
@@ -161,7 +162,7 @@ function CustomerHomePage() {
 
           <button
             type="button"
-            onClick={() => navigate("/customer/quotations/create")}
+            onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATION_CREATE)}
             className="mt-6 inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#1e3a5f] bg-[#eef5fc] hover:bg-[#e2effa] border border-[#d3e4f5] rounded-xl transition-all duration-150 cursor-pointer shadow-xs active:scale-[0.98]"
           >
             <Plus size={16} strokeWidth={2.4} className="text-[#1e3a5f]" />
@@ -185,7 +186,7 @@ function CustomerHomePage() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => navigate("/customer/quotations")}
+                  onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATIONS)}
                   className="text-xs sm:text-sm font-semibold text-[#2f5581] hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
                   <span>View All</span>

@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../../shared/errors/app-error";
 import { ICustomerProposalRepository } from "../../../domain/repositories/customer/customer-proposal.repository";
 import { ReceivedProposalDetailsDto, GetReceivedProposalDetailsInputDto } from "../../dto/customer/received-proposal-details.dto";
+import { QuotationDtoMapper } from "../../mappers/quotation-dto.mapper";
 
 export class GetReceivedProposalDetailsUseCase implements IUseCase<GetReceivedProposalDetailsInputDto, ReceivedProposalDetailsDto> {
     constructor(
@@ -19,6 +20,6 @@ export class GetReceivedProposalDetailsUseCase implements IUseCase<GetReceivedPr
             throw new NotFoundError("Proposal not found");
         }
 
-        return proposal;
+        return QuotationDtoMapper.toReceivedProposalDetailsDto(proposal);
     };
 }
