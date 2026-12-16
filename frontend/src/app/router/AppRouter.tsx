@@ -20,8 +20,8 @@ import CustomerLayout from "../../components/layouts/customer/CustomerLayout";
 import AdminLayout from "../../components/layouts/admin/AdminLayout";
 import EnterpriseManagerLayout from "../../components/layouts/enterpriseManager/EnterpriseManagerLayout";
 import { HomePage } from "../../features/home/pages/common/HomePage";
-const PrivacyPolicyPage = lazy(() => import("../../pages/PrivacyPolicyPage"));
-const TermsAndConditionsPage = lazy(() => import("../../pages/TermsAndConditionsPage"));
+import PrivacyPolicyPage from "../../pages/PrivacyPolicyPage";
+import TermsAndConditionsPage from "../../pages/TermsAndConditionsPage";
 const CustomerHomePage = lazy(()=> import("../../features/home/pages/customer/CustomerHomePage"))
 const CustomerQuotationsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationsPage"))
 const CustomerQuotationDetailsPage = lazy(() => import("../../features/quotations/pages/customer/CustomerQuotationDetailsPage"))
