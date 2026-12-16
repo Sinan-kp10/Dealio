@@ -1,7 +1,11 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { EnterpriseExportPdfQueryDto } from "../../application/dto/enterprise-export-pdf.dto";
-import { EnterpriseFinancialOverviewItemDto, EnterpriseFinancialOverviewQueryDto, EnterpriseFinancialOverviewResponseDto } from "../../application/dto/enterprise-financial-overview.dto";
+import type {
+    EnterpriseExportPdfQueryData,
+    EnterpriseFinancialOverviewEntity,
+    EnterpriseFinancialOverviewItemEntity,
+    EnterpriseFinancialOverviewQueryData,
+} from "../../domain/entities/enterprise-payment.entity";
 import { IEnterprisePaymentRepository } from "../../domain/repositories/enterprise-payment.repository";
 import { EnterprisePaymentMapper, enterprisePaymentSelect } from "../mappers/enterprise-payment.mapper";
 
@@ -14,7 +18,7 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
         return user?.enterprise_id ?? null;
     };
 
-    private buildWhere = (enterpriseId: string, query: EnterpriseExportPdfQueryDto): Prisma.enterprise_payoutsWhereInput => {
+    private buildWhere = (enterpriseId: string, query: EnterpriseExportPdfQueryData): Prisma.enterprise_payoutsWhereInput => {
         const searchTerm = query.search?.trim();
 
         return {
@@ -34,7 +38,7 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
         };
     };
 
-    findFinancialOverview = async (enterpriseId: string, query: EnterpriseFinancialOverviewQueryDto): Promise<EnterpriseFinancialOverviewResponseDto> => {
+    findFinancialOverview = async (enterpriseId: string, query: EnterpriseFinancialOverviewQueryData): Promise<EnterpriseFinancialOverviewEntity> => {
         const { page, limit } = query;
         const skip = (page - 1) * limit;
         const filteredWhere = this.buildWhere(enterpriseId, query);
@@ -72,7 +76,7 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
             ]);
 
         return {
-            items: records.map(EnterprisePaymentMapper.toDto),
+            items: records.map(EnterprisePaymentMapper.toEntity),
             summary: {
                 totalDealRevenue: Number(overallTotals._sum.enterprise_payable ?? 0),
                 receivedFromAdmin: Number(paidTotals._sum.enterprise_payable),
@@ -88,7 +92,7 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
         };
     };
 
-    findFinancialOverviewForExport = async (enterpriseId: string, query: EnterpriseExportPdfQueryDto): Promise<EnterpriseFinancialOverviewItemDto[]> => {
+    findFinancialOverviewForExport = async (enterpriseId: string, query: EnterpriseExportPdfQueryData): Promise<EnterpriseFinancialOverviewItemEntity[]> => {
         const where = this.buildWhere(enterpriseId, query);
         const records = await prisma.enterprise_payouts.findMany({
             where,
@@ -96,6 +100,6 @@ export class PrismaEnterprisePaymentRepository implements IEnterprisePaymentRepo
             orderBy: { created_at: "desc" },
         });
 
-        return records.map(EnterprisePaymentMapper.toDto);
+        return records.map(EnterprisePaymentMapper.toEntity);
     };
 }

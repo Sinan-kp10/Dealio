@@ -74,20 +74,28 @@ export class VerifyPaymentUseCase implements IUseCase<VerifyPaymentInputDto, Ver
 
             const formattedAmount = `₹${Math.round(result.amount).toLocaleString("en-IN")}`;
 
-            await Promise.all([
-                this.notificationService.send({
-                    userId: context.enterpriseUserId,
-                    type: "PAYMENT_RECEIVED",
-                    title: "Payment Received",
-                    message: `${context.customerName} paid ${formattedAmount} for proposal ${result.proposalCode}.`,
-                }),
-                this.notificationService.send({
-                    userId: context.adminUserId,
-                    type: "PAYMENT_RECEIVED",
-                    title: "Customer Payment Received",
-                    message: `${context.customerName} paid ${formattedAmount} to "${context.enterpriseName}" for proposal ${result.proposalCode}.`,
-                }),
-            ]);
+            const notifications: Promise<void>[] = [];
+            if (context.enterpriseUserId) {
+                notifications.push(
+                    this.notificationService.send({
+                        userId: context.enterpriseUserId,
+                        type: "PAYMENT_RECEIVED",
+                        title: "Payment Received",
+                        message: `${context.customerName} paid ${formattedAmount} for proposal ${result.proposalCode}.`,
+                    })
+                );
+            }
+            if (context.adminUserId) {
+                notifications.push(
+                    this.notificationService.send({
+                        userId: context.adminUserId,
+                        type: "PAYMENT_RECEIVED",
+                        title: "Customer Payment Received",
+                        message: `${context.customerName} paid ${formattedAmount} to "${context.enterpriseName}" for proposal ${result.proposalCode}.`,
+                    })
+                );
+            }
+            await Promise.all(notifications);
         } catch (error) {
             console.error("Failed to notify payment parties:", error);
         }

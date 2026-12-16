@@ -1,8 +1,12 @@
-import { EnterpriseExportPdfQueryDto } from "../../application/dto/enterprise-export-pdf.dto";
-import { EnterpriseFinancialOverviewItemDto, EnterpriseFinancialOverviewQueryDto, EnterpriseFinancialOverviewResponseDto } from "../../application/dto/enterprise-financial-overview.dto";
+import type {
+  EnterpriseExportPdfQueryData,
+  EnterpriseFinancialOverviewEntity,
+  EnterpriseFinancialOverviewItemEntity,
+  EnterpriseFinancialOverviewQueryData,
+} from "../entities/enterprise-payment.entity";
 
 export interface IEnterprisePaymentRepository {
-    findEnterpriseIdByUserId(userId: string): Promise<string | null>;
-    findFinancialOverview(enterpriseId: string, query: EnterpriseFinancialOverviewQueryDto): Promise<EnterpriseFinancialOverviewResponseDto>;
-    findFinancialOverviewForExport(enterpriseId: string, query: EnterpriseExportPdfQueryDto): Promise<EnterpriseFinancialOverviewItemDto[]>;
+  findEnterpriseIdByUserId(userId: string): Promise<string | null>;
+  findFinancialOverview(enterpriseId: string,query: EnterpriseFinancialOverviewQueryData): Promise<EnterpriseFinancialOverviewEntity>;
+  findFinancialOverviewForExport(enterpriseId: string,query: EnterpriseExportPdfQueryData): Promise<EnterpriseFinancialOverviewItemEntity[]>;
 }

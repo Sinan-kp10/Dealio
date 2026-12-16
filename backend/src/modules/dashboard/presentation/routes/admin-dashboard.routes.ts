@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../shared/constants/route.constants";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware";
 import { requireRole } from "../../../../app/middlewares/role.middleware";
 import { validateRequest } from "../../../../app/middlewares/validate-request.middleware";
@@ -10,6 +11,6 @@ const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("ADMIN"));
 
-router.get("/", validateRequest(getEnterpriseDashboardSchema, "query"), adminDashboardController.getDashboard);
+router.get(BACKEND_ROUTES.DASHBOARD.ROOT, validateRequest(getEnterpriseDashboardSchema, "query"), adminDashboardController.getDashboard);
 
 export default router;

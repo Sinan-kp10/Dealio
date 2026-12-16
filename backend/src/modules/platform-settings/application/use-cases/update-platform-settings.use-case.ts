@@ -3,6 +3,7 @@ import { INotificationService } from "../../../../shared/interfaces/INotificatio
 import { IPlatformSettingsRepository } from "../../domain/repositories/platform-settings.repository";
 import { PlatformSettingsDto, UpdatePlatformSettingsInputDto } from "../dto/platform-settings.dto";
 import { IMaintenanceCacheService } from "../interfaces/maintenance-cache.interface";
+import { PlatformSettingsMapper } from "../mappers/platform-settings.mapper";
 
 export class UpdatePlatformSettingsUseCase implements IUseCase<UpdatePlatformSettingsInputDto, PlatformSettingsDto> {
     constructor(
@@ -15,17 +16,19 @@ export class UpdatePlatformSettingsUseCase implements IUseCase<UpdatePlatformSet
         const current = await this.platformSettingsRepository.getPlatformSettings();
         const updated = await this.platformSettingsRepository.updatePlatformSettings(input);
 
+        const dto = PlatformSettingsMapper.toPlatformSettingsDto(updated);
+
         await this.maintenanceCacheService.set({
-            enabled: updated.maintenanceEnabled,
-            message: updated.maintenanceMessage,
-            updatedAt: updated.updatedAt,
+            enabled: dto.maintenanceEnabled,
+            message: dto.maintenanceMessage,
+            updatedAt: dto.updatedAt,
         });
 
         if (current.commissionRate !== updated.commissionRate) {
             await this.notifyEnterprises(updated.commissionRate);
         }
 
-        return updated;
+        return dto;
     };
 
     private notifyEnterprises = async (commissionRate: number): Promise<void> => {

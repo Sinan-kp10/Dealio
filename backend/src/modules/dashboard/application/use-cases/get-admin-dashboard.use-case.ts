@@ -1,5 +1,6 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { IAdminDashboardRepository } from "../../domain/repositories/admin-dashboard.repository";
+import { DashboardDtoMapper } from "../mappers/dashboard-dto.mapper";
 import {
     AdminDashboardQueryDto,
     AdminDashboardResponseDto,
@@ -55,18 +56,14 @@ export class GetAdminDashboardUseCase implements IUseCase<AdminDashboardQueryDto
             availableYears.push(y);
         }
 
-        return {
-            summary: {
-                platformRevenue,
-                totalCustomers: data.totalCustomers,
-                totalEnterprises: data.totalEnterprises,
-                pendingPayouts,
-            },
+        return DashboardDtoMapper.toAdminDashboardDto({
+            platformRevenue,
+            pendingPayouts,
             monthlyRevenue,
             topCategories,
             topEnterprises,
-            pendingApprovals: data.pendingApprovals,
             availableYears,
-        };
+            data,
+        });
     };
 }

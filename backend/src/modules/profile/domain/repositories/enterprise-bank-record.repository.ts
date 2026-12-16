@@ -1,9 +1,9 @@
 import { IBaseRepository } from "../../../../shared/domian/base.repository";
-import { ActiveBankRecordDto, BankRecordRequestDto, SaveEnterpriseBankRecordRequestDto } from "../../application/dto/enterprise-bank-details.dto";
-import { EnterpriseUserDto } from "../../application/dto/enterprise-profile.dto";
+import type {ActiveBankRecordEntity,BankRecordRequestEntity,SaveEnterpriseBankRecordRequestData} from "../entities/enterprise-bank-record.entity";
+import type { EnterpriseUserEntity } from "../entities/enterprise-profile.entity";
 
-export interface IEnterprisBankRecordRepository extends IBaseRepository<EnterpriseUserDto> {
-    findById(userId: string): Promise<EnterpriseUserDto | null>;
-    getBankRecord(enterpriseId: string): Promise<{ activeBankRecord: ActiveBankRecordDto | null; pendingRequest: BankRecordRequestDto | null }>;
-    createBankRecordRequest(enterpriseId: string, data: SaveEnterpriseBankRecordRequestDto): Promise<BankRecordRequestDto>;
+export interface IEnterprisBankRecordRepository extends IBaseRepository<EnterpriseUserEntity> {
+  findById(userId: string): Promise<EnterpriseUserEntity | null>;
+  getBankRecord(enterpriseId: string): Promise<{ activeBankRecord: ActiveBankRecordEntity | null; pendingRequest: BankRecordRequestEntity | null }>;
+  createBankRecordRequest(enterpriseId: string,data: SaveEnterpriseBankRecordRequestData): Promise<BankRecordRequestEntity>;
 }

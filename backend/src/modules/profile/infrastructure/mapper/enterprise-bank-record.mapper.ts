@@ -1,8 +1,11 @@
 import { enterprise_bank_accounts, enterprise_bank_accounts_requests } from "../../../../../generated/prisma/client";
-import { ActiveBankRecordDto, BankRecordRequestDto, } from "../../application/dto/enterprise-bank-details.dto";
+import type {
+    ActiveBankRecordEntity,
+    BankRecordRequestEntity,
+} from "../../domain/entities/enterprise-bank-record.entity";
 
 export class EnterpriseBankMapper {
-    static toActiveBankRecordDto(record : enterprise_bank_accounts): ActiveBankRecordDto {
+    static toActiveBankRecordEntity(record : enterprise_bank_accounts): ActiveBankRecordEntity {
         return {
             id: record.id,
             accountHolderName: record.account_holder_name,
@@ -14,7 +17,7 @@ export class EnterpriseBankMapper {
         };
     }
 
-    static toRequestDto(record: enterprise_bank_accounts_requests): BankRecordRequestDto {
+    static toRequestEntity(record: enterprise_bank_accounts_requests): BankRecordRequestEntity {
         return {
             id: record.id,
             accountHolderName: record.account_holder_name,

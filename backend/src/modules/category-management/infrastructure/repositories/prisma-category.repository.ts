@@ -1,21 +1,28 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { CategoryListFiltersDto, CategoryListItemDto, CategoryStatus, PaginatedCategoryDto } from "../../application/dto/category-list.dto";
-import { ActiveCategoryDto, CategoryDto, UpdatedCategoryFieldsDto } from "../../application/dto/category.dto";
+import type {
+    ActiveCategoryEntity,
+    CategoryEntity,
+    CategoryListFiltersData,
+    CategoryListItemEntity,
+    CategoryStatus,
+    PaginatedCategoryEntity,
+    UpdatedCategoryFieldsData,
+} from "../../domain/entities/category.entity";
 import { ICategoryRepository } from "../../domain/repositories/category.repository";
 import { categorySelect, CategoryMapper } from "../mappers/category.mapper";
 
 export class PrismaCategoryRepository implements ICategoryRepository {
     
-    findById = async (id: string): Promise<CategoryListItemDto | null> => {
+    findById = async (id: string): Promise<CategoryListItemEntity | null> => {
         const category = await prisma.categories.findUnique({
             where: { id },
             select: categorySelect,
         });
 
-        return category ? CategoryMapper.toDto(category) : null;
+        return category ? CategoryMapper.toEntity(category) : null;
     }
 
-    findCategories = async (filters: CategoryListFiltersDto): Promise<PaginatedCategoryDto> => {
+    findCategories = async (filters: CategoryListFiltersData): Promise<PaginatedCategoryEntity> => {
         const DEFAULT_LIMIT = 5;
 
         const { search, limit, page, status } = filters;
@@ -46,7 +53,7 @@ export class PrismaCategoryRepository implements ICategoryRepository {
         ]);
 
         return {
-            items: categories.map(CategoryMapper.toDto),
+            items: categories.map(CategoryMapper.toEntity),
             page,
             limit: pageSize,
             total,
@@ -54,7 +61,7 @@ export class PrismaCategoryRepository implements ICategoryRepository {
         };
     }
 
-    findByName = async (name: string): Promise<CategoryDto | null> => {
+    findByName = async (name: string): Promise<CategoryEntity | null> => {
         const category = await prisma.categories.findUnique({
             where: {
                 name: name,
@@ -64,7 +71,7 @@ export class PrismaCategoryRepository implements ICategoryRepository {
         return category
     }
 
-    createCategory = async (name : string, status : CategoryStatus): Promise<CategoryDto> => {
+    createCategory = async (name : string, status : CategoryStatus): Promise<CategoryEntity> => {
         
         const category = await prisma.categories.create({
             data : {
@@ -85,11 +92,11 @@ export class PrismaCategoryRepository implements ICategoryRepository {
         };
     }
 
-    updateCategory = async (id : string, data : UpdatedCategoryFieldsDto): Promise<CategoryDto> => {
+    updateCategory = async (id : string, data : UpdatedCategoryFieldsData): Promise<CategoryEntity> => {
         const category = await prisma.categories.update({
             where : {id},
             data : {
-                name : data.categoryName,
+                name : data.name,
                 status : data.status
             },
             select : {
@@ -107,7 +114,7 @@ export class PrismaCategoryRepository implements ICategoryRepository {
         };
     }
 
-    findActiveCategoriesWithSubcategories = async (): Promise<ActiveCategoryDto[]> => {
+    findActiveCategoriesWithSubcategories = async (): Promise<ActiveCategoryEntity[]> => {
         const categories = await prisma.categories.findMany({
             where: {
                 status: "ACTIVE",

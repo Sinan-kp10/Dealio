@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../shared/constants/route.constants.js";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware.js";
 import { requireRole } from "../../../../app/middlewares/role.middleware.js";
 import validateImage from "../../../../app/middlewares/validate-image.middleware.js";
@@ -15,9 +16,9 @@ const router = Router();
 router.use(authMiddleware);
 router.use(requireRole("CUSTOMER", "ENTERPRISE_MANAGER"));
 
-router.get("/", validateRequest(getChatsSchema, "query"), chatController.getChats);
-router.post("/", validateRequest(startChatSchema, "body"), chatController.startChat);
-router.get("/:chatId/messages", validateRequest(chatIdSchema, "params"), validateRequest(getMessagesSchema, "query"), chatController.getMessages);
-router.post("/:chatId/messages", validateRequest(chatIdSchema, "params"), validateImage, validateRequest(sendMessageSchema, "body"), chatController.sendMessage);
+router.get(BACKEND_ROUTES.CHAT.ROOT, validateRequest(getChatsSchema, "query"), chatController.getChats);
+router.post(BACKEND_ROUTES.CHAT.ROOT, validateRequest(startChatSchema, "body"), chatController.startChat);
+router.get(BACKEND_ROUTES.CHAT.MESSAGES, validateRequest(chatIdSchema, "params"), validateRequest(getMessagesSchema, "query"), chatController.getMessages);
+router.post(BACKEND_ROUTES.CHAT.MESSAGES, validateRequest(chatIdSchema, "params"), validateImage, validateRequest(sendMessageSchema, "body"), chatController.sendMessage);
 
 export default router;

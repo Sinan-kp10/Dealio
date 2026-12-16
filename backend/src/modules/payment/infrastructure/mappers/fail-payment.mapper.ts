@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { FailPaymentResponseDto } from "../../application/dto/payment.dto";
+import type { FailPaymentEntity } from "../../domain/entities/payment.entity";
 
 export const failPaymentSelect = {
     id: true,
@@ -24,7 +24,7 @@ export type FailPaymentRecord = Prisma.paymentsGetPayload<{
 }>;
 
 export class FailPaymentMapper {
-    static toDto(payment: FailPaymentRecord): FailPaymentResponseDto {
+    static toEntity(payment: FailPaymentRecord): FailPaymentEntity {
         return {
             paymentId: payment.id,
             transactionCode: payment.transaction_code,

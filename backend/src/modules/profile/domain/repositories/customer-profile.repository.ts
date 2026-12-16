@@ -1,7 +1,7 @@
 import { IBaseRepository } from "../../../../shared/domian/base.repository";
-import { CustomerProfileDto, UpdatedCustomerProfileFieldsDto } from "../../application/dto/customer-profile.dto";
+import type {CustomerProfileEntity,UpdatedCustomerProfileData} from "../entities/customer-profile.entity";
 
-export interface ICustomerProfileRepository extends IBaseRepository<CustomerProfileDto> {
-    findCustomerProfile(userId: string): Promise<CustomerProfileDto | null>;
-    updateCustomerProfile(userId: string, data: UpdatedCustomerProfileFieldsDto): Promise<UpdatedCustomerProfileFieldsDto>;
+export interface ICustomerProfileRepository extends IBaseRepository<CustomerProfileEntity> {
+  findCustomerProfile(userId: string): Promise<CustomerProfileEntity | null>;
+  updateCustomerProfile(userId: string, data: UpdatedCustomerProfileData): Promise<UpdatedCustomerProfileData>;
 }

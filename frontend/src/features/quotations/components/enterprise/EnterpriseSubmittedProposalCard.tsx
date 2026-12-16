@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import {Trash2,Package,IndianRupee,FileText,Truck,ShieldCheck,RotateCcw,Info,Clock} from "lucide-react";
 import { toast } from "react-toastify";
 import { StatusBadge } from "../../../../components/common/badge/StatusBadge";
@@ -31,7 +32,7 @@ export function EnterpriseSubmittedProposalCard({ proposal, onWithdrawn }: Enter
       onWithdrawn?.();
     } catch (error) {
       handleApiError(error, "Failed to withdraw proposal");
-      navigate("/enterprise/quotations");
+      navigate(APP_ROUTES.ENTERPRISE.QUOTATIONS);
     } finally {
       setIsWithdrawing(false);
     }

@@ -1,10 +1,10 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import { AdminDashboardRawDataDto } from "../../application/dto/admin-dashboard.dto";
+import type { AdminDashboardDataEntity } from "../../domain/entities/admin-dashboard.entity";
 import { IAdminDashboardRepository } from "../../domain/repositories/admin-dashboard.repository";
 import { AdminDashboardMapper, adminPendingApprovalSelect } from "../mappers/admin-dashboard.mapper";
 
 export class PrismaAdminDashboardRepository implements IAdminDashboardRepository {
-    findDashboardData = async (year?: number): Promise<AdminDashboardRawDataDto> => {
+    findDashboardData = async (year?: number): Promise<AdminDashboardDataEntity> => {
         const chartYear = year ?? new Date().getFullYear();
         const startOfChartYear = new Date(chartYear, 0, 1, 0, 0, 0, 0);
         const endOfChartYear = new Date(chartYear, 11, 31, 23, 59, 59, 999);
@@ -107,7 +107,7 @@ export class PrismaAdminDashboardRepository implements IAdminDashboardRepository
                 deals: g._count._all,
                 revenue: Number(g._sum.enterprise_payable ?? 0),
             })),
-            pendingApprovals: pendingApprovals.map(AdminDashboardMapper.toPendingApprovalDto),
+            pendingApprovals: pendingApprovals.map(AdminDashboardMapper.toPendingApprovalEntity),
         };
     };
 }

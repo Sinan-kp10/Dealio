@@ -1,14 +1,14 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
-import {
-    AdminPaymentExportQueryDto,
-    AdminPaymentListItemDto,
-    AdminPaymentListQueryDto,
-    AdminPaymentListResponseDto,
-} from "../../application/dto/admin-payment.dto";
+import type {
+    AdminPaymentDetailsEntity,
+    AdminPaymentExportQueryData,
+    AdminPaymentListEntity,
+    AdminPaymentListItemEntity,
+    AdminPaymentListQueryData,
+    RecordPayoutData,
+} from "../../domain/entities/admin-payment.entity";
 import { IAdminPaymentRepository } from "../../domain/repositories/admin-payment.repository";
-import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
-import { RecordPayoutRepositoryDto } from "../../application/dto/record-payout.dto";
 import {
     AdminPaymentDetailsMapper,
     adminPaymentDetailsSelect,
@@ -16,7 +16,7 @@ import {
 import { AdminPaymentMapper, adminPaymentSelect } from "../mappers/admin-payment.mapper";
 
 export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
-    private buildWhere = (query: AdminPaymentExportQueryDto): Prisma.enterprise_payoutsWhereInput => {
+    private buildWhere = (query: AdminPaymentExportQueryData): Prisma.enterprise_payoutsWhereInput => {
         const { search, status, fromDate, toDate } = query;
         const searchTerm = search?.trim();
 
@@ -45,7 +45,7 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
         };
     };
 
-    findAdminPayments = async (query: AdminPaymentListQueryDto): Promise<AdminPaymentListResponseDto> => {
+    findAdminPayments = async (query: AdminPaymentListQueryData): Promise<AdminPaymentListEntity> => {
         const { page, limit } = query;
         const where = this.buildWhere(query);
 
@@ -78,7 +78,7 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
             ]);
 
         return {
-            items: records.map(AdminPaymentMapper.toItemDto),
+            items: records.map(AdminPaymentMapper.toEntity),
             summary: {
                 totalCollected: Number(overallTotals._sum.amount ?? 0),
                 paidToEnterprises: Number(paidTotals._sum.enterprise_payable ?? 0),
@@ -94,7 +94,7 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
         };
     };
 
-    findAdminPaymentsForExport = async (query: AdminPaymentExportQueryDto): Promise<AdminPaymentListItemDto[]> => {
+    findAdminPaymentsForExport = async (query: AdminPaymentExportQueryData): Promise<AdminPaymentListItemEntity[]> => {
         const where = this.buildWhere(query);
         const records = await prisma.enterprise_payouts.findMany({
             where,
@@ -102,10 +102,10 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
             orderBy: { created_at: "desc" },
         });
 
-        return records.map(AdminPaymentMapper.toItemDto);
+        return records.map(AdminPaymentMapper.toEntity);
     };
 
-    findAdminPaymentDetailsById = async (paymentId: string): Promise<AdminPaymentDetailsResponseDto | null> => {
+    findAdminPaymentDetailsById = async (paymentId: string): Promise<AdminPaymentDetailsEntity | null> => {
         const record = await prisma.payments.findUnique({
             where: { id: paymentId },
             select: adminPaymentDetailsSelect,
@@ -115,10 +115,10 @@ export class PrismaAdminPaymentRepository implements IAdminPaymentRepository {
             return null;
         }
 
-        return AdminPaymentDetailsMapper.toDto(record);
+        return AdminPaymentDetailsMapper.toEntity(record);
     };
 
-    recordPayout = async (data: RecordPayoutRepositoryDto): Promise<void> => {
+    recordPayout = async (data: RecordPayoutData): Promise<void> => {
         await prisma.enterprise_payouts.update({
             where: { payment_id: data.paymentId },
             data: {

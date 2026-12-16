@@ -1,13 +1,17 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client";
 import { bank_account_type } from "../../../../../generated/prisma/client";
-import { ActiveBankRecordDto, BankRecordRequestDto, SaveEnterpriseBankRecordRequestDto,} from "../../application/dto/enterprise-bank-details.dto";
-import { EnterpriseUserDto } from "../../application/dto/enterprise-profile.dto";
+import type {
+    ActiveBankRecordEntity,
+    BankRecordRequestEntity,
+    SaveEnterpriseBankRecordRequestData,
+} from "../../domain/entities/enterprise-bank-record.entity";
+import type { EnterpriseUserEntity } from "../../domain/entities/enterprise-profile.entity";
 import { IEnterprisBankRecordRepository } from "../../domain/repositories/enterprise-bank-record.repository";
 import { EnterpriseBankMapper } from "../mapper/enterprise-bank-record.mapper";
 
 export class PrismaEnterpriseBankRecordRepository implements IEnterprisBankRecordRepository {
 
-    findById = async (userId: string): Promise<EnterpriseUserDto | null> => {
+    findById = async (userId: string): Promise<EnterpriseUserEntity | null> => {
         const user = await prisma.users.findUnique({
             where : {id : userId},
             select : {id : true, enterprise_id : true}
@@ -21,7 +25,7 @@ export class PrismaEnterpriseBankRecordRepository implements IEnterprisBankRecor
         }
     }
 
-    getBankRecord = async (enterpriseId: string): Promise<{ activeBankRecord: ActiveBankRecordDto | null; pendingRequest: BankRecordRequestDto | null; }> => {
+    getBankRecord = async (enterpriseId: string): Promise<{ activeBankRecord: ActiveBankRecordEntity | null; pendingRequest: BankRecordRequestEntity | null; }> => {
         const [activeBankRecord, pendingBankRecord] = await Promise.all([
             prisma.enterprise_bank_accounts.findFirst({
                 where: { enterprise_id: enterpriseId, is_primary: true },
@@ -33,12 +37,12 @@ export class PrismaEnterpriseBankRecordRepository implements IEnterprisBankRecor
         ])
 
         return {
-            activeBankRecord : activeBankRecord ? EnterpriseBankMapper.toActiveBankRecordDto(activeBankRecord) : null,
-            pendingRequest : pendingBankRecord && pendingBankRecord.status !== "VERIFIED" ? EnterpriseBankMapper.toRequestDto(pendingBankRecord) : null
+            activeBankRecord : activeBankRecord ? EnterpriseBankMapper.toActiveBankRecordEntity(activeBankRecord) : null,
+            pendingRequest : pendingBankRecord && pendingBankRecord.status !== "VERIFIED" ? EnterpriseBankMapper.toRequestEntity(pendingBankRecord) : null
         }
     }
 
-    createBankRecordRequest = async (enterpriseId: string, data: SaveEnterpriseBankRecordRequestDto): Promise<BankRecordRequestDto> => {
+    createBankRecordRequest = async (enterpriseId: string, data: SaveEnterpriseBankRecordRequestData): Promise<BankRecordRequestEntity> => {
         return await prisma.$transaction(async (tx) => {
             const bankRecord = await tx.enterprise_bank_accounts_requests.create({
                 data: {
@@ -57,7 +61,7 @@ export class PrismaEnterpriseBankRecordRepository implements IEnterprisBankRecor
                 data: { bank_status: "PENDING" },
             });
 
-            return EnterpriseBankMapper.toRequestDto(bankRecord);
+            return EnterpriseBankMapper.toRequestEntity(bankRecord);
         });
     };
 }

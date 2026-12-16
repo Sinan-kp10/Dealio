@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { Building2, User, Mail, Phone, Lock, ShieldCheck, Eye, EyeOff, ArrowRight } from "lucide-react";
 
 import { enterpriseSignupSchema } from "../schemas/enterpriseSignup.schema";
@@ -35,7 +36,7 @@ export function EnterpriseSignupPage() {
             });
 
             toast.success("OTP sent successfully!");
-            navigate("/verify-email", {
+            navigate(APP_ROUTES.AUTH.VERIFY_EMAIL, {
                 state: {
                     email: data.email.trim().toLowerCase(),
                     role: "ENTERPRISE_MANAGER",
@@ -66,7 +67,7 @@ export function EnterpriseSignupPage() {
 
                 <div className="relative z-10">
                     <Link
-                        to="/"
+                        to={APP_ROUTES.PUBLIC.HOME}
                         className="inline-flex items-center gap-2 transition-transform duration-200 hover:scale-[1.02]"
                         aria-label="Dealio home"
                     >
@@ -106,7 +107,7 @@ export function EnterpriseSignupPage() {
                     <header className="mb-7">
                         <div className="flex lg:hidden justify-center mb-5">
                             <Link
-                                to="/"
+                                to={APP_ROUTES.PUBLIC.HOME}
                                 className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
                                 aria-label="Dealio home"
                             >
@@ -359,7 +360,7 @@ export function EnterpriseSignupPage() {
                     <p className="text-center text-sm text-slate-500 mt-5 sm:mt-6 mb-0">
                         Already have an account?
                         <Link
-                            to="/login"
+                            to={APP_ROUTES.AUTH.LOGIN}
                             className="text-[#0e2238] font-semibold ml-1.5 transition-opacity duration-150 hover:opacity-80 hover:underline"
                         >
                             Log in

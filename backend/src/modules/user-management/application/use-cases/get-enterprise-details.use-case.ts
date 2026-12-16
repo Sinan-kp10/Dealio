@@ -2,6 +2,7 @@ import { IUseCase } from "../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../shared/errors/app-error";
 import { IStorageService } from "../../../../shared/interfaces/IStorageService";
 import { IUserManagementRepository } from "../../domain/repositories/user-management.repository";
+import { UserManagementDtoMapper } from "../mappers/user-management-dto.mapper";
 import { EnterpriseDetailsResponseDto } from "../dto/enterprise-details.dto";
 
 export class GetEnterpriseDetailsUseCase implements IUseCase<string, EnterpriseDetailsResponseDto> {
@@ -25,6 +26,6 @@ export class GetEnterpriseDetailsUseCase implements IUseCase<string, EnterpriseD
             enterprise.kyc.documentUrl = await this.storageService.getFileUrl(enterprise.kyc.documentUrl);
         }
 
-        return enterprise;
+        return UserManagementDtoMapper.toEnterpriseDetailsDto(enterprise);
     };
 }

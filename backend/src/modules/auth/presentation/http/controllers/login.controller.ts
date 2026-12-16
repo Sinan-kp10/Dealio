@@ -3,7 +3,7 @@ import type { IUseCase } from "../../../../../shared/application/base.usecase";
 import type { LoginDto, LoginResponseDto } from "../../../application/dto/login.dto"; 
 import { sendResponse } from "../../../../../shared/presentation/api-response";
 import type { IRefreshTokenService } from "../../../../../shared/interfaces/IRefreshTokenService.js";
-import { env } from "../../../../../config/env.js";
+import { clearAuthCookies, setAuthCookies } from "../utils/auth-cookies";
 
 export class LoginController {
 
@@ -18,21 +18,7 @@ export class LoginController {
 
             const result = await this.loginUseCase.execute(data);
 
-            res.cookie("accessToken", result.accessToken, {
-                httpOnly: true,
-                secure: env.nodeEnv === "production",
-                sameSite: "lax",
-                path: "/",
-                maxAge: env.auth.accessTokenMaxAgeMs,
-            });
-
-            res.cookie("refreshToken", result.refreshToken, {
-                httpOnly: true,
-                secure: env.nodeEnv === "production",
-                sameSite: "lax",
-                path: "/",
-                maxAge: env.auth.refreshTokenMaxAgeMs,
-            });
+            setAuthCookies(res, result.accessToken, result.refreshToken);
 
             sendResponse(res, "Login successful", {
                 user: result.user,
@@ -50,19 +36,7 @@ export class LoginController {
                 await this.refreshTokenService.remove(userId);
             }
 
-            res.clearCookie("accessToken", {
-                httpOnly: true,
-                secure: env.nodeEnv === "production",
-                sameSite: "lax",
-                path: "/",
-            });
-
-            res.clearCookie("refreshToken", {
-                httpOnly: true,
-                secure: env.nodeEnv === "production",
-                sameSite: "lax",
-                path: "/",
-            });
+            clearAuthCookies(res);
 
             sendResponse(res, "Logged out successfully.");
         } catch (error) {

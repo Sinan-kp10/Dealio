@@ -1,15 +1,15 @@
-import {
-    AdminPaymentExportQueryDto,
-    AdminPaymentListItemDto,
-    AdminPaymentListQueryDto,
-    AdminPaymentListResponseDto,
-} from "../../application/dto/admin-payment.dto";
-import { AdminPaymentDetailsResponseDto } from "../../application/dto/admin-payment-details.dto";
-import { RecordPayoutRepositoryDto } from "../../application/dto/record-payout.dto";
+import type {
+  AdminPaymentDetailsEntity,
+  AdminPaymentExportQueryData,
+  AdminPaymentListEntity,
+  AdminPaymentListItemEntity,
+  AdminPaymentListQueryData,
+  RecordPayoutData,
+} from "../entities/admin-payment.entity";
 
 export interface IAdminPaymentRepository {
-    findAdminPayments(query: AdminPaymentListQueryDto): Promise<AdminPaymentListResponseDto>;
-    findAdminPaymentsForExport(query: AdminPaymentExportQueryDto): Promise<AdminPaymentListItemDto[]>;
-    findAdminPaymentDetailsById(paymentId: string): Promise<AdminPaymentDetailsResponseDto | null>;
-    recordPayout(data: RecordPayoutRepositoryDto): Promise<void>;
+  findAdminPayments(query: AdminPaymentListQueryData): Promise<AdminPaymentListEntity>;
+  findAdminPaymentsForExport(query: AdminPaymentExportQueryData): Promise<AdminPaymentListItemEntity[]>;
+  findAdminPaymentDetailsById(paymentId: string): Promise<AdminPaymentDetailsEntity | null>;
+  recordPayout(data: RecordPayoutData): Promise<void>;
 }

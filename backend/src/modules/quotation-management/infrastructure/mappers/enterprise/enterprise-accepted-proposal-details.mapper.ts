@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { EnterpriseAcceptedProposalDetailsDto } from "../../../application/dto/enterprise/enterprise-accepted-proposal-details.dto";
-import { EnterpriseAcceptedProposalStatus } from "../../../application/dto/enterprise/enterprise-accepted-proposal-list.dto";
+import type { EnterpriseAcceptedProposalDetailsEntity } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
+import { EnterpriseAcceptedProposalStatus } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
 
 export const enterpriseAcceptedProposalDetailsSelect = {
   id: true,
@@ -43,7 +43,7 @@ export const enterpriseAcceptedProposalDetailsSelect = {
 export type EnterpriseAcceptedProposalDetailsRecord = Prisma.proposalsGetPayload<{select: typeof enterpriseAcceptedProposalDetailsSelect;}>;
 
 export class EnterpriseAcceptedProposalDetailsMapper {
-  static toDetailsDto(data: EnterpriseAcceptedProposalDetailsRecord): EnterpriseAcceptedProposalDetailsDto {
+  static toDetailsEntity(data: EnterpriseAcceptedProposalDetailsRecord): EnterpriseAcceptedProposalDetailsEntity {
     const totalAmount = Number(data.total_amount);
     const payment = data.payments[0];
     const customerPaidAmount = payment ? Number(payment.amount) : 0;

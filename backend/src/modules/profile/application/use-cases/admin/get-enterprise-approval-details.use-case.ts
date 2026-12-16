@@ -3,6 +3,7 @@ import { BadRequestError, NotFoundError } from "../../../../../shared/errors/app
 import { IStorageService } from "../../../../../shared/interfaces/IStorageService.js";
 import { IProfileVerficationRepository } from "../../../domain/repositories/profile-verification.repository.js";
 import { EnterpriseApprovalDetailsDto } from "../../dto/profile-verification.dto.js";
+import { ProfileDtoMapper } from "../../mappers/profile-dto.mapper.js";
 
 export class GetEnterpriseApprovalDetailsUseCase implements IUseCase<string, EnterpriseApprovalDetailsDto> {
     constructor(
@@ -29,7 +30,7 @@ export class GetEnterpriseApprovalDetailsUseCase implements IUseCase<string, Ent
             }
         }
 
-        return details;
+        return ProfileDtoMapper.toEnterpriseApprovalDetailsDto(details);
     };
 }
 

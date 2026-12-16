@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { PaymentReceiptDataDto } from "../../application/dto/payment-receipt.dto";
+import type { PaymentReceiptEntity } from "../../domain/entities/payment.entity";
 
 export const paymentReceiptSelect = {
     id: true,
@@ -47,7 +47,7 @@ export type PaymentReceiptRecord = Prisma.paymentsGetPayload<{
 }>;
 
 export class PaymentReceiptMapper {
-    static toDto(record: PaymentReceiptRecord): PaymentReceiptDataDto {
+    static toEntity(record: PaymentReceiptRecord): PaymentReceiptEntity {
         return {
             paymentId: record.id,
             customerId: record.customer_id,

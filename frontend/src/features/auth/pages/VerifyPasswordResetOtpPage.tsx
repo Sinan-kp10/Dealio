@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom"
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { isPassswordResetOtpState } from "../utils/registration-verification-state";
 import { useEffect } from "react";
 import { resendEmailOtp, verifyPasswordResetOtp } from "../services/auth.service";
@@ -17,7 +18,7 @@ function VerifyPasswordResetOtpPage(){
 
     useEffect(() => {
         if (!isValidState) {
-            navigate("/login", { replace: true });
+            navigate(APP_ROUTES.AUTH.LOGIN, { replace: true });
         }
     }, [isValidState, navigate]);
 
@@ -31,7 +32,7 @@ function VerifyPasswordResetOtpPage(){
         const response = await verifyPasswordResetOtp({ email , otp})
         toast.success(response.message)
 
-        navigate("/reset-password", {
+        navigate(APP_ROUTES.AUTH.RESET_PASSWORD, {
             replace: true,
             state: {
                 resetToken: response.data.resetToken,

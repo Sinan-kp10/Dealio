@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import {SquarePen,Mail,BadgeCheck,Phone,ChevronDown,Check,X,Loader2,Building2,User,Info,AlertTriangle,} from "lucide-react";
 import type {EnterpriseProfile,UpdateEnterpriseDetails} from "../../types/enterprise-profile.types";
 import { updateEnterpriseDetails } from "../../services/enterprise-profile.service";
@@ -281,7 +282,7 @@ export default function EnterpriseInformation({profile,onProfileUpdated,}: Enter
                     </span>
                     <button
                       type="button"
-                      onClick={() => navigate("/enterprise/settings")}
+                      onClick={() => navigate(APP_ROUTES.ENTERPRISE.SETTINGS)}
                       className="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 bg-white border border-slate-200/90 rounded-lg shadow-2xs cursor-pointer"
                     >
                       Verify
@@ -291,7 +292,7 @@ export default function EnterpriseInformation({profile,onProfileUpdated,}: Enter
               ) : (
                 <button
                   type="button"
-                  onClick={() => navigate("/enterprise/settings")}
+                  onClick={() => navigate(APP_ROUTES.ENTERPRISE.SETTINGS)}
                   className="inline-flex items-center px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 bg-white border border-slate-200/90 rounded-lg shadow-2xs cursor-pointer"
                 >
                   Add Phone

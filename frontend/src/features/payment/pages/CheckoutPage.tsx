@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, IndianRupee, Lock, ShieldCheck } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { CheckoutSkeleton } from "../components/CheckoutSkeleton";
 import { handleApiError } from "../../../utils/errorHandler";
 import {createPayment,failPayment,getCheckoutSummary,verifyPayment} from "../services/payment.service";
@@ -28,7 +29,7 @@ export default function CheckoutPage() {
 
     useEffect(() => {
         if (!quotationId) {
-            navigate("/customer/quotations", { replace: true });
+            navigate(APP_ROUTES.CUSTOMER.QUOTATIONS, { replace: true });
             return;
         }
 
@@ -45,7 +46,7 @@ export default function CheckoutPage() {
             } catch (error) {
                 if (isMounted) {
                     handleApiError(error, "Failed to load checkout details");
-                    navigate(`/customer/quotations/${quotationId}`, { replace: true });
+                    navigate(APP_ROUTES.CUSTOMER.QUOTATION_DETAILS_PATH(quotationId), { replace: true });
                 }
             } finally {
                 if (isMounted) {
@@ -116,7 +117,7 @@ export default function CheckoutPage() {
                             razorpayPaymentId: response.razorpay_payment_id,
                             razorpaySignature: response.razorpay_signature,
                         });
-                        navigate("/customer/payment/success", {
+                        navigate(APP_ROUTES.CUSTOMER.PAYMENT_SUCCESS, {
                             replace: true,
                             state: verified,
                         });
@@ -133,7 +134,7 @@ export default function CheckoutPage() {
                             paymentAttemptFinished = true;
                             try {
                                 const failed = await failPayment(failedPaymentPayload);
-                                navigate("/customer/payment/failed", {
+                                navigate(APP_ROUTES.CUSTOMER.PAYMENT_FAILED, {
                                     replace: true,
                                     state: failed,
                                 });
@@ -177,7 +178,7 @@ export default function CheckoutPage() {
         <div className="w-full space-y-6 pb-12">
             <button
                 type="button"
-                onClick={() => navigate(`/customer/quotations/${checkout.quotationId}`)}
+                onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATION_DETAILS_PATH(checkout.quotationId))}
                 className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#244673] transition-colors cursor-pointer"
             >
                 <ArrowLeft size={16} />

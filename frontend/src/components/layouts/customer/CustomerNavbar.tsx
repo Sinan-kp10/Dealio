@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import {Bell,LogOut,UserRound,Settings,Plus,MessageCircleMore,Menu,X,Home,FileText,ReceiptText,} from "lucide-react";
 import useAuthStore from "../../../stores/auth.store";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
@@ -30,7 +31,7 @@ export function CustomerNavbar() {
             <div className="w-full px-4 sm:px-6 lg:px-8 h-16 md:h-[68px] flex items-center justify-between">
                 {/* Logo */}
                 <div className="flex items-center shrink-0">
-                    <Link to="/customer" className="flex items-center gap-2 transition-transform duration-200 hover:scale-[1.01]" aria-label="Dealio home">
+                    <Link to={APP_ROUTES.CUSTOMER.HOME} className="flex items-center gap-2 transition-transform duration-200 hover:scale-[1.01]" aria-label="Dealio home">
                         <img src="/dealio-logo.png" alt="Dealio" className="h-7 sm:h-8 w-auto object-contain"/>
                     </Link>
                 </div>
@@ -39,7 +40,7 @@ export function CustomerNavbar() {
                 <div className="hidden md:flex items-center gap-3 lg:gap-5">
                     <nav className="flex items-center gap-1.5 lg:gap-2.5" aria-label="Customer quick navigation">
                         <NavLink
-                            to="/customer"
+                            to={APP_ROUTES.CUSTOMER.HOME}
                             end
                             className={({ isActive }) =>
                                 `flex items-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 cursor-pointer ${
@@ -52,7 +53,7 @@ export function CustomerNavbar() {
                             Home
                         </NavLink>
                         <NavLink
-                            to="/customer/quotations"
+                            to={APP_ROUTES.CUSTOMER.QUOTATIONS}
                             end
                             className={({ isActive }) =>
                                 `flex items-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 cursor-pointer ${
@@ -68,7 +69,7 @@ export function CustomerNavbar() {
 
                     <button
                         type="button"
-                        onClick={() => navigate("/customer/quotations/create")}
+                        onClick={() => navigate(APP_ROUTES.CUSTOMER.QUOTATION_CREATE)}
                         className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 h-9 text-xs sm:text-[13px] font-semibold rounded-xl transition-all duration-150 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] active:scale-[0.98] ${
                             location.pathname === "/customer/quotations/create"
                                 ? "bg-[#2f5581] text-white border border-[#2f5581]"
@@ -81,7 +82,7 @@ export function CustomerNavbar() {
 
                     <button
                         type="button"
-                        onClick={() => navigate("/customer/chat")}
+                        onClick={() => navigate(APP_ROUTES.CUSTOMER.CHAT)}
                         className={`relative p-2.5 rounded-full transition-colors cursor-pointer ${
                             location.pathname.startsWith("/customer/chat")
                                 ? "bg-[#edf4fb] text-[#183252]"
@@ -181,7 +182,7 @@ export function CustomerNavbar() {
                                         type="button"
                                         onClick={() => {
                                             setIsProfileOpen(false);
-                                            navigate("/customer/profile");
+                                            navigate(APP_ROUTES.CUSTOMER.PROFILE);
                                         }}
                                         className="w-full flex items-center gap-3 px-5 py-3 text-[13.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
                                     >
@@ -193,7 +194,7 @@ export function CustomerNavbar() {
                                         type="button"
                                         onClick={() => {
                                             setIsProfileOpen(false);
-                                            navigate("/customer/payments");
+                                            navigate(APP_ROUTES.CUSTOMER.PAYMENTS);
                                         }}
                                         className="w-full flex items-center gap-3 px-5 py-3 text-[13.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
                                     >
@@ -205,7 +206,7 @@ export function CustomerNavbar() {
                                         type="button"
                                         onClick={() => {
                                             setIsProfileOpen(false);
-                                            navigate("/customer/settings");
+                                            navigate(APP_ROUTES.CUSTOMER.SETTINGS);
                                         }}
                                         className="w-full flex items-center gap-3 px-5 py-3 text-[13.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
                                     >
@@ -235,7 +236,7 @@ export function CustomerNavbar() {
                 <div className="flex md:hidden items-center gap-1.5">
                     <button
                         type="button"
-                        onClick={() => navigate("/customer/chat")}
+                        onClick={() => navigate(APP_ROUTES.CUSTOMER.CHAT)}
                         className={`relative p-2 rounded-full transition-colors cursor-pointer ${
                             location.pathname.startsWith("/customer/chat")
                                 ? "bg-[#edf4fb] text-[#183252]"
@@ -321,7 +322,7 @@ export function CustomerNavbar() {
                         type="button"
                         onClick={() => {
                             setIsMobileMenuOpen(false);
-                            navigate("/customer/quotations/create");
+                            navigate(APP_ROUTES.CUSTOMER.QUOTATION_CREATE);
                         }}
                         className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#2f5581] hover:bg-[#25456b] text-white text-sm font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer"
                     >
@@ -331,7 +332,7 @@ export function CustomerNavbar() {
 
                     <nav className="flex flex-col space-y-1 pt-1" aria-label="Customer Mobile Links">
                         <NavLink
-                            to="/customer"
+                            to={APP_ROUTES.CUSTOMER.HOME}
                             end
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
@@ -347,7 +348,7 @@ export function CustomerNavbar() {
                         </NavLink>
 
                         <NavLink
-                            to="/customer/quotations"
+                            to={APP_ROUTES.CUSTOMER.QUOTATIONS}
                             end
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
@@ -363,7 +364,7 @@ export function CustomerNavbar() {
                         </NavLink>
 
                         <NavLink
-                            to="/customer/chat"
+                            to={APP_ROUTES.CUSTOMER.CHAT}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -380,7 +381,7 @@ export function CustomerNavbar() {
                         <div className="pt-2 pb-1 border-t border-slate-100" />
 
                         <NavLink
-                            to="/customer/profile"
+                            to={APP_ROUTES.CUSTOMER.PROFILE}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -395,7 +396,7 @@ export function CustomerNavbar() {
                         </NavLink>
 
                         <NavLink
-                            to="/customer/payments"
+                            to={APP_ROUTES.CUSTOMER.PAYMENTS}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -410,7 +411,7 @@ export function CustomerNavbar() {
                         </NavLink>
 
                         <NavLink
-                            to="/customer/settings"
+                            to={APP_ROUTES.CUSTOMER.SETTINGS}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${

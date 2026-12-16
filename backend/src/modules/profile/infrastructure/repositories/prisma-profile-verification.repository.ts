@@ -1,8 +1,12 @@
 import { Prisma } from "../../../../../generated/prisma/client";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client.js";
 import { NotFoundError } from "../../../../shared/errors/app-error.js";
-import { EnterpriseUserDto } from "../../application/dto/enterprise-profile.dto.js";
-import {EnterpriseApprovalDetailsDto,PaginatedPendingEnterprisesDto,PendingEnterpriseFiltersDto,} from "../../application/dto/profile-verification.dto.js";
+import type { EnterpriseUserEntity } from "../../domain/entities/enterprise-profile.entity.js";
+import type {
+    EnterpriseApprovalDetailsEntity,
+    PaginatedPendingEnterprisesEntity,
+    PendingEnterpriseFiltersData,
+} from "../../domain/entities/profile-verification.entity.js";
 import { IProfileVerficationRepository } from "../../domain/repositories/profile-verification.repository.js";
 import {enterpriseApprovalDetailsSelect,pendingEnterpriseSelect,ProfileVerificationMapper,} from "../mapper/profile-verification.mapper.js";
 
@@ -16,7 +20,7 @@ export class PrismaProfileVerificationRepository implements IProfileVerficationR
         return manager?.id ?? null;
     }
 
-    findById = async (userId: string): Promise<EnterpriseUserDto | null> => {
+    findById = async (userId: string): Promise<EnterpriseUserEntity | null> => {
         const user = await prisma.users.findUnique({
             where: { id: userId },
             select: { id: true, enterprise_id: true },
@@ -30,7 +34,7 @@ export class PrismaProfileVerificationRepository implements IProfileVerficationR
         };
     };
 
-    pendingEnterprises = async (filters: PendingEnterpriseFiltersDto): Promise<PaginatedPendingEnterprisesDto> => {
+    pendingEnterprises = async (filters: PendingEnterpriseFiltersData): Promise<PaginatedPendingEnterprisesEntity> => {
         const DEFAULT_LIMIT = 10;
         const page = filters.page || 1;
         const limit = filters.limit || DEFAULT_LIMIT;
@@ -109,7 +113,7 @@ export class PrismaProfileVerificationRepository implements IProfileVerficationR
         ]);
 
         return {
-            items: enterprises.map(ProfileVerificationMapper.toDto),
+            items: enterprises.map(ProfileVerificationMapper.toEntity),
             page,
             limit,
             totalPages: Math.ceil(total / limit),
@@ -117,7 +121,7 @@ export class PrismaProfileVerificationRepository implements IProfileVerficationR
         };
     };
 
-    getEnterpriseApprovalDetails = async (enterpriseId: string): Promise<EnterpriseApprovalDetailsDto | null> => {
+    getEnterpriseApprovalDetails = async (enterpriseId: string): Promise<EnterpriseApprovalDetailsEntity | null> => {
         const enterprise = await prisma.enterprises.findUnique({
             where: { id: enterpriseId },
             select: enterpriseApprovalDetailsSelect,
@@ -125,7 +129,7 @@ export class PrismaProfileVerificationRepository implements IProfileVerficationR
 
         if (!enterprise) return null;
 
-        return ProfileVerificationMapper.toApprovalDetailsDto(enterprise);
+        return ProfileVerificationMapper.toApprovalDetailsEntity(enterprise);
     };
 
     VerfyEnterpriseKyc = async (enterpriseId: string): Promise<string | null> => {

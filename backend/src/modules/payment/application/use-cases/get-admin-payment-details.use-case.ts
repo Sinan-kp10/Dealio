@@ -3,6 +3,7 @@ import { NotFoundError } from "../../../../shared/errors/app-error";
 import { IStorageService } from "../../../../shared/interfaces/IStorageService";
 import { IAdminPaymentRepository } from "../../domain/repositories/admin-payment.repository";
 import { AdminPaymentDetailsResponseDto } from "../dto/admin-payment-details.dto";
+import { PaymentDtoMapper } from "../mappers/payment-dto.mapper";
 
 export class GetAdminPaymentDetailsUseCase implements IUseCase<string, AdminPaymentDetailsResponseDto> {
     constructor(
@@ -21,6 +22,6 @@ export class GetAdminPaymentDetailsUseCase implements IUseCase<string, AdminPaym
             payment.payout.receiptUrl = await this.storageService.getFileUrl(payment.payout.receiptUrl);
         }
 
-        return payment;
+        return PaymentDtoMapper.toAdminPaymentDetailsDto(payment);
     };
 }

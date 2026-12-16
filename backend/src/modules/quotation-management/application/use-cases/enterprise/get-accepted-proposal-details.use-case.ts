@@ -5,6 +5,7 @@ import {
   EnterpriseAcceptedProposalDetailsDto,
   GetEnterpriseAcceptedProposalDetailsDto,
 } from "../../dto/enterprise/enterprise-accepted-proposal-details.dto";
+import { QuotationDtoMapper } from "../../mappers/quotation-dto.mapper";
 
 export class GetAcceptedProposalDetailsUseCase implements IUseCase<GetEnterpriseAcceptedProposalDetailsDto, EnterpriseAcceptedProposalDetailsDto> {
   constructor(private readonly enterpriseAcceptedProposalRepository: IEnterpriseAcceptedProposalRepository) {}
@@ -20,6 +21,6 @@ export class GetAcceptedProposalDetailsUseCase implements IUseCase<GetEnterprise
       throw new NotFoundError("Accepted proposal not found");
     }
 
-    return details;
+    return QuotationDtoMapper.toAcceptedProposalDetailsDto(details);
   };
 }

@@ -1,9 +1,13 @@
 import { IBaseRepository } from "../../../../shared/domian/base.repository";
-import { ActiveKycDto, KycRequestDto, SaveEnterpriseKycRequestDto } from "../../application/dto/enterprise-kyc.dto";
-import { EnterpriseUserDto } from "../../application/dto/enterprise-profile.dto";
+import type {
+  ActiveKycEntity,
+  KycRequestEntity,
+  SaveEnterpriseKycRequestData,
+} from "../entities/enterprise-kyc.entity";
+import type { EnterpriseUserEntity } from "../entities/enterprise-profile.entity";
 
-export interface IEnterpriseKycRepository extends IBaseRepository<EnterpriseUserDto> {
-    findById(userId: string): Promise<EnterpriseUserDto | null>;
-    getKycDetails(enterpriseId: string): Promise<{ activeKyc: ActiveKycDto | null; pendingRequest: KycRequestDto | null }>;
-    createKycRequest(enterpriseId: string, data: SaveEnterpriseKycRequestDto): Promise<KycRequestDto>;
+export interface IEnterpriseKycRepository extends IBaseRepository<EnterpriseUserEntity> {
+  findById(userId: string): Promise<EnterpriseUserEntity | null>;
+  getKycDetails(enterpriseId: string): Promise<{ activeKyc: ActiveKycEntity | null; pendingRequest: KycRequestEntity | null }>;
+  createKycRequest(enterpriseId: string, data: SaveEnterpriseKycRequestData): Promise<KycRequestEntity>;
 }

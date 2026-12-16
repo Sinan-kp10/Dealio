@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Sparkles, Search, RotateCcw } from "lucide-react";
 import { CustomerReceivedProposalCard } from "./CustomerReceivedProposalCard";
 import { CustomerReceivedProposalSkeleton } from "./loading/CustomerReceivedProposalSkeleton";
@@ -83,7 +84,7 @@ export function CustomerReceivedProposalsSection({quotationId, quotationStatus, 
   };
   
   const handleChat = (proposal: CustomerReceivedProposal) => {
-    navigate(`/customer/chat?targetId=${proposal.enterprise.id}`);
+    navigate(`${APP_ROUTES.CUSTOMER.CHAT}?targetId=${proposal.enterprise.id}`);
   };
 
   return (

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { formatDate } from "../../../../utils/dateFormatter";
 import type { AdminPendingApproval } from "../../types/admin-dashboard.types";
 
@@ -19,7 +20,7 @@ export function AdminPendingApprovalsCard({pendingApprovals}: AdminPendingApprov
           </p>
         </div>
         <Link
-          to="/admin/enterprise-approvals"
+          to={APP_ROUTES.ADMIN.ENTERPRISE_APPROVALS}
           className="text-xs font-semibold text-[#244673] hover:underline"
         >
           View all

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { getEnterpriseApprovalDetails } from "../services/enterprise-approvals.service";
 import type { EnterpriseApprovalDetailsDto } from "../types/enterprise-approval-details.types";
@@ -53,7 +54,7 @@ export function EnterpriseApprovalDetailsPage() {
             <div>
                 <button
                     type="button"
-                    onClick={() => navigate("/admin/enterprise-approvals")}
+                    onClick={() => navigate(APP_ROUTES.ADMIN.ENTERPRISE_APPROVALS)}
                     className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#204066] transition-colors mb-3 cursor-pointer"
                 >
                     <ArrowLeft size={16} />

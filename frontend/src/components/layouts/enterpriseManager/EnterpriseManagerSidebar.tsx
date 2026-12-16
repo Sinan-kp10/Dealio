@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LayoutDashboard, FileText, SquareCheckBig, MessageCircleMore, CreditCard, LogOut, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
 import { useLogout } from "../../../hook/useLogout";
 
@@ -56,7 +57,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                         aria-label="Enterprise Manager navigation"
                     >
                         <NavLink
-                            to="/enterprise"
+                            to={APP_ROUTES.ENTERPRISE.DASHBOARD}
                             end
                             onClick={onClose}
                             className={({ isActive }) =>
@@ -83,7 +84,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                         </NavLink>
 
                         <NavLink
-                            to="/enterprise/quotations"
+                            to={APP_ROUTES.ENTERPRISE.QUOTATIONS}
                             onClick={onClose}
                             className={({ isActive }) =>
                                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -109,7 +110,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                         </NavLink>
 
                         <NavLink
-                            to="/enterprise/accepted-requests"
+                            to={APP_ROUTES.ENTERPRISE.ACCEPTED_REQUESTS}
                             onClick={onClose}
                             className={({ isActive }) =>
                                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -135,7 +136,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                         </NavLink>
 
                         <NavLink
-                            to="/enterprise/chat"
+                            to={APP_ROUTES.ENTERPRISE.CHAT}
                             onClick={onClose}
                             className={({ isActive }) =>
                                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -161,7 +162,7 @@ export function EnterpriseManagerSidebar({ isOpen, onClose }: EnterpriseManagerS
                         </NavLink>
 
                         <NavLink
-                            to="/enterprise/financial-overview"
+                            to={APP_ROUTES.ENTERPRISE.FINANCIAL_OVERVIEW}
                             onClick={onClose}
                             className={({ isActive }) =>
                                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${

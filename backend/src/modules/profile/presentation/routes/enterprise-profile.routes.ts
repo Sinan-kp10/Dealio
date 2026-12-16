@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { BACKEND_ROUTES } from "../../../../shared/constants/route.constants";
 import { authMiddleware } from "../../../../app/middlewares/auth.middleware";
 import { requireRole } from "../../../../app/middlewares/role.middleware";
 import validateImage from "../../../../app/middlewares/validate-image.middleware";
@@ -14,15 +15,15 @@ const router = Router();
 
 router.use(authMiddleware)
 router.use(requireRole("ENTERPRISE_MANAGER"))
-router.get("/profile", enterpriseProfileController.getProfile)
-router.patch("/profile", validateRequest(UpdateEnterpriseDetailsSchema), enterpriseProfileController.updateDetails)
+router.get(BACKEND_ROUTES.PROFILE.PROFILE, enterpriseProfileController.getProfile)
+router.patch(BACKEND_ROUTES.PROFILE.PROFILE, validateRequest(UpdateEnterpriseDetailsSchema), enterpriseProfileController.updateDetails)
 
-router.get("/kyc", enterpriseKycController.getKyc)
-router.post("/kyc", validateImage, validateRequest(CreateEnterpriseKycSchema), enterpriseKycController.addKyc)
-router.patch("/kyc", validateImage, validateRequest(UpdateEnterpriseKycSchema), enterpriseKycController.updateKyc)
+router.get(BACKEND_ROUTES.PROFILE.KYC, enterpriseKycController.getKyc)
+router.post(BACKEND_ROUTES.PROFILE.KYC, validateImage, validateRequest(CreateEnterpriseKycSchema), enterpriseKycController.addKyc)
+router.patch(BACKEND_ROUTES.PROFILE.KYC, validateImage, validateRequest(UpdateEnterpriseKycSchema), enterpriseKycController.updateKyc)
 
-router.get("/bank-record", enterpriseBankRecordController.getBankRecord)
-router.post("/bank-record", validateRequest(CreateEnterpriseBankRecordSchema), enterpriseBankRecordController.addBankRecord)
-router.patch("/bank-record", validateRequest(UpdateEnterpriseBankRecordSchema), enterpriseBankRecordController.updateBankRecord)
+router.get(BACKEND_ROUTES.PROFILE.BANK_RECORD, enterpriseBankRecordController.getBankRecord)
+router.post(BACKEND_ROUTES.PROFILE.BANK_RECORD, validateRequest(CreateEnterpriseBankRecordSchema), enterpriseBankRecordController.addBankRecord)
+router.patch(BACKEND_ROUTES.PROFILE.BANK_RECORD, validateRequest(UpdateEnterpriseBankRecordSchema), enterpriseBankRecordController.updateBankRecord)
 
 export default router

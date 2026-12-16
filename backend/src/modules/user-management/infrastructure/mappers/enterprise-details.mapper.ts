@@ -1,5 +1,8 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import {EnterpriseAccountStatus,EnterpriseDetailsResponseDto,} from "../../application/dto/enterprise-details.dto";
+import type {
+    EnterpriseAccountStatusType,
+    EnterpriseDetailsEntity,
+} from "../../domain/entities/user-management.entity";
 
 export const enterpriseDetailsSelect = {
     id: true,
@@ -60,7 +63,7 @@ export type EnterpriseDetailsRecord = Prisma.enterprisesGetPayload<{
 }>;
 
 export class EnterpriseDetailsMapper {
-    static toDto(record: EnterpriseDetailsRecord,stats: EnterpriseDetailsResponseDto["stats"]): EnterpriseDetailsResponseDto {
+    static toEntity(record: EnterpriseDetailsRecord,stats: EnterpriseDetailsEntity["stats"]): EnterpriseDetailsEntity {
         const manager = record.users[0];
         const bank = record.bank_accounts[0];
 
@@ -70,7 +73,7 @@ export class EnterpriseDetailsMapper {
             name: record.enterprise_name,
             email: manager.email,
             avatarUrl: manager.profile_picture_key,
-            status: manager.status as EnterpriseAccountStatus,
+            status: manager.status as EnterpriseAccountStatusType,
             suspensionReason: manager.suspension_reason,
             contactPerson: manager.name,
             phone: manager.phone ?? "",

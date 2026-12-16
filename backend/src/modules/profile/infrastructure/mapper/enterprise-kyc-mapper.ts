@@ -1,8 +1,8 @@
 import type { enterprise_kyc, enterprise_kyc_requests } from "../../../../../generated/prisma/client";
-import { ActiveKycDto, KycRequestDto } from "../../application/dto/enterprise-kyc.dto";
+import type { ActiveKycEntity, KycRequestEntity } from "../../domain/entities/enterprise-kyc.entity";
 
 export class EnterpriseKycMapper {
-    static toActiveKycDto(record: enterprise_kyc): ActiveKycDto {
+    static toActiveKycEntity(record: enterprise_kyc): ActiveKycEntity {
         return {
             id: record.id,
             businessType: record.business_type,
@@ -13,7 +13,7 @@ export class EnterpriseKycMapper {
         };
     }
 
-    static toRequestDto(record: enterprise_kyc_requests): KycRequestDto {
+    static toRequestEntity(record: enterprise_kyc_requests): KycRequestEntity {
         return {
             id: record.id,
             businessType: record.business_type,

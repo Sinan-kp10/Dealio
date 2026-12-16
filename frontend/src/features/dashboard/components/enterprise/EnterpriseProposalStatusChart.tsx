@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatCount } from "../../../../utils/numberFormatter";
 import type { EnterpriseProposalStatus } from "../../types/enterprise-dashboard.types";
@@ -37,7 +38,7 @@ export function EnterpriseProposalStatusChart({ proposalStatus}: EnterprisePropo
               Submit a proposal to see your status breakdown.
             </p>
             <Link
-              to="/enterprise/quotations"
+              to={APP_ROUTES.ENTERPRISE.QUOTATIONS}
               className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#244673] hover:bg-[#1c375b] text-white text-xs font-semibold transition-colors"
             >
               Browse Quotations

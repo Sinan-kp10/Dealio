@@ -1,6 +1,7 @@
 import { IUseCase } from "../../../../shared/application/base.usecase";
 import { NotFoundError } from "../../../../shared/errors/app-error";
 import { IEnterpriseDashboardRepository } from "../../domain/repositories/enterprise-dashboard.repository";
+import { DashboardDtoMapper } from "../mappers/dashboard-dto.mapper";
 import { EnterpriseDashboardQueryDto, EnterpriseDashboardResponseDto, EnterpriseMonthlyRevenueDto } from "../dto/enterprise-dashboard.dto";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -72,22 +73,17 @@ export class GetEnterpriseDashboardUseCase implements IUseCase<EnterpriseDashboa
             }
         }
 
-        return {
-            summary: {
-                totalRevenue,
-                completedProposals,
-                proposalsSubmitted,
-                pendingPayouts,
-            },
+        return DashboardDtoMapper.toEnterpriseDashboardDto({
+            totalRevenue,
+            completedProposals,
+            proposalsSubmitted,
+            pendingPayouts,
             monthlyRevenue,
-            proposalStatus: {
-                completed: completedProposals,
-                accepted: acceptedProposals,
-                pending: pendingProposals,
-                rejected: rejectedProposals,
-            },
-            openQuotations: data.openQuotations,
+            acceptedProposals,
+            pendingProposals,
+            rejectedProposals,
             availableYears,
-        };
+            data,
+        });
     };
 }

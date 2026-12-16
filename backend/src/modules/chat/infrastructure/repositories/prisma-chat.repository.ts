@@ -1,7 +1,14 @@
 import { Prisma } from "../../../../../generated/prisma/client.js";
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client.js";
-import type {ChatAccessDto,ChatFiltersDto,ChatListItemDto,PaginatedChatsDto} from "../../application/dto/chat.dto.js";
-import type {MessageDto, PaginatedMessagesDto, SendMessageDataDto} from "../../application/dto/message.dto.js";
+import type {
+  ChatAccessEntity,
+  ChatFiltersData,
+  ChatListItemEntity,
+  MessageEntity,
+  PaginatedChatsEntity,
+  PaginatedMessagesEntity,
+  SendMessageData,
+} from "../../domain/entities/chat.entity.js";
 import type { IChatRepository } from "../../domain/repositories/chat.repository.js";
 import { ChatMapper, chatListSelect } from "../mappers/chat.mapper.js";
 import { MessageMapper, messageSelect } from "../mappers/message.mapper.js";
@@ -10,7 +17,7 @@ const DEFAULT_CHAT_LIMIT = 20;
 const DEFAULT_MESSAGE_LIMIT = 30;
 
 export class PrismaChatRepository implements IChatRepository {
-  findById = async (chatId: string): Promise<ChatAccessDto | null> => {
+  findById = async (chatId: string): Promise<ChatAccessEntity | null> => {
     const chat = await prisma.chats.findUnique({
       where: { id: chatId },
       select: {
@@ -48,7 +55,7 @@ export class PrismaChatRepository implements IChatRepository {
     return user?.id ?? null;
   };
 
-  getChats = async (filters: ChatFiltersDto): Promise<PaginatedChatsDto> => {
+  getChats = async (filters: ChatFiltersData): Promise<PaginatedChatsEntity> => {
     const { role, userId, filter, search, cursor } = filters;
     const limit = DEFAULT_CHAT_LIMIT;
     const isCustomer = role === "CUSTOMER";
@@ -90,7 +97,7 @@ export class PrismaChatRepository implements IChatRepository {
     const sliced = rows.slice(0, limit);
 
     return {
-      items: sliced.map((row) => ChatMapper.toListItemDto(row, role)),
+      items: sliced.map((row) => ChatMapper.toListItemEntity(row, role)),
       nextCursor: hasMore ? sliced[sliced.length - 1].id : null,
       hasMore,
       totalUnreadChats,
@@ -118,7 +125,7 @@ export class PrismaChatRepository implements IChatRepository {
     return Boolean(requestMatch || proposalMatch);
   };
 
-  findChatByParticipants = async (customerId: string,enterpriseId: string,role: string): Promise<ChatListItemDto | null> => {
+  findChatByParticipants = async (customerId: string,enterpriseId: string,role: string): Promise<ChatListItemEntity | null> => {
     const existing = await prisma.chats.findUnique({
       where: {
         customer_id_enterprise_id: {
@@ -129,10 +136,10 @@ export class PrismaChatRepository implements IChatRepository {
       select: chatListSelect,
     });
 
-    return existing ? ChatMapper.toListItemDto(existing, role) : null;
+    return existing ? ChatMapper.toListItemEntity(existing, role) : null;
   };
 
-  createChat = async (customerId: string, enterpriseId: string, role: string): Promise<ChatListItemDto> => {
+  createChat = async (customerId: string, enterpriseId: string, role: string): Promise<ChatListItemEntity> => {
     const created = await prisma.chats.upsert({
       where: {
         customer_id_enterprise_id: {
@@ -148,10 +155,10 @@ export class PrismaChatRepository implements IChatRepository {
       select: chatListSelect,
     });
 
-    return ChatMapper.toListItemDto(created, role);
+    return ChatMapper.toListItemEntity(created, role);
   };
 
-  getMessages = async (chatId: string,cursor?: string): Promise<PaginatedMessagesDto> => {
+  getMessages = async (chatId: string,cursor?: string): Promise<PaginatedMessagesEntity> => {
     const limit = DEFAULT_MESSAGE_LIMIT;
 
     const rows = await prisma.messages.findMany({
@@ -170,13 +177,13 @@ export class PrismaChatRepository implements IChatRepository {
     const nextCursor = hasMore ? sliced[sliced.length - 1].id : null;
 
     return {
-      items: sliced.map(MessageMapper.toDto),
+      items: sliced.map(MessageMapper.toEntity),
       nextCursor,
       hasMore,
     };
   };
 
-  sendMessage = async (data: SendMessageDataDto): Promise<MessageDto> => {
+  sendMessage = async (data: SendMessageData): Promise<MessageEntity> => {
     const message = await prisma.$transaction(async (tx) => {
       const created = await tx.messages.create({
         data: {
@@ -204,7 +211,7 @@ export class PrismaChatRepository implements IChatRepository {
       return created;
     });
 
-    return MessageMapper.toDto(message);
+    return MessageMapper.toEntity(message);
   };
 
   markChatAsRead = async (chatId: string,readerRole: "CUSTOMER" | "ENTERPRISE"): Promise<void> => {

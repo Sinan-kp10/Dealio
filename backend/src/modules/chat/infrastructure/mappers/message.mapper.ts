@@ -1,9 +1,9 @@
 import { Prisma } from "../../../../../generated/prisma/client.js";
 import type {
-  MessageDto,
+  MessageEntity,
   MessageSenderRole,
   MessageType,
-} from "../../application/dto/message.dto.js";
+} from "../../domain/entities/chat.entity.js";
 
 export const messageSelect = {
   id: true,
@@ -21,7 +21,7 @@ export const messageSelect = {
 export type MessageRecord = Prisma.messagesGetPayload<{select: typeof messageSelect}>;
 
 export class MessageMapper {
-  static toDto(record: MessageRecord): MessageDto {
+  static toEntity(record: MessageRecord): MessageEntity {
     return {
       id: record.id,
       chatId: record.chat_id,

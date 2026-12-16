@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LayoutDashboard, FileCheck, BriefcaseBusiness, Users, Menu, DollarSign, LogOut, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import ConfirmationModal from "../../common/confirmationModel/ConfirmationModal";
 import { useLogout } from "../../../hook/useLogout";
 
@@ -55,7 +56,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                 <nav className="flex flex-col gap-1.5" aria-label="Admin navigation">
     
                     <NavLink
-                        to="/admin"
+                        to={APP_ROUTES.ADMIN.DASHBOARD}
                         end
                         onClick={onClose}
                         className={({ isActive }) =>
@@ -82,7 +83,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                     </NavLink>
 
                     <NavLink
-                        to="/admin/enterprise-approvals"
+                        to={APP_ROUTES.ADMIN.ENTERPRISE_APPROVALS}
                         onClick={onClose}
                         className={({ isActive }) =>
                             `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -108,7 +109,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                     </NavLink>
 
                     <NavLink
-                        to="/admin/enterprises"
+                        to={APP_ROUTES.ADMIN.ENTERPRISES}
                         onClick={onClose}
                         className={({ isActive }) =>
                             `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -134,7 +135,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                     </NavLink>
 
                     <NavLink
-                        to="/admin/customers"
+                        to={APP_ROUTES.ADMIN.CUSTOMERS}
                         onClick={onClose}
                         className={({ isActive }) =>
                             `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -160,7 +161,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                     </NavLink>
 
                     <NavLink
-                        to="/admin/categories"
+                        to={APP_ROUTES.ADMIN.CATEGORIES}
                         onClick={onClose}
                         className={({ isActive }) =>
                             `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -186,7 +187,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                     </NavLink>
 
                     <NavLink
-                        to="/admin/payments"
+                        to={APP_ROUTES.ADMIN.PAYMENTS}
                         onClick={onClose}
                         className={({ isActive }) =>
                             `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${

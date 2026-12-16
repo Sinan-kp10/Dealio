@@ -1,3 +1,4 @@
+import { AiAssistantSection } from "../../components/common/AiAssistantSection";
 import { CallToActionSection } from "../../components/common/CallToActionSection";
 import { CustomerSection } from "../../components/common/CustomerSection";
 import { EnterpriseSection } from "../../components/common/EnterpriseSection";
@@ -10,6 +11,7 @@ export function HomePage() {
     <div className="min-h-screen w-full bg-white flex flex-col">
       <HeroSection />
       <HowItWorksSection />
+      <AiAssistantSection />
       <CustomerSection />
       <EnterpriseSection />
       <CallToActionSection />

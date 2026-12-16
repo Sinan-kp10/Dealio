@@ -1,36 +1,41 @@
 import { prisma } from "../../../../infrastructure/database/prisma/prisma-client.js";
-import { CreateNotificationDto, NotificationFiltersDto, NotificationDto, PaginatedNotificationsDto } from "../../application/dto/notification.dto.js";
+import type {
+    CreateNotificationData,
+    NotificationEntity,
+    NotificationFiltersData,
+    PaginatedNotificationsEntity,
+} from "../../domain/entities/notification.entity.js";
 import { INotificationRepository } from "../../domain/repositories/notification.repository.js";
 import { notificationSelect, NotificationMapper } from "../mappers/notification.mapper.js";
 
 export class PrismaNotificationRepository implements INotificationRepository {
 
-    findById = async (id: string): Promise<NotificationDto | null> => {
+    findById = async (id: string): Promise<NotificationEntity | null> => {
 
         const notification = await prisma.notifications.findUnique({
             where: { id },
             select: notificationSelect,
         });
 
-        return notification ? NotificationMapper.toDto(notification) : null;
+        return notification ? NotificationMapper.toEntity(notification) : null;
     };
 
-    createNotification = async (data: CreateNotificationDto): Promise<NotificationDto> => {
+    createNotification = async (data: CreateNotificationData): Promise<NotificationEntity> => {
 
         const notification = await prisma.notifications.create({
             data: {
                 user_id: data.userId,
-                type: data.type,
+                type: data.type as never,
                 title: data.title,
                 message: data.message,
             },
             select: notificationSelect,
         });
 
-        return NotificationMapper.toDto(notification);
+        return NotificationMapper.toEntity(notification);
     };
 
-    getNotifications = async (filters: NotificationFiltersDto): Promise<PaginatedNotificationsDto> => {
+    getNotifications = async (filters: NotificationFiltersData): Promise<PaginatedNotificationsEntity> => {
 
         const { userId, isRead, cursor, limit } = filters;
 
@@ -57,7 +62,7 @@ export class PrismaNotificationRepository implements INotificationRepository {
         const items = notifications.slice(0, limit);
 
         return {
-            items: items.map(NotificationMapper.toDto),
+            items: items.map(NotificationMapper.toEntity),
             nextCursor: hasMore ? items[items.length - 1].id : null,
             hasMore,
         };

@@ -1,6 +1,7 @@
 import { IUseCase } from "../../../../../shared/application/base.usecase";
 import { IQuotationRequestRepository } from "../../../domain/repositories/customer/quotation.request.repository";
 import { GetQuotationRequestsDto, PaginatedQuotationDto } from "../../dto/customer/quotation-request-list.dto";
+import { QuotationDtoMapper } from "../../mappers/quotation-dto.mapper";
 
 export class GetQuotationRequestsUseCase implements IUseCase<GetQuotationRequestsDto, PaginatedQuotationDto> {
     constructor(
@@ -8,6 +9,7 @@ export class GetQuotationRequestsUseCase implements IUseCase<GetQuotationRequest
     ) {}
 
     execute = async (input: GetQuotationRequestsDto): Promise<PaginatedQuotationDto> => {
-        return await this.quotationRequestRepository.findQuotationRequests(input.userId, input.filter);
+        const result = await this.quotationRequestRepository.findQuotationRequests(input.userId, input.filter);
+        return QuotationDtoMapper.toPaginatedQuotationDto(result);
     };
 }

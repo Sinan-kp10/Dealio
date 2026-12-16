@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../../constants/routes.constants";
 import { MessageCircleMore, Check, Clock, Loader2, User, CheckCircle2, ArrowUpRight } from "lucide-react";
 import { toast } from "react-toastify";
 import { handleApiError } from "../../../../utils/errorHandler";
@@ -73,7 +74,7 @@ export function EnterpriseAcceptedProposalOverviewCard({
   ];
 
   const handleChat = () => {
-    navigate(`/enterprise/chat?targetId=${proposal.customerId}`);
+    navigate(`${APP_ROUTES.ENTERPRISE.CHAT}?targetId=${proposal.customerId}`);
   };
 
   const handleRequestCompletion = async () => {

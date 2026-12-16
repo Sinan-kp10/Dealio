@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes.constants";
 import { ArrowLeft } from "lucide-react";
 
 export default function NotFoundPage() {
@@ -8,7 +9,7 @@ export default function NotFoundPage() {
         if (window.history.length > 1) {
             navigate(-1);
         } else {
-            navigate("/");
+            navigate(APP_ROUTES.PUBLIC.HOME);
         }
     };
 
@@ -44,10 +45,10 @@ export default function NotFoundPage() {
                     &copy; 2026 Dealio. All rights reserved.
                 </p>
                 <div className="flex items-center gap-6 sm:gap-8">
-                    <Link to="/privacy" className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
+                    <Link to={APP_ROUTES.PUBLIC.PRIVACY_POLICY} className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
                         Privacy Policy
                     </Link>
-                    <Link to="/terms" className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
+                    <Link to={APP_ROUTES.PUBLIC.TERMS_AND_CONDITIONS} className="text-[var(--text-muted)] hover:text-[var(--color-dark)] transition-colors duration-150">
                         Terms & Conditions
                     </Link>
                 </div>

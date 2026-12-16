@@ -1,5 +1,6 @@
 import { ArrowLeft, ReceiptText, RotateCcw } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { PaymentFailedAnimation } from "../components/PaymentFailedAnimation";
 import type { FailPaymentResponse } from "../types/payment.types";
 import { formatINR } from "../utils/formatCurrency";
@@ -9,7 +10,7 @@ export default function PaymentFailedPage() {
     const payment = (location.state as FailPaymentResponse | null) ?? null;
 
     if (!payment) {
-        return <Navigate to="/customer" replace />;
+        return <Navigate to={APP_ROUTES.CUSTOMER.HOME} replace />;
     }
 
     return (

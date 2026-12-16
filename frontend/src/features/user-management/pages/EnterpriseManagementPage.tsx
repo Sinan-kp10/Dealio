@@ -1,4 +1,5 @@
 import { RefreshCw, Search } from "lucide-react";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import Pagination from "../../../components/common/pagination/Pagination";
 import Select from "../../../components/common/select/Select";
 import Table from "../../../components/common/table/Table";
@@ -253,7 +254,7 @@ export function EnterpriseManagementPage() {
                             <div className="flex items-center justify-center gap-2">
                                 <button
                                     type="button"
-                                    onClick={() => navigate(`/admin/enterprises/${item.enterpriseId}`)}
+                                    onClick={() => navigate(APP_ROUTES.ADMIN.ENTERPRISE_DETAILS_PATH(item.enterpriseId))}
                                     className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer min-w-[62px]"
                                 >
                                     View

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { AlertTriangle, ArrowLeft, Ban, Building2, Calendar, Check, CheckCircle2, Copy, Eye, EyeOff, FileText, IndianRupee, Landmark, Phone, RotateCcw, ShieldCheck, User } from "lucide-react";
 import { toast } from "react-toastify";
 import ConfirmationModal from "../../../components/common/confirmationModel/ConfirmationModal";
@@ -45,7 +46,7 @@ export default function EnterpriseDetailsPage() {
             } catch (error) {
                 if (!cancelled) {
                     handleApiError(error, "Failed to load enterprise details");
-                    navigate("/admin/enterprises");
+                    navigate(APP_ROUTES.ADMIN.ENTERPRISES);
                 }
             } finally {
                 if (!cancelled) {
@@ -108,7 +109,7 @@ export default function EnterpriseDetailsPage() {
         <div className="w-full space-y-5 pb-12">
             <button
                 type="button"
-                onClick={() => navigate("/admin/enterprises")}
+                onClick={() => navigate(APP_ROUTES.ADMIN.ENTERPRISES)}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#244673] transition-colors cursor-pointer"
             >
                 <ArrowLeft size={16} />

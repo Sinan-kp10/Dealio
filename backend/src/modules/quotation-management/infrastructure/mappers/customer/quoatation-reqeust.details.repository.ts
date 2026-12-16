@@ -1,6 +1,6 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { QuotationRequestDetailsDto } from "../../../application/dto/customer/quoatation-deatails.dto";
-import { QuotationRequestStatus } from "../../../application/dto/customer/quotation-request-list.dto";
+import type { QuotationRequestDetailsEntity } from "../../../domain/entities/customer/customer-quotation-request.entity";
+import { QuotationRequestStatus } from "../../../domain/entities/customer/customer-quotation-request.entity";
 
 export const quotationRequestDetailsSelect = {
     id: true,
@@ -50,7 +50,7 @@ export const quotationRequestDetailsSelect = {
 export type QuotationRequestDetailsRecord = Prisma.quotation_requestsGetPayload<{ select: typeof quotationRequestDetailsSelect }>;
 
 export class QuotationRequestDetailsMapper {
-  static toDto(data: QuotationRequestDetailsRecord): QuotationRequestDetailsDto {
+  static toEntity(data: QuotationRequestDetailsRecord): QuotationRequestDetailsEntity {
     return {
       id: data.id,
       productName: data.product_name,

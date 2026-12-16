@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { loginSchema } from "../schemas/login.schema";
 import type { LoginFromData } from "../types/login.type";
@@ -31,24 +32,24 @@ export function LoginPage() {
 
             switch (user.role) {
                 case "ADMIN":
-                    navigate("/admin");
+                    navigate(APP_ROUTES.ADMIN.DASHBOARD);
                     break;
 
                 case "ENTERPRISE_MANAGER":
-                    navigate("/enterprise");
+                    navigate(APP_ROUTES.ENTERPRISE.DASHBOARD);
                     break;
 
                 case "CUSTOMER":
-                    navigate("/customer");
+                    navigate(APP_ROUTES.CUSTOMER.HOME);
                     break;
 
                 default:
-                    navigate("/login");
+                    navigate(APP_ROUTES.AUTH.LOGIN);
                     break;
             }
         } catch (error) {
             if (axios.isAxiosError(error) && error.response?.status === 403) {
-                navigate("/account-suspended", {
+                navigate(APP_ROUTES.PUBLIC.ACCOUNT_SUSPENDED, {
                     state: {
                         reason: getErrorMessage(error, "Your account has been suspended by the administration"),
                     },
@@ -77,7 +78,7 @@ export function LoginPage() {
 
                 <div className="relative z-10">
                     <Link
-                        to="/"
+                        to={APP_ROUTES.PUBLIC.HOME}
                         className="inline-flex items-center gap-2 transition-transform duration-200 hover:scale-[1.02]"
                         aria-label="Dealio home"
                     >
@@ -117,7 +118,7 @@ export function LoginPage() {
                     <header className="mb-7">
                         <div className="flex lg:hidden justify-center mb-5">
                             <Link
-                                to="/"
+                                to={APP_ROUTES.PUBLIC.HOME}
                                 className="inline-flex items-center transition-transform duration-200 hover:scale-[1.02]"
                                 aria-label="Dealio home"
                             >
@@ -171,7 +172,7 @@ export function LoginPage() {
                                     Password
                                 </label>
                                 <Link
-                                    to="/forgot-password"
+                                    to={APP_ROUTES.AUTH.FORGOT_PASSWORD}
                                     className="text-xs sm:text-[13px] font-medium text-[#2e4d75] hover:text-[#203650] hover:underline transition-colors"
                                 >
                                     Forgot password?
@@ -231,13 +232,13 @@ export function LoginPage() {
                         </p>
                         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                             <Link
-                                to="/register/customer"
+                                to={APP_ROUTES.AUTH.REGISTER_CUSTOMER}
                                 className="inline-flex items-center justify-center px-4 py-2 sm:px-4.5 sm:py-2.5 text-sm font-medium text-[#0e2238] bg-white border border-[#cfdbe7] rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-[#0e2238] transition-all duration-150 shadow-xs"
                             >
                                 Join as a Customer
                             </Link>
                             <Link
-                                to="/register/enterprise"
+                                to={APP_ROUTES.AUTH.REGISTER_ENTERPRISE}
                                 className="inline-flex items-center justify-center px-4 py-2 sm:px-4.5 sm:py-2.5 text-sm font-medium text-[#0e2238] bg-white border border-[#cfdbe7] rounded-xl hover:bg-slate-50 hover:border-slate-300 hover:text-[#0e2238] transition-all duration-150 shadow-xs"
                             >
                                 Join as an Enterprise

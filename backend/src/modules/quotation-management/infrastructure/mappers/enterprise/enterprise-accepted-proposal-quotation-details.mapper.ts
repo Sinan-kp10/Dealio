@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
-import { EnterpriseAcceptedProposalQuotationDetailsDto } from "../../../application/dto/enterprise/enterprise-accepted-proposal-quotation-details.dto";
+import type { EnterpriseAcceptedProposalQuotationDetailsEntity } from "../../../domain/entities/enterprise/enterprise-accepted-proposal.entity";
 
 export const enterpriseAcceptedProposalQuotationDetailsSelect = {
   id: true,
@@ -43,7 +43,7 @@ export const enterpriseAcceptedProposalQuotationDetailsSelect = {
 export type EnterpriseAcceptedProposalQuotationDetailsRecord = Prisma.proposalsGetPayload<{ select: typeof enterpriseAcceptedProposalQuotationDetailsSelect }>;
 
 export class EnterpriseAcceptedProposalQuotationDetailsMapper {
-  static toDto(data: EnterpriseAcceptedProposalQuotationDetailsRecord): EnterpriseAcceptedProposalQuotationDetailsDto {
+  static toEntity(data: EnterpriseAcceptedProposalQuotationDetailsRecord): EnterpriseAcceptedProposalQuotationDetailsEntity {
     return {
       quotation: {
         id: data.quotation.id,

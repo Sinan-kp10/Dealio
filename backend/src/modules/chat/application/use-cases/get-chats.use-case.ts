@@ -2,6 +2,7 @@ import type { IUseCase } from "../../../../shared/application/base.usecase.js";
 import { NotFoundError } from "../../../../shared/errors/app-error.js";
 import type { IStorageService } from "../../../../shared/interfaces/IStorageService.js";
 import type { IChatRepository } from "../../domain/repositories/chat.repository.js";
+import { ChatDtoMapper } from "../mappers/chat-dto.mapper.js";
 import type { ChatFiltersDto, PaginatedChatsDto } from "../dto/chat.dto.js";
 
 export class GetChatsUseCase implements IUseCase<ChatFiltersDto, PaginatedChatsDto> {
@@ -58,9 +59,9 @@ export class GetChatsUseCase implements IUseCase<ChatFiltersDto, PaginatedChatsD
       })
     );
 
-    return {
+    return ChatDtoMapper.toPaginatedChatsDto({
       ...result,
       items,
-    };
+    });
   };
 }

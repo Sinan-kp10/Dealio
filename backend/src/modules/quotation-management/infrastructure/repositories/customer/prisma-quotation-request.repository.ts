@@ -1,9 +1,14 @@
 import { Prisma } from "../../../../../../generated/prisma/client";
 import { quotation_request_status } from "../../../../../../generated/prisma/enums";
 import { prisma } from "../../../../../infrastructure/database/prisma/prisma-client";
-import { QuotationRequestDetailsDto } from "../../../application/dto/customer/quoatation-deatails.dto";
-import { PaginatedQuotationDto, QuotationListFiltersDto, QuotationRequestListItemDto, QuotationRequestStatus } from "../../../application/dto/customer/quotation-request-list.dto";
-import { CreateQuotationRequestDto } from "../../../application/dto/customer/quotation-request.dto";
+import type {
+    CreateQuotationRequestData,
+    PaginatedQuotationEntity,
+    QuotationListFiltersData,
+    QuotationRequestDetailsEntity,
+    QuotationRequestListItemEntity,
+    QuotationRequestStatus,
+} from "../../../domain/entities/customer/customer-quotation-request.entity";
 import { IQuotationRequestRepository } from "../../../domain/repositories/customer/quotation.request.repository";
 import { QuotationRequestDetailsMapper, quotationRequestDetailsSelect } from "../../mappers/customer/quoatation-reqeust.details.repository";
 import { quotationRequestListItemSelect, QuotationRequestMapper } from "../../mappers/customer/quotation-request.mapper";
@@ -20,7 +25,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
 
     };
 
-    createQuatationRequest = async (data: CreateQuotationRequestDto, quotationCode: string): Promise<string[]> => {
+    createQuatationRequest = async (data: CreateQuotationRequestData, quotationCode: string): Promise<string[]> => {
         return await prisma.$transaction(async (tx) => {
             const enterprises = await tx.enterprises.findMany({
                 where: {
@@ -73,7 +78,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
         });
     };
 
-    findQuotationRequests = async (userId: string, filter: QuotationListFiltersDto): Promise<PaginatedQuotationDto> => {
+    findQuotationRequests = async (userId: string, filter: QuotationListFiltersData): Promise<PaginatedQuotationEntity> => {
         const DEFAULT_LIMIT = 9;
         const { search, limit, page, status, categoryId } = filter;
         const pageSize = limit || DEFAULT_LIMIT;
@@ -110,7 +115,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
         const totalPages = Math.ceil(total / pageSize);
 
         return {
-            items: records.map(QuotationRequestMapper.toListItemDto),
+            items: records.map(QuotationRequestMapper.toListItemEntity),
             page: currentPage,
             limit: pageSize,
             total,
@@ -118,13 +123,13 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
         };
     };
 
-    findQuotationRequestDetails = async (quoationId: string): Promise<QuotationRequestDetailsDto | null> => {
+    findQuotationRequestDetails = async (quoationId: string): Promise<QuotationRequestDetailsEntity | null> => {
         const qotationRequestDetails = await prisma.quotation_requests.findUnique({
             where: { id: quoationId },
             select: quotationRequestDetailsSelect,
         });
 
-        return qotationRequestDetails ? QuotationRequestDetailsMapper.toDto(qotationRequestDetails) : null;
+        return qotationRequestDetails ? QuotationRequestDetailsMapper.toEntity(qotationRequestDetails) : null;
     };
 
     cancelQuotationRequest = async (quoationId: string): Promise<void> => {
@@ -175,7 +180,7 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
         });
     };
 
-    recentQuotationRequests = async (userId: string): Promise<QuotationRequestListItemDto[]> => {
+    recentQuotationRequests = async (userId: string): Promise<QuotationRequestListItemEntity[]> => {
         const limit = 3;
 
         const quotationRequests = await prisma.quotation_requests.findMany({
@@ -188,6 +193,6 @@ export class PrismaQuotationRequestRepository implements IQuotationRequestReposi
             orderBy: { created_at: "desc" },
         });
 
-        return quotationRequests.map(QuotationRequestMapper.toListItemDto);
+        return quotationRequests.map(QuotationRequestMapper.toListItemEntity);
     };
 }

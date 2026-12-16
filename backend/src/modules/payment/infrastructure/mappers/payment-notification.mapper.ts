@@ -1,5 +1,5 @@
 import { Prisma } from "../../../../../generated/prisma/client";
-import { PaymentNotificationContextDto } from "../../application/dto/payment.dto";
+import type { PaymentNotificationContextEntity } from "../../domain/entities/payment.entity";
 
 export const paymentNotificationSelect = {
     customer: {
@@ -18,7 +18,7 @@ export const paymentNotificationSelect = {
 export type PaymentNotificationRecord = Prisma.paymentsGetPayload<{select: typeof paymentNotificationSelect}>;
 
 export class PaymentNotificationMapper {
-    static toContextDto(payment: PaymentNotificationRecord | null,adminUserId: string | undefined): PaymentNotificationContextDto | null {
+    static toContextEntity(payment: PaymentNotificationRecord | null,adminUserId: string | undefined): PaymentNotificationContextEntity | null {
         const enterpriseUser = payment?.enterprise.users[0];
         if (!payment || !enterpriseUser || !adminUserId) {
             return null;

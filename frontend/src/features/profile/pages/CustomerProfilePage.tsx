@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../../../constants/routes.constants";
 import type { CustomerProfile, UpdateCustomerProfile } from "../types/customer.profile.types";
 import { getCustomerProfile, updateCustomerProfile } from "../services/customer-profile.service";
 import { handleApiError, handleFormError } from "../../../utils/errorHandler";
@@ -331,7 +332,7 @@ function CustomerProfilePage() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => navigate("/customer/settings")}
+                    onClick={() => navigate(APP_ROUTES.CUSTOMER.SETTINGS)}
                     className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 bg-white border border-slate-200/90 rounded-lg transition-colors shadow-2xs cursor-pointer shrink-0"
                   >
                     <Plus size={14} className="text-slate-600" />
