@@ -35,6 +35,7 @@ export class PrismaEnterpriseDashboardRepository implements IEnterpriseDashboard
             prisma.proposals.findMany({
                 where: {
                     enterprise_id: enterpriseId,
+                    status: { in: ["PAID", "COMPLETED"] },
                     created_at: { gte: startOfChartYear, lte: endOfChartYear },
                 },
                 select: {
