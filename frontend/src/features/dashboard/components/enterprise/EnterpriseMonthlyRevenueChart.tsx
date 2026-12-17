@@ -22,14 +22,14 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,selectedYear,loadi
             Monthly Revenue
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            January to December proposal amount vs customer paid
+            January to December accepted proposal amount vs customer paid
           </p>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#244673]" />
-            Proposal Amount
+            Accepted Proposal Amount
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -49,7 +49,7 @@ export function EnterpriseMonthlyRevenueChart({monthlyRevenue,selectedYear,loadi
               No revenue generated in {displayYear}
             </p>
             <p className="text-xs text-slate-400 mt-1">
-              Proposal amounts and customer payments will appear here once deals are active.
+              Accepted proposal amounts and customer payments will appear here once deals are active.
             </p>
           </div>
         ) : (
