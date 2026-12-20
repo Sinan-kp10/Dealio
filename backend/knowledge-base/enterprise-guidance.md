@@ -252,3 +252,4 @@ Available actions include:
 - Change email address.
 - Add, verify, or update your phone number.
 - Change password.
+- View **Terms & Conditions** and **Privacy Policy** under the **Legal** section.

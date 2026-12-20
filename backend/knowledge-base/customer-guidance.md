@@ -168,3 +168,9 @@ Customers can initiate video calls with enterprises from an existing chat.
 During a call, customers can use the available video-call controls and end the call when finished.
 
 **Current feature boundary:** The customer chat interface exposes a Video Call option. Do not promise a separate audio-only calling feature.
+
+## Account Settings
+
+Open **Settings** from the profile menu to manage your account and view legal documents:
+- Change email address, phone number, or password.
+- View **Terms & Conditions** and **Privacy Policy** under the **Legal** section.
