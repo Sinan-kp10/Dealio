@@ -1,0 +1,106 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: dealio-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Backend
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+
+    env:
+      AWS_REGION: ap-south-1
+      SECURITY_GROUP_ID: sg-0b172b1dfffe32dac
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - name: Allow temporary SSH access
+        id: ssh_access
+        run: |
+          RUNNER_IP=$(curl -4 --fail --silent --show-error https://checkip.amazonaws.com)
+
+          RULE_ID=$(aws ec2 authorize-security-group-ingress \
+            --group-id "$SECURITY_GROUP_ID" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "$RUNNER_IP/32" \
+            --query 'SecurityGroupRules[0].SecurityGroupRuleId' \
+            --output text)
+
+          echo "rule_id=$RULE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/dealio_cd
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/dealio_cd
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy backend
+        env:
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          ssh -i ~/.ssh/dealio_cd \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=30 \
+            "$EC2_USERNAME@$EC2_HOST" bash -s -- "$DEPLOY_SHA" <<'EOF'
+            set -euo pipefail
+
+            cd /home/ec2-user/Dealio
+
+            git fetch origin main
+
+            if [ "$(git rev-parse origin/main)" != "$1" ]; then
+              echo "Skipping outdated deployment"
+              exit 0
+            fi
+
+            git switch main
+            git merge --ff-only "$1"
+
+            cd backend
+
+            npm ci
+            npx prisma generate --config prisma7.config.ts
+            NODE_OPTIONS="--max-old-space-size=1024" npm run build
+
+            pm2 restart dealio-backend --update-env
+          EOF
+
+      - name: Remove temporary SSH access
+        if: ${{ always() && steps.ssh_access.outputs.rule_id != '' }}
+        env:
+          RULE_ID: ${{ steps.ssh_access.outputs.rule_id }}
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id "$SECURITY_GROUP_ID" \
+            --security-group-rule-ids "$RULE_ID"

@@ -79,12 +79,15 @@ export function RecordPayoutModal({isOpen,onClose,onSuccess,paymentId,payoutAmou
 
     useEffect(() => {
         if (!receiptFile) {
-            setPreviewUrl(null);
-            return;
+            const frame = requestAnimationFrame(() => setPreviewUrl(null));
+            return () => cancelAnimationFrame(frame);
         }
         const url = URL.createObjectURL(receiptFile);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
+        const frame = requestAnimationFrame(() => setPreviewUrl(url));
+        return () => {
+            cancelAnimationFrame(frame);
+            URL.revokeObjectURL(url);
+        };
     }, [receiptFile]);
 
     if (!isOpen) return null;
