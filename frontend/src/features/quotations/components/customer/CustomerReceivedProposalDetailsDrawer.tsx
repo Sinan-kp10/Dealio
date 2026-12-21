@@ -31,15 +31,22 @@ export function CustomerReceivedProposalDetailsDrawer({isOpen,onClose,quotationI
 
   useEffect(() => {
     if (isOpen) {
-      setIsRendered(true);
-      setIsClosing(false);
-    } else if (isRendered) {
-      setIsClosing(true);
+      const frame = requestAnimationFrame(() => {
+        setIsRendered(true);
+        setIsClosing(false);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    if (isRendered) {
+      const frame = requestAnimationFrame(() => setIsClosing(true));
       const timer = setTimeout(() => {
         setIsRendered(false);
         setIsClosing(false);
       }, 240);
-      return () => clearTimeout(timer);
+      return () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+      };
     }
   }, [isOpen, isRendered]);
 
