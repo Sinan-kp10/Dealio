@@ -4,5 +4,8 @@
         "types": ["node", "mocha"],
         "noEmit": true
     },
-    "include": ["**/*.ts"]
+    "include": [
+        "**/*.ts",
+        "../src/types/**/*.d.ts"
+    ]
 }
