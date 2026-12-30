@@ -67,6 +67,7 @@
     "prisma:generate": "prisma generate",
     "index:knowledge": "tsx scripts/index-knowledge-base.ts",
     "test:unit": "tsx node_modules/mocha/bin/mocha.js \"tests/unit/**/*.test.ts\"",
-    "test:integration": "tsx node_modules/mocha/bin/mocha.js \"tests/integration/**/*.test.ts\""
+    "test:integration": "tsx node_modules/mocha/bin/mocha.js \"tests/integration/**/*.test.ts\"",
+    "test:functional": "tsx node_modules/mocha/bin/mocha.js \"tests/functional/**/*.test.ts\""
   }
 }
