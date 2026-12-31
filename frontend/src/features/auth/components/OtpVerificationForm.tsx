@@ -107,7 +107,7 @@ export function OtpVerificationForm({ email, title, countdownKey, onSubmit, onRe
             aria-hidden="true" 
           />
           <img
-            src="/auth-image.png"
+            src="/auth-image.webp"
             alt="Dealio Secure Verification"
             className="w-full max-w-[440px] xl:max-w-[490px] 2xl:max-w-[540px] h-auto object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.5)] select-none pointer-events-none transition-transform duration-300 hover:scale-[1.01]"
             loading="eager"

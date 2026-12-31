@@ -126,7 +126,7 @@ function CustomerHomePage() {
               />
               
               <img
-                src="/customer-hero-image.png"
+                src="/customer-hero-image.webp"
                 alt="Customer Quotations & Requests"
                 className="w-full h-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.45)] select-none pointer-events-none transition-transform duration-300 hover:scale-[1.01]"
                 loading="eager"

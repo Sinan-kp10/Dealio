@@ -85,7 +85,7 @@ export function EnterpriseSignupPage() {
                         aria-hidden="true" 
                     />
                     <img
-                        src="/enterprise-signup-image.png"
+                        src="/enterprise-signup-image.webp"
                         alt="Enterprise Signup"
                         className="w-full max-w-[420px] xl:max-w-[460px] 2xl:max-w-[500px] h-auto object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.5)] select-none pointer-events-none transition-transform duration-300 hover:scale-[1.01]"
                         loading="eager"

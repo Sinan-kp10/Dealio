@@ -77,7 +77,7 @@ export function CustomerSignupPage() {
                         aria-hidden="true" 
                     />
                     <img
-                        src="/customer-signup-image.png"
+                        src="/customer-signup-image.webp"
                         alt="Customer Signup"
                         className="w-full max-w-[440px] xl:max-w-[490px] 2xl:max-w-[540px] h-auto object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.5)] select-none pointer-events-none transition-transform duration-300 hover:scale-[1.01]"
                         loading="eager"

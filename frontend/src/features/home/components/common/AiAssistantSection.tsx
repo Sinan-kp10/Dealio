@@ -56,7 +56,7 @@ export function AiAssistantSection() {
 
             <div className="shrink-0 flex flex-col items-center">
               <img
-                src="/ai-agent-image.png"
+                src="/ai-agent-image.webp"
                 alt="Dealio AI Assistant"
                 className="w-32 h-32 sm:w-36 sm:h-36 lg:w-44 lg:h-44 object-contain drop-shadow-[0_10px_20px_rgba(53,89,130,0.14)]"
               />
