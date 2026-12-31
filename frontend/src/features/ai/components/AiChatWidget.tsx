@@ -293,7 +293,7 @@ export function AiChatWidget() {
         className="w-20 h-20 sm:w-24 sm:h-24 bg-transparent border-0 p-0 animate-[bounce_5s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300 flex items-center justify-center cursor-pointer"
       >
         <img
-          src="/ai-agent-image.png"
+          src="/ai-agent-image.webp"
           alt="AI Assistant"
           className="w-full h-full object-contain"
         />
