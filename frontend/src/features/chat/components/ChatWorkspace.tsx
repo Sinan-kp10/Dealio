@@ -408,7 +408,7 @@ export function ChatWorkspace({ currentRole }: ChatWorkspaceProps) {
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#f4f7fb]">
             <img
-              src="/chat-image.png"
+              src="/chat-image.webp"
               alt="Dealio Chat"
               className="w-64 sm:w-80 md:w-96 lg:w-[420px] h-auto object-contain mb-2 select-none"
             />

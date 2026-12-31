@@ -81,7 +81,7 @@ export function HeroSection() {
               />
               
               <img
-                src="/hero-image.png"
+                src="/hero-image.webp"
                 alt="Dealio Quotation Request and Enterprise Proposal Platform"
                 className="w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] xl:max-w-[660px] h-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.45)] select-none pointer-events-none transition-transform duration-300 hover:scale-[1.01]"
                 loading="eager"
